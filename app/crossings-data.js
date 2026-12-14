@@ -2,6 +2,8 @@
 // Each account explicitly lists its matched places. No fuzzy matching from user-entered cards.
 window.CrossingRecords=(()=>{
  const refs={
+  accountA:['四渡赤水纪念馆 · 四渡赤水中的无线电技术侦察','仅取文中回顾渡河地名与东西方向的记载','https://www.sdcs1935.com/html/yanjiu/sdcs/201901/0f99e5cb8040ad58.shtml'],
+  accountB:['四渡赤水纪念馆 · 四渡赤水 峰回路转','四渡赤水河一节，关于二郎滩、太平渡地区东渡的回顾','https://www.sdcs1935.com/html/yanjiu/sdcs/202009/eb588602429f2381.shtml'],
   year:['《中国共产党大事记》1935 年','1 月 19 日条，按日期查找','https://cpc.people.com.cn/GB/64162/64164/4415983.html'],
   museum:['《中国民族报》纪念馆报道','国家民委转载，2026 年 10 月 23 日','https://www.neac.gov.cn/seac/xwzx/202610/1196184.shtml'],
   stone:['四渡赤水红军烈士陵园碑记','泰州市政府网站所载碑记全文','https://szb.taizhou.gov.cn/sycx/llyj/art/2020/art_a68ee11aaf5e4aafac0e8fe8aba16b09.html'],
@@ -53,5 +55,16 @@ window.CrossingRecords=(()=>{
     v('people','本段未单列日期','二郎滩、太平渡、林滩、九溪口等','二郎 太平 九溪口','这篇报道作林滩。没有用别篇的日期或地名替换。')
    ]}
  ];
- return {refs,places,stages}
+ // Exactly one illustrative area per chapter. A selected account must mention the area.
+ // The directional reference is separate from the dates. This is not a sequence of geolocated events.
+ const shots=[
+  ['土城','土城一带','西','accountA'],['太平','太平渡一带','东','accountA'],
+  ['茅台','茅台一带','西','accountA'],['二郎','二郎滩一带','东','accountB']
+ ];
+ function shot(i,j){
+  const a=stages[i],v=a?.versions[j],f=shots[i];
+  if(!f||!v||a.dir!==f[2]||!refs[f[3]]||!v.keys.includes(f[0]))return null;
+  return {anchor:f[0],caption:f[1],dir:f[2]==='西'?-1:1,ref:f[3]}
+ }
+ return {refs,places,stages,shot}
 })();

@@ -33,19 +33,27 @@ async function riverRelief(host,canvas,pins,report,choose){
   return {x:i*dx-W/2,y:j*dy-H/2,z:z[Math.round(i)+Math.round(j)*w]/1000}
  };
  const knots=Object.fromEntries(Object.keys(loc).map(k=>[k,coord(k)]));
- let X=930,Y=515,theta=.76,gl,scene,cam,mesh,texture;
+ let X=930,Y=515,theta=.76,gl,scene,cam,mesh,texture,cinema,shot=null,zoom=1;
  const inset=rootEl('csInset'),locator=rootEl('csLocator'),map=inset.getContext('2d');
+ let insetKey='';
  function overview(){
-  locator.hidden=camera.width>=83||!selected.length||X<590;
+  locator.hidden=(!shot&&camera.width>=83)||!selected.length||X<590;
   if(locator.hidden)return;
+  if(shot&&insetKey===shot.anchor)return;
+  insetKey=shot?.anchor||'';
   const sw=inset.width,sh=inset.height;
   map.drawImage(tex,0,0,sw,sh);map.fillStyle='#16332744';map.fillRect(0,0,sw,sh);
   const mx=x=>sw*(.5+x/W),my=y=>sh*(.5+y/H);
   const rx=sw/W*camera.width,ry=sh/H*camera.width*Y/(X*Math.sin(theta));
   const x=mx(camera.x)-rx/2,y=my(camera.y)-ry/2;
-  map.strokeStyle='#fff8df';map.lineWidth=4;map.strokeRect(x,y,rx,ry);map.fillStyle='#fffcdd32';map.fillRect(x,y,rx,ry);
+  if(!shot){
+   map.strokeStyle='#fff8df';map.lineWidth=4;map.strokeRect(x,y,rx,ry);map.fillStyle='#fffcdd32';map.fillRect(x,y,rx,ry);
+  }
   for(const name of selected){
    const p=knots[name];
+   if(shot?.anchor===name){
+    map.beginPath();map.arc(mx(p.x),my(p.y),16,0,Math.PI*2);map.strokeStyle='#fff3cd';map.lineWidth=3;map.stroke()
+   }
    map.beginPath();map.arc(mx(p.x),my(p.y),6.5,0,Math.PI*2);map.fillStyle='#9d3620';map.fill();map.lineWidth=2;map.stroke()
   }
  }
@@ -68,6 +76,7 @@ async function riverRelief(host,canvas,pins,report,choose){
   gl=r
  }
  try{webgl()}catch{gl=null}
+ try{cinema=await riverFocus(T,gl)}catch(e){console.warn('无法开启跟拍，保留区域图。',e)}
  const context=canvas.getContext('2d',{alpha:false});
  const labels=Object.keys(loc).map(key=>{
   const b=el('button',key);b.title='查看今地参照 · '+key;b.type='button';b.onclick=()=>choose(key);
@@ -102,6 +111,17 @@ async function riverRelief(host,canvas,pins,report,choose){
   camera.y=clamp(camera.y,-H*.43,H*.43);
   context.setTransform(canvas.width/X,0,0,canvas.height/Y,0,0);
   context.fillStyle='#edece3';context.fillRect(0,0,X,Y);
+  if(shot&&cinema){
+   for(const b of labels)b.hidden=true;
+   const options={...shot,zoom,flat,blue,contour};
+   let frame;
+   try{frame=cinema.draw(context,gl,X,Y,options)}
+   catch(e){console.warn('三维跟拍不可用，切换俯视。',e);gl=null;frame=cinema.draw(context,null,X,Y,options)}
+   if(frame){
+    overview();report({engine:gl?'three':'cpu',flat:frame.top,frame});return
+   }
+   shot=null
+  }
   theta=flat||!gl?Math.PI/2:.76;
   if(gl)try{render()}catch{gl=null;theta=Math.PI/2}
   if(!gl){
@@ -165,11 +185,20 @@ async function riverRelief(host,canvas,pins,report,choose){
   raf=requestAnimationFrame(glide)
  }
  function view(list,key,mode='stage',instant=false){
+  if(shot)instant=true;
+  shot=null;insetKey='';zoom=1;canvas.style.cursor='grab';
   selected=list.slice();chosen=key||'';
   if(mode==='hold'){draw();return}shift(fit(mode==='all',mode==='one'),instant)
  }
- function mag(n){cancel();camera.width*=n;draw()}
- canvas.onpointerdown=e=>{if(e.button!==0)return;cancel();canvas.setPointerCapture(e.pointerId);drag={x:e.clientX,y:e.clientY,c:{...camera}}};
+ function follow(list,pose){
+  if(!cinema||!pose||!list.includes(pose.anchor))return false;
+  if(!shot||shot.anchor!==pose.anchor){
+   cancel();drag=null;selected=list.slice();chosen='';canvas.style.cursor='default';insetKey='';zoom=1
+  }
+  shot=pose;draw();return !!shot
+ }
+ function mag(n){cancel();if(shot)zoom=clamp(zoom*n,.48,1.3);else camera.width*=n;draw()}
+ canvas.onpointerdown=e=>{if(shot||e.button!==0)return;cancel();canvas.setPointerCapture(e.pointerId);drag={x:e.clientX,y:e.clientY,c:{...camera}}};
  canvas.onpointermove=e=>{
   if(!drag)return;
   camera.x=drag.c.x-(e.clientX-drag.x)*camera.width/X;
@@ -178,11 +207,11 @@ async function riverRelief(host,canvas,pins,report,choose){
  canvas.onpointerup=canvas.onlostpointercapture=canvas.onpointercancel=()=>drag=null;
  canvas.addEventListener('wheel',e=>{if(e.ctrlKey||e.metaKey)return;e.preventDefault();mag(e.deltaY>0?1.12:.89)},{passive:false});
  function layer(k,v){
-  if(k==='contour'||k==='blue'){if(k==='blue')blue=v;else contour=v;paint()}
+  if(k==='contour'||k==='blue'){if(k==='blue')blue=v;else contour=v;insetKey='';paint()}
   if(k==='flat')flat=v;
   if(k==='scale')scaleY=v;
   draw()
  }
  const observer=new ResizeObserver(()=>{if(host.clientWidth!==X||host.clientHeight!==Y)size()});
- observer.observe(host);size();return {view,mag,layer,size,cancel,coords:loc,draw,grid:key=>CrossingFiles.grid(key,z,wet)}
+ observer.observe(host);size();return {view,mag,layer,size,cancel,coords:loc,draw,follow,canFollow:!!cinema,grid:key=>CrossingFiles.grid(key,z,wet)}
 }

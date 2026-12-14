@@ -10,6 +10,7 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('n
   p.on('pageerror',e=>errors.push(e.message));p.on('response',r=>{if(r.status()>=400)errors.push(r.status())});
   p.setDefaultTimeout(10000);
   await p.goto(url+'#3');await p.waitForSelector('#csTerrain[data-engine]');
+  await p.waitForSelector('#csTerrain[data-presentation=follow]');
   await p.click('#csWatch');await p.waitForFunction(()=>Number(document.getElementById('csTime').value)>8&&Number(document.getElementById('csTime').value)<410);
   await p.click('#csPlay');
   const film='示例/四渡赤水_分段示意.mp4',zip='示例/四渡赤水_剪辑与地图素材.zip';

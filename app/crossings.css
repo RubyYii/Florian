@@ -5,7 +5,7 @@ body.m3 main{padding-top:13px}
 #chishuiStory *{min-width:0;box-sizing:border-box}
 #chishuiStory button,#chishuiStory select{font-size:14px;min-height:34px;padding:5px 11px;border-radius:5px;line-height:1.4}
 #chishuiStory button:focus-visible,#chishuiStory canvas:focus-visible{outline:3px solid #b5652c;outline-offset:1px}
-.csHead,.csBar,.csMovieHead,.csLegend,.csEnds,.csSourceHead,.csRead,.csLinks,.csGroup{display:flex;align-items:center;justify-content:space-between;gap:6px}
+.csHead,.csBar,.csLegend,.csEnds,.csSourceHead,.csRead,.csLinks,.csGroup{display:flex;align-items:center;justify-content:space-between;gap:6px}
 .csHead{flex-wrap:wrap;margin:0 0 11px}.csHead>div:first-child{display:flex;flex-direction:row-reverse;align-items:baseline;gap:17px}
 #chishuiStory .csHead h1{margin:0;font-family:var(--serif);font-size:33px;line-height:1.26;letter-spacing:.06em;color:var(--pine)}
 .csKicker{font-size:13px;color:var(--muted);letter-spacing:.11em}
@@ -47,14 +47,8 @@ body.m3 main{padding-top:13px}
 #csLayers .row{gap:13px}
 .csColor{height:9px;border-radius:9px;background:linear-gradient(90deg,#709982,#9ab392,#c0c9a1,#d6c89e,#ccb190,#f4e6cd);margin:8px 0 3px}
 #csLayers p{margin:6px 0}
-.csMovieHead{font-size:13px;color:var(--muted);padding:5px 12px}.csMovieHead b{color:#243d36;font-size:15px}
-#chishuiStory #csLayerBtn,#chishuiStory #csBig{background:transparent;border:0;text-decoration:underline;text-underline-offset:4px;color:var(--a);padding:3px 0;min-height:30px;font-size:13px}
-#csScene{position:relative;overflow:hidden;isolation:isolate;background:#aebc97}
-#csMarch{display:block;width:100%;height:auto;min-height:116px;object-fit:cover}
-.csEnlarge #csMarch{width:182%;max-width:none;margin-left:-41%}
+#chishuiStory #csLayerBtn{background:transparent;border:0;text-decoration:underline;text-underline-offset:4px;color:var(--a);padding:3px 0;min-height:30px;font-size:13px}
 #csFade{position:absolute;inset:0;background:#fff7e7;pointer-events:none;opacity:0}
-#csScene .edge{position:absolute;bottom:8px;font-size:14px;font-weight:bold;line-height:26px;width:26px;text-align:center;border-radius:50%;color:white;background:#263e37db}
-#csScene .west{left:10px}#csScene .east{right:10px}
 #csControls{display:flex;align-items:center;padding:9px 12px;gap:9px}
 #chishuiStory #csPlay{min-width:79px}#csControls input{flex:1;max-width:100%;height:23px;accent-color:var(--pine);cursor:pointer;margin:0;padding:0}
 .csFoot,.csCredit{font-size:13px;color:var(--muted);padding:0 12px 10px}.csCredit{padding:7px 0}
@@ -102,7 +96,7 @@ body.m3 main{padding-top:13px}
 #chishuiStory .csHead h1{font-size:27px}.csKicker{font-size:12px}
 #chishuiStory #csSteps button{padding:7px 6px}#csSteps button b span{padding:0}
 #chishuiStory #csSteps button b{font-size:18px}
-.csBar,.csLegend,.csMovieHead{padding:6px 9px}
+.csBar,.csLegend{padding:6px 9px}
 #chishuiStory .csBar button,#chishuiStory .csLinks button,#chishuiStory #csControls select{font-size:13px;padding:5px 8px}
 #chishuiStory,#mapDesk,#formation,#sources,#otherMaps{scroll-margin:136px}
 }
@@ -110,15 +104,39 @@ body.m3 main{padding-top:13px}
 body.m3 main{padding-inline:11px}
 #csSteps button b span{display:none}
 #csSteps button small{font-size:11px}
-.csLegend,.csMovieHead,.csCredit,.csFoot{font-size:12px}
+.csLegend,.csCredit,.csFoot{font-size:12px}
 .csLegend{gap:1px}
 #chishuiStory #csSteps button{justify-content:start}
-#csMarch{min-height:126px}.csEnlarge #csMarch{height:214px}
 .csLinks{gap:5px}#csControls{padding:7px;gap:6px}
 #csControls input{width:50px}
 #chishuiStory #csBig,#chishuiStory #csLayerBtn{font-size:12px;min-height:27px}
-.csMovieHead b{font-size:14px}
 #csView{height:258px}
 .csKicker{letter-spacing:0}
 }
 @media(max-width:365px){.csLinks button,.csGroup button{padding:4px 5px!important}#csLegend{font-size:11px}}
+#chishuiStory .csBar{flex-wrap:wrap}
+#chishuiStory .csBar button{padding:5px 10px}
+#csNeedle{display:inline-block;font-size:17px;line-height:1;width:16px;text-align:center;transform-origin:center}
+#csPlayer #csView{height:clamp(405px,41vw,605px)}
+#csSlate{position:absolute;bottom:18px;left:18px;pointer-events:none;color:#fffcf2;padding:11px 18px 12px 15px;border-left:4px solid #dfb075;background:#102e29ed;border-radius:3px;box-shadow:0 4px 18px #112f2d29}
+#csSlate small{color:#f4d399;font-size:14px;display:block}
+#csSlate b{display:block;font:700 22px/1.45 var(--serif);margin:2px 0;letter-spacing:1px;color:white}
+#csSlate span{font-size:13px;color:#f4f5ee}
+#chishuiStory .tracking #csLocator{bottom:18px;right:18px}
+#csPlayer.tracking #csTerrain{touch-action:pan-y}
+#csPlayer.tracking #csMapMode{font-size:13px}
+#csPlayer.tracking .csLegend{align-items:center}
+#csFoot{line-height:1.6}
+#csFollowNote a{white-space:nowrap}
+#chishuiStory .csBar #csFull{font-size:19px;line-height:20px}
+@media(min-width:836px){#chishuiStory.csWatchMode #csPlayer #csView{height:clamp(280px,calc(100svh - 342px),740px)}}
+@media(max-width:835px){#csPlayer #csView{height:clamp(330px,58svh,480px)}#csSlate{bottom:10px;left:10px;padding:7px 11px}#csSlate small,#csSlate span{font-size:12px}#csSlate b{font-size:17px}#csPlayer.tracking #csMapMode{font-size:11px}}
+@media(max-width:620px){#chishuiStory .csBar button{font-size:13px;padding:4px 6px}#chishuiStory .csBar{padding:5px;gap:5px}#chishuiStory .csBar .csGroup{gap:3px}#csPlayer #csView{height:clamp(262px,47svh,424px)}#csFollowNote{font-size:11px}}
+@media(max-width:407px){#chishuiStory .csBar button{padding:3px 5px}#chishuiStory .csBar #csFull{padding:3px 5px}#chishuiStory .csBar .csGroup{gap:1px}}
+body.inCinema{overflow:hidden}
+#chishuiStory #csPlayer.largePlayer{position:fixed;inset:0;width:100%;height:100%;z-index:3000;display:flex;flex-direction:column;background:#fffefa;overflow:auto}
+#chishuiStory #csPlayer.largePlayer #csView{height:auto;flex:1;min-height:200px}
+#csPlayer.largePlayer #csFoot{display:none}
+#csPlayer.largePlayer #csControls{padding-block:5px}
+#csPlayer.largePlayer #csLayers{max-height:160px;overflow:auto}
+@media(max-height:510px){#csPlayer.largePlayer .csLegend{display:none}#csPlayer.largePlayer #csSlate{padding:3px 8px;bottom:7px;left:7px}#csPlayer.largePlayer #csSlate b{font-size:16px}}

@@ -6,7 +6,7 @@
 | --- | --- | --- |
 | [Mozilla PDF.js 5.6.205](https://mozilla.github.io/pdf.js/) | 文字层和页面渲染，两个模块按字符串离线加载 | [Apache 2.0](app/vendor/PDFJS-LICENSE.txt) |
 | [pdf-lib 1.17.1](https://pdf-lib.js.org/) | 将扫描图按顺序装入 PDF，使用发行版 | [MIT](app/vendor/PDF-LIB-LICENSE.md) |
-| [Three.js r187](https://threejs.org/) | 本地打包 WebGL 2 网格、相机和光照模块 | [MIT](app/vendor/THREE-LICENSE.txt) |
+| [Three.js r187](https://threejs.org/) | 本地打包 WebGL 2 网格、实例化人物、相机和光照模块。使用 tools/build-three.cjs 复建 | [MIT](app/vendor/THREE-LICENSE.txt) |
 | [Tesseract.js](https://github.com/naptha/tesseract.js) 与 [tesseract.js-core](https://github.com/naptha/tesseract.js-core) 7.0.0 | 离线拼装浏览器 worker 和 SIMD LSTM 核心。2026-12-14 修正 worker 在初始化内嵌语言时使用 code 字段获取语言名，避免把 data 字节串当路径 | [Apache 2.0 及随附声明](app/vendor/OCR-LICENSE.txt) |
 | [Tesseract 语言数据](https://github.com/tesseract-ocr/tessdata_fast) | 常规语言及 frk 使用 @tesseract.js-data 各语种包的 4.0.0_best_int。另有 tessdata_fast/script 下的 Fraktur、Cyrillic、Japanese 模型和 [tessdata_best 的 deu_latf](https://github.com/tesseract-ocr/tessdata_best/blob/main/deu_latf.traineddata)。只做 gzip 与 base64 封装，无再训练 | [Apache 2.0](app/vendor/OCR-LICENSE.txt) |
 | [UnifrakturMaguntia](https://fontsource.org/fonts/unifrakturmaguntia) | 开放字体用于示意字形，非原始史料图像 | [OFL 1.1](app/vendor/FONT-LICENSE.txt) |
@@ -26,5 +26,7 @@
 - 水面署名为 **Source: EC JRC/Google**。[Global Surface Water](https://global-surface-water.appspot.com/download) 采用 [v1.4 的 1984 至 2021 年 occurrence 数据](https://storage.googleapis.com/global-surface-water/downloads2021/occurrence/occurrence_100E_30Nv1_4_2021.tif)，输入文件名 occurrence.tif。取本地网格覆盖范围内的最大有效频率，达到 50% 即标 1，未标出或无数据为 0。蓝色可能显宽或断开。参见 Jean-François Pekel, Andrew Cottam, Noel Gorelick, Alan S. Belward, [High-resolution mapping of global surface water and its long-term changes](https://doi.org/10.1038/nature20584), Nature 540, 418–422 (2016)。
 - 地名来自 [GeoNames](https://www.geonames.org/export/) 的 [CN.zip](https://download.geonames.org/export/dump/CN.zip)，按其 readme.txt 中的 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) 署名。抽取元厚、土城、太平、茅台、二郎、九溪口六处聚落的编号、名称、经纬度、变更日期，另加与文献地名的关联说明。地名链接指向各自记录。GeoJSON 只含所选版本涉及的点，按渡次保留重复项。
 - 镜头和分镜校验采用 [MapStage 源文件](https://github.com/hopechen067/MapStage/blob/de55c81d1aa3f2ada429a1c3d5eb920a74e4c36a/mapstage/tuner/assets/mapstage-story.js) 的部分函数，Copyright (c) 2026 MapStage contributors，[MIT 许可](https://github.com/hopechen067/MapStage/blob/de55c81d1aa3f2ada429a1c3d5eb920a74e4c36a/LICENSE)。保留原许可全文于 app/vendor/mapstage-story-core.js。只提取纯函数并添加浏览器与 Node 封装，省略上游绘图、联网及可选矢量底图模块。分镜使用数字镜头参数，未指定上游底图。时间线由 [OpenTimelineIO](https://github.com/AcademySoftwareFoundation/OpenTimelineIO) 写出，视频用 FFmpeg 编码，未分发两者的程序。
+
+四个局部取景区采用同批 HGT 与水面栅格，按现代地名各裁取 601 × 601 个 1 角秒采样点。跟拍地形每隔 2 格取网格顶点，原比例显示高度。各水面样本按像元中心分格，频率至少 50% 才着色，未填补间断。使用 tools/build-river-focus.py 复建。取景区与出现在画面中的人物位置都不标定历史渡口，详见创作者与工具对照手册。
 
 重建说明见工坊仓库的 PROJECT_STATE.md。数据文件保存输入文件的 SHA-256。上游会变，尤其是每日更新的地名包。对照时先核对文件指纹。

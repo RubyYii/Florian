@@ -81,20 +81,43 @@ for name,expect,dtype,nodata,credit in [('chishui-dem',original,'int16',-9999,'M
             items[name+'.tif']=mem.read()
     with MemoryFile(items[name+'.tif']) as mem,mem.open() as t:
         assert t.crs.to_epsg()==4326 and np.array_equal(t.read(1),expect)
+# Hand off the actual local background grids too. Never encode display positions as GIS.
+tiles=json.loads((root/'app/river-windows.js').read_text(encoding='utf8').split('window.RiverWindows=')[1].strip().rstrip(';'))
+for i,key in enumerate(('土城','太平','茅台','二郎')):
+    tile=tiles[key]
+    raw_tile=zlib.decompress(base64.b64decode(tile['data']))
+    assert hashlib.sha256(raw_tile).hexdigest()==tile['sha']
+    n=tile['n']
+    ht=np.frombuffer(raw_tile,dtype='<i2',count=n*n).reshape(n,n).cumsum(axis=1).astype('<i2')
+    wt=np.unpackbits(np.frombuffer(raw_tile[2*n*n:],dtype=np.uint8),bitorder='little')[:n*n].reshape(n,n)
+    step=tile['step']
+    transform=rio.transform.from_origin(tile['west']-step/2,tile['north']+step/2,step,step)
+    filename=f'area-{i+1:02d}.tif'
+    with MemoryFile() as mem:
+        with mem.open(driver='GTiff',height=n,width=n,count=2,dtype='int16',crs='EPSG:4326',transform=transform,compress='deflate') as g:
+            g.write(ht,1);g.write(wt.astype('int16'),2)
+            g.set_band_description(1,'Modern elevation, metres. Mapzen / USGS')
+            g.set_band_description(2,'Source: EC JRC/Google. 1984-2021, occurrence >= 50%. 0 includes no data.')
+            g.update_tags(TIFFTAG_IMAGEDESCRIPTION='Modern regional reference only. GeoNames CC BY 4.0. No historical fix or movement data.')
+        items[filename]=mem.read()
+    with MemoryFile(items[filename]) as mem,mem.open() as t:
+        assert t.count==2 and t.crs.to_epsg()==4326
+        assert np.array_equal(t.read(1),ht) and np.array_equal(t.read(2),wt)
+        assert np.allclose(t.xy(0,0),(tile['west'],tile['north']),atol=1e-10,rtol=0)
 manual=(root/'手册/战史动画工具对照.md').read_text(encoding='utf8')
 credits=(root/'THIRD_PARTY.md').read_text(encoding='utf8').split('## 四渡赤水的底图与镜头')[1]
-items['读我.txt']=('''四渡赤水　剪辑与地图素材　年表版
+items['读我.txt']=('''四渡赤水　三维跟拍、剪辑与地图素材　年表日期版
 
 先全部解压，四段视频与 film.otio 保持在同一目录。
 用支持 OpenTimelineIO 的软件导入 film.otio，或直接按 01、02、03、04 顺序排列四个 MP4。
 另导入 film.srt。视频下方预留了字幕区。四段合计 40 秒，无配音，1280 × 720，每秒 24 帧。
-如果重排视频，字幕需要跟着调整。画面中的今地与插画均已合成。
+如果重排视频，字幕需要跟着调整。三维地表和队伍已合成为一幅画面。\n四个 area 文件是局部现代底图，依次取土城、太平、茅台和二郎附近。波段 1 是高程，波段 2 是水面标记。
 浏览器交互版每段 15 秒，剪辑包每段 10 秒，不要套用网页的播放秒数。
 
 在 QGIS 中依次打开 chishui-dem.tif、chishui-water.tif 和 chishui-sites.geojson。
 高程单位为米。水面把 0 设为透明、1 为蓝色。地名选 modern 标注，按 chapter 筛选 1 至 4。
 点是聚落参照，重复地点分阶段记录。story.json 供 MapStage 读取，地图样式和底图需另配。
-人物与通道仅作方向示意。保留原有标注与数据署名，切勿据此统计人数或当年渡河位置。
+队伍仅作方向示意，镜头独立切换。保留原有标注与数据署名，切勿据此统计人数或当年渡河位置。
 日期和地点据《中国共产党大事记》1935 年 1 月 19 日条
 https://cpc.people.com.cn/GB/64162/64164/4415983.html
 方向参考国家体育总局网站《四渡赤水：中外战争史上的奇观》
