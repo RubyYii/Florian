@@ -25,6 +25,20 @@
   failIf(!r||!['整理摘要','手录摘文'].includes(r.kind)||!Object.entries(fields).every(([k,n])=>typeof r[k]==='string'&&(!r[k]||safe(r[k],n)))||!r.stage||!r.source||!r.text,'请填写来源版本、阶段和摘录，检查字数。');
   if(r.url)failIf(!/^https?:\/\/[^\s]+$/i.test(r.url),'链接必须以 https:// 或 http:// 开头。')
  }
+ function storyCard(i,j){
+  const {refs,stages}=window.CrossingRecords,s=stages[i],v=s.versions[j],ref=refs[v.ref];
+  return {source:ref[0],url:ref[2],stage:s.name,date:v.date.includes('未单列')?'':'1935 年 '+v.date,place:v.keys.length?v.sites:'',text:v.note+'　查阅位置：'+ref[1],weather:'',land:'',size:'',kind:'整理摘要'}
+ }
+ function matchStory(r){
+  if(!window.CrossingRecords||r.kind!=='整理摘要')return null;
+  const i=CrossingRecords.stages.findIndex(s=>s.name===r.stage);
+  if(i<0)return null;
+  const same=d=>Object.keys(d).every(k=>r[k]===d[k]);
+  const j=CrossingRecords.stages[i].versions.findIndex((_,k)=>same(storyCard(i,k)));
+  if(j>=0)return [i,j];
+  if(demos.some(same))return [i,r.source===museum?1:0];
+  return null
+ }
  function draw(){
   const v=$('h-filter'),keep=v.value,cards=$('h-cards');v.replaceChildren();opt(v,'','全部版本');
   for(const src of new Set(entries.map(a=>a.source)))opt(v,src,src);
@@ -45,6 +59,8 @@
     const hash=await seal(r);window.pickEvidence({id:'H-'+hash.slice(0,20)+'#1',pdf:1,printed:'未标',title:r.source,edition:'手录',category:'资料卡',sha256:hash,text:r.text,sourceURL:r.url});
     $('m3-date').value=r.date;$('m3-place').value=r.place;$('m3-actor').value=r.stage;$('sources').open=false;$('m3-atlas').scrollIntoView({block:'center'});changed()
    });
+   const pos=matchStory(r);
+   if(pos)act('看本阶段与异文',()=>window.Crossings?.jump(...pos));
    if(i>0)act('上移',()=>{[entries[i],entries[i-1]]=[entries[i-1],entries[i]];draw();changed()});
    act('移除',()=>{if(confirm('只移除这张资料卡？已录入地图的事件保留原副本。')){entries.splice(i,1);draw();changed()}});
    card.append(row);cards.append(card)
@@ -79,5 +95,13 @@
   finally{$('online').disabled=false}
  };
  window.Sources={snapshot:()=>clone(entries),prepare(list){failIf(!Array.isArray(list)||list.length>200,'资料卡数量异常。');list.forEach(validate);return ()=>{entries=list;$('h-filter').value='';draw();for(const k in fields)$('h-'+k).value='';$('sourceForm').open=false;$('webHits').replaceChildren();$('webStatus').textContent=''}}};
+ window.Sources.saveStory=(i,j)=>{
+  try{
+   const record=storyCard(i,j);add([record]);
+   const where=entries.findIndex(r=>Object.keys(record).every(k=>r[k]===record[k]));
+   $('sources').open=true;
+   $('h-cards').children[where]?.scrollIntoView({block:'center'})
+  }catch(e){notify(e.message,true)}
+ };
  draw()
 })();

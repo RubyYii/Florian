@@ -7,6 +7,37 @@ function setUpload(id,fn){$(id).onchange=guarded(async e=>{const files=Array.fro
 const NS='http://www.w3.org/2000/svg';
 let positioned=false,generated=false;
 let frame=0,timer=null,events,items,practice=true,customImage=false;
+// Interpolate ONLY the bundled fictional exercise. A pair of citations is not a route.
+let trail=[],motion=0;
+function walkSample(){
+ const from=events[frame],to=events[frame+1];
+ if(!practice||!to||to.actor!==from.actor||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+ const dx=to.x-from.x,dy=to.y-from.y,len=Math.hypot(dx,dy);
+ if(len<1){$('mapremark').textContent='两份记录指向同一地点，时间写法有分歧。队伍留在原处。';return}
+ const start=performance.now(),layer=geo('g',{'aria-label':'虚构队列示意'},$('paths'));
+ const glyphs=Array.from({length:42},()=>{
+  const g=geo('g',{},layer);
+  geo('ellipse',{rx:2.9,ry:1.4,cy:1,fill:'#1d322e50'},g);
+  geo('path',{d:'M-1.6 -1 L-1.8 -5 L1.8 -5 L1.6 -1Z',fill:'#30473f',stroke:'#f5f2cd','stroke-width':.55},g);
+  geo('circle',{cy:-6,r:1.6,fill:'#813d27'},g);return g
+ });
+ $('mapremark').textContent='虚构队列过场 · '+from.place+' → '+to.place+'。人物、路线和用时仅供动画练习。';
+ function tick(now){
+  const u=Math.max(0,Math.min(1,(now-start)/2350));
+  trail=glyphs.map((g,i)=>{
+   const v=Math.max(0,Math.min(1,(u-i*.006)/.75)),along=v*v*(3-2*v),across=((i%3)-1)*5+Math.sin(v*18+i*.3);
+   const x=from.x+along*dx-(dy/len)*across,y=from.y+along*dy+(dx/len)*across,bob=Math.abs(Math.sin(v*55+i))*.85;
+   g.setAttribute('transform','translate('+x+' '+(y-bob)+')');return [x,y,bob]
+  });
+  if(threeD)draw3D();if(u<1)motion=requestAnimationFrame(tick)
+ }
+ motion=requestAnimationFrame(tick)
+}
+function endWalk(){
+ cancelAnimationFrame(motion);motion=0;
+ $('paths').querySelector('g[aria-label]')?.remove();
+ if(trail.length){trail=[];if(threeD)draw3D()}
+}
 function geo(t,attrs,parent){const s=document.createElementNS(NS,t);for(const [k,v] of Object.entries(attrs))s.setAttribute(k,v);parent.append(s);return s}
 function validate(raw,evi){
  failIf(raw?.kind!=='events-v1'||evi?.kind!=='evidence-v1'||!Array.isArray(raw.events)||!Array.isArray(evi.items),'需要 events.json 和 evidence.json 各一份。');
@@ -55,7 +86,7 @@ function plot(){
  }
  refreshScene();
 }
-function stop(){clearInterval(timer);$('halt').hidden=true;timer=null;$('play').textContent='播放'}
+function stop(){clearInterval(timer);endWalk();$('halt').hidden=true;timer=null;$('play').textContent='播放'}
 function jump(n){stop();frame=Math.max(0,Math.min(events.length-1,n));plot()}
 function background(){
  $('terrain').setAttribute('visibility',practice&&!customImage?'visible':'hidden');
@@ -74,19 +105,21 @@ rootEl('mapDesk').ontoggle=()=>{if(!rootEl('mapDesk').open)stop();else refreshSc
 $('range').oninput=e=>jump(+e.target.value);$('lines').onchange=plot;
 $('back').onclick=()=>jump(frame-1);$('forward').onclick=()=>jump(frame+1);
 $('play').onclick=()=>{
+ window.Crossings?.stop();
  if(timer){stop();return}
  if(events.length<2)return;
  if(frame===events.length-1)jump(0);
  $('halt').hidden=true;$('play').textContent='暂停';
  const advance=()=>{
+  endWalk();
   if(frame+1>=events.length){stop();return}
   frame++;plot();
   if(events[frame].uncertain){
    stop();$('halt').hidden=false;$('halt').textContent='第 '+(frame+1)+' 步存疑，已暂停。请核对下方出处。';
    $('play').textContent=frame===events.length-1?'从头播放':'继续'
-  }else if(frame===events.length-1)stop()
+  }else if(frame===events.length-1)stop();else walkSample()
  };
- timer=setInterval(advance,2400)
+ walkSample();timer=setInterval(advance,2400)
 };
 $('reset').onclick=()=>{if(!practice&&!confirm('恢复示例会替换当前地图及记录。已保存项目吗？'))return;resetScene();start({kind:'events-v1',events:D.events},D.evidence,true);show();$('xy').textContent='点图可读坐标'};
 $('atlas').onclick=e=>{const v=$('atlas').createSVGPoint();v.x=e.clientX;v.y=e.clientY;const p=v.matrixTransform($('atlas').getScreenCTM().inverse());if(texture){const a=Math.min(800/texture.width,380/texture.height);if(Math.abs(p.x-400)>texture.width*a/2||Math.abs(p.y-190)>texture.height*a/2)return show('请在底图范围内选点。',true)}
@@ -148,7 +181,7 @@ function reportDelta(pct){
  const title=generated?'这是虚构生成的底图和相对高度，不能充当史料。':practice?'虚构地形与建筑。':heightmap?'高度图只表示相对起伏。':'无高度资料，初始地表为平面。';
  $('impact').textContent=title+(alt?('假设建筑 '+houses.length+' 栋。'+(threeD&&pct!=null?'着色只示意相对高低，不代表淹没面积。':'')+'天气仅改变画面，不推断事件结果。'+(!threeD?'切到 3D 看起伏、天气与低地着色。':'')):'当前按原始图层展示。地图、时间和文字需分别核实。')
 }
-function draw3D(){viewer.update(sceneData())}
+function draw3D(){viewer.update({...sceneData(),trail:practice?trail:[]})}
 function refreshScene(){
  setupButtons();$('riseRead').textContent=$('rise').value;$('waterRead').textContent=$('water').value;
  $('sceneTitle').textContent=alt?'假设演示，非历史结论':generated?'虚构生成地图':practice?'虚构练习':heightmap?'自选高度图':'无实测高程';

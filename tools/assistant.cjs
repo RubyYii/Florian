@@ -44,6 +44,10 @@ async function deepseek(prompt,key,request=fetch){
 const allowed=new Set(['打开工坊.html','使用帮助.html','app/workbench.css','app/vendor/fraktur.css','app/vendor/pdf-lib.min.js','app/vendor/pdf-source.js','app/vendor/three.local.js','app/vendor/ocr.local.js',...['common','reader','samples','shelf','atlas','terrain','relief-gl','project','start','assist','designer','ocr','history','formation','alphabet'].map(x=>'app/'+x+'.js')]);
 allowed.add('app/biography.js');
 allowed.add('app/vendor/db-2024.js');
+for(const file of ['crossings.css','crossings.js','crossings-data.js','chishui-data.js','crossing-export.js',
+                   'river-relief.js','procession.js','vendor/mapstage-story-core.js'])allowed.add('app/'+file);
+const media=new Map([['示例/四渡赤水_分段示意.mp4','video/mp4'],['示例/四渡赤水_剪辑与地图素材.zip','application/zip']]);
+for(const file of media.keys())allowed.add(file);
 function create(key='',runner=codex,probe=loggedIn,other=deepseek){
  const cap=crypto.randomBytes(24).toString('hex');let origin,busy=false;
  const server=http.createServer(async(req,res)=>{
@@ -57,6 +61,21 @@ function create(key='',runner=codex,probe=loggedIn,other=deepseek){
   if(req.method==='GET'&&(allowed.has(file)||/^app\/vendor\/lang\/[a-z_]+\.js$/.test(file))){
    const p=path.join(root,file);
    if(!fs.existsSync(p))return reply(404,{error:'缺文件'});
+   if(media.has(file)){
+    const size=fs.statSync(p).size,headers={'Content-Type':media.get(file),'Cache-Control':'no-store',
+     'X-Content-Type-Options':'nosniff','Referrer-Policy':'no-referrer','Accept-Ranges':'bytes'};
+    let start=0,end=size-1;
+    const range=/^bytes=(\d*)-(\d*)$/.exec(req.headers.range||'');
+    if(range&&(range[1]||range[2])){
+     if(range[1]){start=Number(range[1]);if(range[2])end=Math.min(end,Number(range[2]))}
+     else start=Math.max(0,size-Number(range[2]));
+     if(start>end){res.writeHead(416,{...headers,'Content-Range':'bytes */'+size});return res.end()}
+     headers['Content-Range']='bytes '+start+'-'+end+'/'+size;
+    }
+    res.writeHead(headers['Content-Range']?206:200,{...headers,'Content-Length':end-start+1});
+    const stream=fs.createReadStream(p,{start,end});
+    res.on('close',()=>stream.destroy());stream.on('error',()=>res.destroy());return stream.pipe(res)
+   }
    let data=fs.readFileSync(p);
    if(file==='使用帮助.html')data=data.toString('utf8').replaceAll('href="手册/','href="https://rubyyii.github.io/Florian/手册/');
    if(file==='打开工坊.html')data=data.toString('utf8').replace("connect-src https:","connect-src 'self' https:").replace('<head>','<head><meta name="local-assistant" content="yes">');

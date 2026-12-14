@@ -131,6 +131,14 @@ function reliefViewer(canvas){
    ctx.fillStyle=fill;ctx.fillRect(x-tw/2,y-18,tw,36);ctx.fillStyle='white';ctx.textAlign='center';ctx.fillText(text,x,y+8)
   }
   const last=new Map();
+ if(s.demo&&s.trail?.length){
+  for(const [px,py,bob] of s.trail){
+   const [x,y]=project(px,py,bob+1);
+   ctx.fillStyle='#0f332874';ctx.beginPath();ctx.ellipse(x,y,4,1.8,0,0,Math.PI*2);ctx.fill();
+   ctx.fillStyle='#2a4544';ctx.strokeStyle='#e9eacf';ctx.lineWidth=.8;ctx.fillRect(x-2.4,y-8,4.8,7);ctx.strokeRect(x-2.4,y-8,4.8,7);
+   ctx.fillStyle='#893720';ctx.beginPath();ctx.arc(x,y-9,2.3,0,Math.PI*2);ctx.fill()
+  }
+ }
   for(const e of s.events){
    const old=last.get(e.actor);
    if(s.lines&&old){

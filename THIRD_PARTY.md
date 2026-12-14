@@ -17,3 +17,14 @@
 维护者可在下载上述原始 ZIP 后执行 `python tools/build-biography.py rdf_v3_2024-02-15.zip` 重新构建。输入不同时脚本停止，更新批次前需复核许可、结构、人数统计和 `app/biography.js` 中解压数据指纹。
 
 德文参考资料由 BBF / DIPF 和 OCR-D 提供。应用中的字母示意由开放字体实时排印。各语言资料、历史版本和背景条目旁保留相应机构或原文链接。示例汇编仅为查读线索。维基百科检索只在用户确认后发出，选用条目时应保留作者、版本和[适用许可](https://foundation.wikimedia.org/wiki/Policy:Terms_of_Use)信息。工具未预先捆绑百科正文。
+
+## 四渡赤水的底图与镜头
+
+下列公开数据于 2026 年 12 月 14 日取用。高程、水面、聚落都是现代参照，不能证明 1935 年的河道、建筑或旧渡口位置。
+
+- 高程来自 [Mapzen Terrain Tiles](https://registry.opendata.aws/terrain-tiles/) 的 Skadi 高程文件，按[来源署名](https://github.com/tilezen/joerd/blob/master/docs/attribution.md)标注。United States 3DEP (formerly NED) and global GMTED2010 and SRTM terrain data courtesy of the U.S. Geological Survey. [N27E105](https://s3.amazonaws.com/elevation-tiles-prod/skadi/N27/N27E105.hgt.gz)、[N27E106](https://s3.amazonaws.com/elevation-tiles-prod/skadi/N27/N27E106.hgt.gz)、[N28E105](https://s3.amazonaws.com/elevation-tiles-prod/skadi/N28/N28E105.hgt.gz)、[N28E106](https://s3.amazonaws.com/elevation-tiles-prod/skadi/N28/N28E106.hgt.gz) 四块各为 3601 × 3601 个采样点。去除重复边界，取 5 × 5 格均值并取整到米。保存 1081 × 865 个格点，间距 5 角秒，西北样点为东经 105.4125°、北纬 28.725°，坐标系 WGS 84。
+- 水面署名为 **Source: EC JRC/Google**。[Global Surface Water](https://global-surface-water.appspot.com/download) 采用 [v1.4 的 1984 至 2021 年 occurrence 数据](https://storage.googleapis.com/global-surface-water/downloads2021/occurrence/occurrence_100E_30Nv1_4_2021.tif)，输入文件名 occurrence.tif。取本地网格覆盖范围内的最大有效频率，达到 50% 即标 1，未标出或无数据为 0。蓝色可能显宽或断开。参见 Jean-François Pekel, Andrew Cottam, Noel Gorelick, Alan S. Belward, [High-resolution mapping of global surface water and its long-term changes](https://doi.org/10.1038/nature20584), Nature 540, 418–422 (2016)。
+- 地名来自 [GeoNames](https://www.geonames.org/export/) 的 [CN.zip](https://download.geonames.org/export/dump/CN.zip)，按其 readme.txt 中的 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) 署名。抽取元厚、土城、太平、茅台、二郎、九溪口六处聚落的编号、名称、经纬度、变更日期，另加与文献地名的关联说明。地名链接指向各自记录。GeoJSON 只含所选版本涉及的点，按渡次保留重复项。
+- 镜头和分镜校验采用 [MapStage 源文件](https://github.com/hopechen067/MapStage/blob/de55c81d1aa3f2ada429a1c3d5eb920a74e4c36a/mapstage/tuner/assets/mapstage-story.js) 的部分函数，Copyright (c) 2026 MapStage contributors，[MIT 许可](https://github.com/hopechen067/MapStage/blob/de55c81d1aa3f2ada429a1c3d5eb920a74e4c36a/LICENSE)。保留原许可全文于 app/vendor/mapstage-story-core.js。只提取纯函数并添加浏览器与 Node 封装，省略上游绘图、联网及可选矢量底图模块。分镜使用数字镜头参数，未指定上游底图。时间线由 [OpenTimelineIO](https://github.com/AcademySoftwareFoundation/OpenTimelineIO) 写出，视频用 FFmpeg 编码，未分发两者的程序。
+
+重建说明见工坊仓库的 PROJECT_STATE.md。数据文件保存输入文件的 SHA-256。上游会变，尤其是每日更新的地名包。对照时先核对文件指纹。

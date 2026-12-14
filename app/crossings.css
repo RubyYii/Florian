@@ -1,0 +1,124 @@
+body.m3 main,body.m3 .bar{max-width:1420px}
+body.m3 .desk{margin:0 0 14px;padding-bottom:10px}
+body.m3 main{padding-top:13px}
+#chishuiStory{--clay:#913a25;--pine:#10493f;--muted:#52615a;--border:#cbd4cc;--tint:#e9f0e9;line-height:1.55;scroll-margin:84px;color:#233c33;margin-bottom:28px}
+#chishuiStory *{min-width:0;box-sizing:border-box}
+#chishuiStory button,#chishuiStory select{font-size:14px;min-height:34px;padding:5px 11px;border-radius:5px;line-height:1.4}
+#chishuiStory button:focus-visible,#chishuiStory canvas:focus-visible{outline:3px solid #b5652c;outline-offset:1px}
+.csHead,.csBar,.csMovieHead,.csLegend,.csEnds,.csSourceHead,.csRead,.csLinks,.csGroup{display:flex;align-items:center;justify-content:space-between;gap:6px}
+.csHead{flex-wrap:wrap;margin:0 0 11px}.csHead>div:first-child{display:flex;flex-direction:row-reverse;align-items:baseline;gap:17px}
+#chishuiStory .csHead h1{margin:0;font-family:var(--serif);font-size:33px;line-height:1.26;letter-spacing:.06em;color:var(--pine)}
+.csKicker{font-size:13px;color:var(--muted);letter-spacing:.11em}
+.csLinks{justify-content:flex-start;flex-wrap:wrap}
+#csFilm{font-size:14px;padding-inline:7px}
+#csSteps{scroll-margin:73px}
+@media(min-width:836px){.csWatchMode #csView{height:clamp(228px,calc(100svh - 553px),425px)}}
+@media(max-width:835px){#csSteps{scroll-margin:111px}}
+@media(max-width:560px){#csFilm{font-size:13px}#csWatch{order:-2}#csFilm{order:-1}.csLinks:after{content:"";flex-basis:100%;height:0;order:-1}}
+#csSteps{display:grid;grid-template-columns:repeat(4,1fr);gap:0;background:#fffefa;border:1px solid #bfcac1;border-radius:7px 7px 0 0;overflow:hidden}
+#chishuiStory #csSteps button{border:0;border-radius:0;display:flex;align-items:center;flex-wrap:wrap;justify-content:space-between;gap:2px 7px;padding:10px 16px;text-align:left;color:#253e36;border-right:1px solid var(--border);line-height:1.42}
+#chishuiStory #csSteps button:last-child{border:0}
+#chishuiStory #csSteps button[aria-pressed=true]{background:var(--pine);color:white;box-shadow:inset 0 -3px #dfb075}
+#chishuiStory #csSteps button b{font-family:var(--serif);font-size:20px}
+#csSteps button b span{font:500 13px var(--sans);padding-left:5px}
+#csSteps button small{font-size:13px;font-weight:400;opacity:.9;color:inherit}
+#csSteps button:focus-visible{outline-offset:-3px}
+.csGrid{display:grid;grid-template-columns:minmax(0,2.16fr) minmax(317px,1fr);border:1px solid #bec9bf;border-top:0;border-radius:0 0 7px 7px;background:#fffefa;align-items:stretch}
+.csLeft{position:relative;border-right:1px solid var(--border);min-width:0}
+.csBar,.csLegend{padding:7px 12px}.csBar{background:#fafbf8}
+#csView{position:relative;isolation:isolate;overflow:hidden;width:100%;height:clamp(295px,27vw,418px);background:#edece3}
+#csTerrain,#csPins{position:absolute;width:100%;height:100%;inset:0;margin:0;display:block}
+#csTerrain{cursor:grab;touch-action:none}#csTerrain:active{cursor:grabbing}
+#csPins{pointer-events:none}
+#chishuiStory #csPins button{position:absolute;pointer-events:auto;transform:translate(-50%,-50%);padding:3px 8px;font-size:14px;min-height:0;line-height:1.3;background:#fffcef;color:#304c3b;font-weight:bold;box-shadow:0 1px 5px #143c352c;white-space:nowrap;border:1px solid #607769;border-radius:4px}
+#chishuiStory #csPins button[data-on=false]{pointer-events:none;opacity:.87;font-size:12px}
+#chishuiStory #csPins button[data-on=true]{color:white;background:var(--clay);border-color:#fff5cf}
+#chishuiStory #csPins button[aria-pressed=true]{box-shadow:0 0 0 3px #fff8df,0 2px 8px #1638298a}
+#csView #csLoading{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:min(88%,400px);padding:15px;background:#fcfaf3eb;text-align:center}
+.csMapNote,#csNorth,#csScale,#csPhoto{position:absolute;color:#184635;border-radius:3px;font-size:12px;background:#fffdf0e8;box-shadow:0 1px 4px #183b2d19;padding:3px 7px;pointer-events:none;font-weight:600}
+#csNorth{top:9px;right:10px}.csMapNote{top:9px;left:10px}
+#csScale{left:10px;bottom:9px;text-align:center;font:11px var(--mono);padding:4px 8px}
+#csScale b{display:block;height:5px;border:2px solid #184635;border-top:0}
+#csPhoto{bottom:9px;right:10px}
+.csLegend{font-size:13px;color:#31463d;flex-wrap:wrap;padding-block:5px;border-bottom:1px solid var(--border)}
+.csLegend span{color:#3d554e}.csLegend em{color:#227a9e;font-style:normal}.csLegend i{display:inline-block;width:9px;height:9px;border-radius:100%;margin-right:5px;background:#a1371e}
+#csLayers{background:#f1f4ed;padding:12px;font-size:13px;line-height:1.7}
+#csLayers input{vertical-align:middle;width:17px;height:17px;accent-color:var(--pine);padding:0}
+#csLayers .row{gap:13px}
+.csColor{height:9px;border-radius:9px;background:linear-gradient(90deg,#709982,#9ab392,#c0c9a1,#d6c89e,#ccb190,#f4e6cd);margin:8px 0 3px}
+#csLayers p{margin:6px 0}
+.csMovieHead{font-size:13px;color:var(--muted);padding:5px 12px}.csMovieHead b{color:#243d36;font-size:15px}
+#chishuiStory #csLayerBtn,#chishuiStory #csBig{background:transparent;border:0;text-decoration:underline;text-underline-offset:4px;color:var(--a);padding:3px 0;min-height:30px;font-size:13px}
+#csScene{position:relative;overflow:hidden;isolation:isolate;background:#aebc97}
+#csMarch{display:block;width:100%;height:auto;min-height:116px;object-fit:cover}
+.csEnlarge #csMarch{width:182%;max-width:none;margin-left:-41%}
+#csFade{position:absolute;inset:0;background:#fff7e7;pointer-events:none;opacity:0}
+#csScene .edge{position:absolute;bottom:8px;font-size:14px;font-weight:bold;line-height:26px;width:26px;text-align:center;border-radius:50%;color:white;background:#263e37db}
+#csScene .west{left:10px}#csScene .east{right:10px}
+#csControls{display:flex;align-items:center;padding:9px 12px;gap:9px}
+#chishuiStory #csPlay{min-width:79px}#csControls input{flex:1;max-width:100%;height:23px;accent-color:var(--pine);cursor:pointer;margin:0;padding:0}
+.csFoot,.csCredit{font-size:13px;color:var(--muted);padding:0 12px 10px}.csCredit{padding:7px 0}
+.csInfo{padding:17px 18px 14px;font-size:14px;line-height:1.65}
+#chishuiStory .csInfo h2{font-size:23px;color:#183d34;line-height:1.45;margin:3px 0 6px}
+.csMeta{color:var(--clay);font-weight:700;letter-spacing:.08em}
+.csInfoBox{margin:13px 0 14px;padding:10px 12px;border-radius:5px;background:#eef3eb}
+#csTowns{display:flex;gap:6px;flex-wrap:wrap;margin:5px 0}
+#chishuiStory #csTowns button{min-height:27px;padding:3px 10px;font-size:13px}
+#csPlace{font-size:13px;color:#42534b}
+.csSourceHead{margin-bottom:5px}
+.csSourceHead small{font-size:12px;color:#526359}
+#chishuiStory #csVersions button{display:flex;align-items:center;text-align:left;gap:2px 5px;flex-wrap:wrap;justify-content:space-between;font-weight:normal;background:none;color:#22372e;width:100%;border:none;border-bottom:1px solid #dce1d9;border-radius:0;font-size:13px;margin:1px 0;padding:8px 7px}
+#chishuiStory #csVersions button[aria-pressed=true]{background:#e6f0e8;color:var(--pine);box-shadow:inset 3px 0 #24745c}
+#chishuiStory #csVersions button:hover{background:#efefe7}
+#csVersions small{font-size:13px;color:inherit}
+.csCaution{padding:9px 10px;border-left:3px solid #bb804c;background:#faf0de;color:#624424;margin:12px 0}
+.csRead{margin-top:12px;flex-wrap:wrap;justify-content:flex-start}
+.csRead button{color:var(--pine)}
+#chishuiStory #csExport{margin:16px 0 0;border:0;border-top:1px solid var(--border);background:transparent;padding:0;border-radius:0}
+#csExport summary{padding:11px 0 5px;cursor:pointer;font-size:14px;font-weight:650;color:var(--pine)}
+#csExport p{font-size:13px;color:var(--muted);margin:10px 0 6px}
+#csExport>div{display:flex;align-items:center;flex-wrap:wrap;gap:7px}
+#csFileNote{color:var(--clay)}
+#chishuiStory #csLocator{position:absolute;right:10px;bottom:42px;padding:0;min-height:0;overflow:hidden;border:2px solid ivory;border-radius:4px;box-shadow:0 1px 8px #172e2d45}
+#csInset{width:116px;height:88px;display:block}
+.csScrub{flex:1;display:flex;flex-direction:column;position:relative}
+#csControls .csScrub input{display:block;width:100%;flex:0 0 21px}
+.csScrub div{display:flex;font-size:11px;line-height:1.3;color:#4d6257}
+.csScrub span{width:25%;text-align:center;border-left:1px solid #b5c5b9}
+.csScrub span:last-child{border-right:1px solid #b5c5b9}
+.csScrub span:after{display:block;content:""}
+.csScrub:after{content:"";position:absolute;bottom:-3px;left:calc(var(--csLock)*25%);width:25%;height:2px;background:var(--a)}
+#csClock{font:13px var(--mono);color:var(--muted)}
+@media(max-width:620px){#csClock{display:none}}
+#mapDesk,#formation,#sources,#otherMaps{scroll-margin:91px}
+@media(max-width:1030px){
+#chishuiStory #csSteps button{flex-direction:column;align-items:flex-start}
+.csInfo{padding:13px}.csLeft{align-self:start;position:sticky;top:66px}
+#csView{height:310px}
+}
+@media(max-width:835px){
+.csGrid{grid-template-columns:100%}.csLeft{position:relative;top:auto;border-right:0;border-bottom:1px solid var(--border)}
+#csView{height:clamp(245px,56vw,355px)}
+#chishuiStory .csHead h1{font-size:27px}.csKicker{font-size:12px}
+#chishuiStory #csSteps button{padding:7px 6px}#csSteps button b span{padding:0}
+#chishuiStory #csSteps button b{font-size:18px}
+.csBar,.csLegend,.csMovieHead{padding:6px 9px}
+#chishuiStory .csBar button,#chishuiStory .csLinks button,#chishuiStory #csControls select{font-size:13px;padding:5px 8px}
+#chishuiStory,#mapDesk,#formation,#sources,#otherMaps{scroll-margin:136px}
+}
+@media(max-width:560px){
+body.m3 main{padding-inline:11px}
+#csSteps button b span{display:none}
+#csSteps button small{font-size:11px}
+.csLegend,.csMovieHead,.csCredit,.csFoot{font-size:12px}
+.csLegend{gap:1px}
+#chishuiStory #csSteps button{justify-content:start}
+#csMarch{min-height:126px}.csEnlarge #csMarch{height:214px}
+.csLinks{gap:5px}#csControls{padding:7px;gap:6px}
+#csControls input{width:50px}
+#chishuiStory #csBig,#chishuiStory #csLayerBtn{font-size:12px;min-height:27px}
+.csMovieHead b{font-size:14px}
+#csView{height:258px}
+.csKicker{letter-spacing:0}
+}
+@media(max-width:365px){.csLinks button,.csGroup button{padding:4px 5px!important}#csLegend{font-size:11px}}

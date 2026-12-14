@@ -60,7 +60,9 @@
 <hr style="border:0;border-top:1px solid var(--rule);margin:1em 0">
 <div id="m2-pair" hidden><div class="row spread"><b>并排对读</b><button id="m2-clear">取消对读</button></div><div id="m2-cards" class="cols"></div></div>
 <p role="status" id="m2-feedback" class="feedback"></p></div></section>
-<section id="module3" hidden><h1>地图与时间线</h1><p>先看记载和出处。没有地点依据就停在文字记录，只有相对位置就用关系图。</p><div class="lab" aria-label="历史地图回放练习">
+<section id="module3" hidden>
+<div id="chishuiStory" aria-label="四渡赤水分段回放"></div>
+<h2 id="otherMaps">自己的地图与史料</h2><p>先看记载和出处。没有地点依据就停在文字记录，只有相对位置就用关系图。</p><div class="lab" aria-label="历史地图回放练习">
 <div class="historyIntro"><b>史料与版本</b><p>资料卡、阵位图与下方的地图分开保存。材料有分歧时保留不同版本，未记载的项目不计为零。</p></div><details id="formation"><summary>战阵与指挥 · 回放垓下之战或建立自己的阶段</summary><div id="formationApp"></div></details><details id="sources"><summary>史料时间线 · 查公开资料、录入版本或看四渡赤水</summary>
 <div id="historyApp"></div></details><details id="ifNotes"><summary>假设分支 · 另记一个如果</summary><p class="small">这里只记录你的问题。假设不进入史料卡、战阵或知识库。没有证据的影响请标为未知。</p>
 <label>依据和版本<textarea id="ifBasis" maxlength="1800" rows="2"></textarea></label><label>假设改变了什么<textarea id="ifChange" maxlength="1800" rows="2"></textarea></label><label>有哪些影响还无法判断<textarea id="ifUnknown" maxlength="1800" rows="2"></textarea></label></details>
@@ -154,4 +156,11 @@
 <script src="app/designer.js"></script>
 <script src="app/formation.js"></script>
 <script src="app/history.js"></script>
+<link rel="stylesheet" href="app/crossings.css">
+<script src="app/crossings-data.js"></script>
+<script src="app/vendor/mapstage-story-core.js"></script>
+<script src="app/crossing-export.js"></script>
+<script src="app/river-relief.js"></script>
+<script src="app/procession.js"></script>
+<script src="app/crossings.js"></script>
 <script src="app/start.js"></script></body></html>
