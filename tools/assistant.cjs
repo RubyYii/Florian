@@ -42,6 +42,8 @@ async function deepseek(prompt,key,request=fetch){
  return (await r.json()).choices?.[0]?.message?.content||''
 }
 const allowed=new Set(['打开工坊.html','使用帮助.html','app/workbench.css','app/vendor/fraktur.css','app/vendor/pdf-lib.min.js','app/vendor/pdf-source.js','app/vendor/three.local.js','app/vendor/ocr.local.js',...['common','reader','samples','shelf','atlas','terrain','relief-gl','project','start','assist','designer','ocr','history','formation','alphabet'].map(x=>'app/'+x+'.js')]);
+allowed.add('app/biography.js');
+allowed.add('app/vendor/db-2024.js');
 function create(key='',runner=codex,probe=loggedIn,other=deepseek){
  const cap=crypto.randomBytes(24).toString('hex');let origin,busy=false;
  const server=http.createServer(async(req,res)=>{

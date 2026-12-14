@@ -1,3 +1,15 @@
+function verifyPeople(result,input){
+ const rows=result?.matches,seen=new Set();
+ failIf(!Array.isArray(rows)||rows.length>3||Object.keys(result).length!==1,'人名候选格式无效。');
+ for(const r of rows){
+  const candidate=input.candidates.find(c=>c.id===r?.id);
+  failIf(!candidate||seen.has(r.id)||Object.keys(r).length!==3||
+   !['姓名','职业','年代','疑点'].includes(r.kind)||!safe(r.quote,120)||r.quote.trim().length<2||
+   !input.context.includes(r.quote),'模型给出的编号、类别或引句与本次材料不符，已拦下全部结果。');
+  seen.add(r.id)
+ }
+ return rows
+}
 function verifyQuotes(result,input){
  const rows=result.quotes;
  failIf(!Array.isArray(rows)||rows.length>8,'只接受可核对的引文列表。');
@@ -12,6 +24,7 @@ function verifyQuotes(result,input){
 (()=>{
  const $=rootEl,local=!!document.querySelector('meta[name="local-assistant"]')&&location.hostname==='127.0.0.1';
  const rules={
+  person:['人名语境核对','只利用给出的转写 context 与候选 candidates，对照 fragment 的拼写、姓名缩写、职业与时间。没有原图和传记全文。禁止补字或断言身份。最多三条，每个 id 只出现一次。id 必须来自候选，kind 只允许姓名、职业、年代、疑点。quote 必须是 context 中连续的2至120个字符，保留原样。只返回 {"matches":[{"id":"候选编号","kind":"职业","quote":"转写中的原句"}]}。证据不足请返回 {"matches":[]}。'],
   translate:['翻译与概述','把 source 翻译成中文并概述。保留否定、存疑和原有缺字标记，不补事实。previous 与 next 仅供理解，不能并入本页。返回 {"translation":"中文翻译","summary":"中文概述"}。'],
   evidence:['找原文依据','从 excerpts 中选择可回答 question 的逐字原句。包含原有标点和换行，保留必要上下文，冲突出处并列，不做裁决。最多八条，每条最多600字符。禁止引用拟补或缺字。返回 {"quotes":[{"id":"原编号","quote":"连续原文"}]}。找不到依据返回 {"quotes":[]}。'],
   repair:['污损处语义校勘','根据 before 和 after 的语言、句法、旧拼写与语境，为 fragment 给出0到3个原文候选。没有图像，不能声称看到了原件。保留原文语言与旧字形，不猜人名数字，证据不足返回 {"options":[]}。返回 {"options":[{"text":"候选原文","reason":"中文解释支持理由和疑点"}]}。每项理由至多180字。'],
@@ -60,7 +73,10 @@ function verifyQuotes(result,input){
    const {text}=await request('run',{provider,prompt,approved:provider});
    const obj=JSON.parse(text.trim().replace(/^\x60{3}(json)?\s*/i,'').replace(/\s*\x60{3}$/,''));
    let preview;
-   if(task==='evidence'){
+   if(task==='person'){
+    const rows=verifyPeople(obj,input);
+    preview=rows.map(m=>input.candidates.find(c=>c.id===m.id).name+' · '+m.kind+'线索（待核）\n'+m.quote).join('\n\n')||'证据不足，保留全部候选。'
+   }else if(task==='evidence'){
     const rows=verifyQuotes(obj,input);preview=rows.map(r=>r.id+'\n'+r.quote).join('\n\n')||'节选中没有可核引文。'
    }else if(task==='repair'){
     failIf(!Array.isArray(obj.options)||obj.options.length>3||obj.options.some(r=>!safe(r?.text,100)||/[〔〕]/.test(r.text)||!safe(r.reason,300)),'候选格式无效。');
@@ -68,7 +84,7 @@ function verifyQuotes(result,input){
    }else if(task==='translate'){failIf(!safe(obj.translation)||!safe(obj.summary,3000),'未返回完整译稿。');preview=obj.translation+'\n\n概述草稿\n'+obj.summary}
    else preview=JSON.stringify(obj,null,2);
    $('responseText').textContent=preview;$('aiResult').hidden=false;$('aiPreview').hidden=true;
-   state('待核结果。确认前不会改写资料。');$('useResult').textContent={repair:'回到原页对比候选',translate:'采用为译文草稿',evidence:'查看原句与出处',map:'按此参数预览'}[task];
+   state('待核结果。确认前不会改写资料。');$('useResult').textContent={person:'回到本页看线索',repair:'回到原页对比候选',translate:'采用为译文草稿',evidence:'查看原句与出处',map:'按此参数预览'}[task];
    $('useResult').onclick=()=>{try{if(apply(obj)!==false)$('assist').close()}catch(e){state(e.message)}}
   }catch(e){state(e instanceof SyntaxError?'模型返回格式不符，未写入。':e.message+' 未写入，未自动切换。')}
   finally{sending=$('provider').disabled=$('sendModel').disabled=$('aiClose').disabled=false}

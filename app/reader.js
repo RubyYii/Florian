@@ -6,6 +6,9 @@ function setUpload(id,fn){$(id).onchange=guarded(async e=>{const files=Array.fro
 
 let sourceDocument,drawTicket=0;
 let book,index,sample=true,translations=[],summaries=[];
+const names=window.Biography?.bind($,()=>book.pages[index]);
+if(!names)$('lookup').onclick=()=>notify('缺少人名查找程序。请重新下载完整项目。',true);
+$('text').addEventListener('input',()=>names?.reset());
 const hints=[['5 月 3 日，北队离开石门。书记员记下，那座桥……〔下接第 13 页〕','记下离开石门的日期，桥的通行情况见下一页。'],['〔上接第 12 页〕……不允许马车通行。5 月 4 日黄昏，北队到达白榆渡。','行记将抵达时间记为 5 月 4 日黄昏。'],['5 月 6 日，北队在南驿。行记没有附路线图。','记录了当天所在地点。']];
 function start(b,isSample){
  document.querySelector('.readspread').classList.remove('dual');$('dual').textContent='原图与译文对照';$('dual').setAttribute('aria-pressed','false');$('paper').classList.remove('wide');book=clone(b);index=0;sample=isSample;
@@ -20,6 +23,8 @@ function auditState(){
  $('send').disabled=$('checked').disabled=n!==book.pages.length;$('exportHint').textContent=n!==book.pages.length?'每页核对后可导出或送入书架。':'已核齐，可以导出。';
 }
 function render(){
+ names?.reset();
+ names?.showNotes();
  const p=book.pages[index];$('page').value=index;$('currentbook').textContent=book.key+'　《'+book.title+'》'+book.edition;
  $('printed').value=p.printed;$('text').value=p.text;$('raw').textContent=p.raw||'这一页没有可提取的文字。请对照原图转写，或先做 OCR。';
  $('tr').value=translations[index];$('sum').value=summaries[index];
@@ -41,7 +46,12 @@ $('reset').onclick=()=>{if(confirm('当前编辑不会自动保存。确定返�
 for(const k of ['printed','text']) $(k).oninput=e=>{const p=book.pages[index];p[k]=e.target.value;p.checked=false;pageHint();auditState();$('cross').textContent=(index?'上一页末尾　'+book.pages[index-1].text.slice(-100)+'\n':'')+p.text+(index+1<book.pages.length?'\n下一页开头　'+book.pages[index+1].text.slice(0,100):'');show('原文或印页有变化，请重新核对。')};
 $('tr').oninput=e=>translations[index]=e.target.value;$('sum').oninput=e=>summaries[index]=e.target.value;
 $('approve').onclick=guarded(()=>{const p=book.pages[index];failIf(!p.checked&&p.text.includes('〔拟补'),'拟补未核实。请先核对原件，无法确认时标为〔缺〕。');failIf(!safe(p.text)||!safe(p.printed,40),'请填写转写和印页。无法确认印页时写“未标”，不要推算。');p.checked=!p.checked;auditState();show(p.checked?'已记录你的核对声明。系统没有判断文意。':'已撤回本页核对。')});
-$('checked').onclick=guarded(async()=>{const b=clone(book);checkBook(b,true);const t=await seal(b);failIf(t!==await seal(book),'内容变化，请重试。');saveJSON({kind:'checked-v1',book:b,seal:t},b.key+'.checked.json');show('已导出核对稿。译文和概述没有进入证据库。')});
+function checkedCopy(){
+ const b=clone(book);
+ for(const p of b.pages)if(p.corrections)p.corrections=p.corrections.filter(v=>!v.startsWith('〔人名旁证'));
+ return b
+}
+$('checked').onclick=guarded(async()=>{const b=checkedCopy();checkBook(b,true);const t=await seal(b);failIf(t!==await seal(checkedCopy()),'内容变化，请重试。');saveJSON({kind:'checked-v1',book:b,seal:t},b.key+'.checked.json');show('已导出核对稿。译文、概述与人名旁证没有进入证据库。')});
 setUpload('load',async files=>{const data=await readBooks(files,'raw-v1');if(confirm('载入将替换当前练习，未导出的内容不会保留。继续吗？')){const d=await pdfData(await originals.get(data[0].sha256).arrayBuffer());failIf(d.numPages!==data[0].pages.length,'页数不同。');sourceDocument=d;start(data[0],false);show('已载入原页与待核转写。')}});
 function exportDraft(web){
  const name='《'+book.title+'》'+book.edition+'　'+book.key;
@@ -121,13 +131,13 @@ async function examplePaper(){
  try{const d=await pdfData(bytes(D.files['A-v1']).buffer);if(sample){sourceDocument=d;drawPage()}}
  catch{show('可以下载原 PDF 并排核对。')}
 }
-$('send').onclick=guarded(()=>{checkBook(book,true);window.shelfAdd(clone(book));go(2)});
+$('send').onclick=guarded(()=>{checkBook(book,true);window.shelfAdd(checkedCopy());go(2)});
 $('dual').onclick=()=>{
  const active=document.querySelector('.readspread').classList.toggle('dual');
  $('paper').classList.remove('wide');$('dual').textContent=active?'返回校勘':'原图与译文对照';$('dual').setAttribute('aria-pressed',String(active));
 };
 $('wide').onclick=()=>$('paper').classList.toggle('wide')
-setupOCR($,()=>drawTicket,show,txt=>{const p=book.pages[index];p.ocrSource=txt;$('first').textContent=txt;p.corrections=[];$('log').textContent='';$('variants').hidden=true});
+setupOCR($,()=>drawTicket,show,txt=>{const p=book.pages[index];p.ocrSource=txt;$('first').textContent=txt;p.corrections=(p.corrections||[]).filter(x=>x.startsWith('〔人名旁证'));$('log').textContent=p.corrections.join('\n');$('variants').hidden=true});
 function selection(){
  const t=$('text'),a=t.selectionStart,b=t.selectionEnd,src=t.value;
  failIf(a===b||b-a>90,'请先在原文转写中选中 1–90 个字符。看不清时可先输入〔缺〕。');

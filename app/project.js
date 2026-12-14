@@ -6,7 +6,7 @@
  window.changed=()=>{dirty=true;rev++;status('有未保存的更改，请保存项目后再关闭。')};
  addEventListener('beforeunload',e=>{if(dirty){e.preventDefault();e.returnValue=''}});
  document.addEventListener('input',e=>{
-  if(e.target.closest('main section')&&!e.target.closest('#designer')&&e.target.type!=='file'&&!['m2-q','m1-lang','m1-layout','m1-top','m1-mid'].includes(e.target.id))changed()
+  if(e.target.closest('main section')&&!e.target.closest('#designer,#m1-bio')&&e.target.type!=='file'&&!['m2-q','m1-lang','m1-layout','m1-top','m1-mid'].includes(e.target.id))changed()
  });
  document.addEventListener('click',e=>{if(e.target.closest('#m1-approve,#m1-send,#m1-reset,#m2-toMap,#m2-reset,#m3-reset,#m3-addEvent,#m3-popEvent,#m3-house,#m3-undoHouse,#m3-clear,#m3-whatif,#m3-baseMode'))changed()});
  function file(b){return originals.get(b.sha256)||((D.books.find(v=>v.sha256===b.sha256&&v.key===b.key))?new Blob([bytes(D.files[b.key])],{type:'application/pdf'}):null)}

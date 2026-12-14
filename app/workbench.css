@@ -1,4 +1,36 @@
 *{box-sizing:border-box}
+#m1-bio{margin:.7em 0 1em;padding:14px;color:#213933;background:#f2f6f2;border:1px solid #becfc3;border-radius:8px;line-height:1.6;font-size:15px;scroll-margin-top:84px}
+#m1-bio :is(button,.bioCode,.bioCredit,#m1-nameState,.bioWhy,.bioConflict,.bioClue){font-size:14px}
+#m1-bio button{padding:.4em .78em;min-height:36px}
+#m1-bioClose{background:transparent;border-color:transparent;text-decoration:underline;font-weight:400}
+#m1-bio .bioLine{display:grid;grid-template-columns:minmax(0,1fr) minmax(7.6em,31%);gap:10px;margin:8px 0 11px}
+#m1-bio .bioLine label{font-size:14px;display:block}
+#m1-bio .bioLine input{display:block;margin-top:4px;width:100%;font-size:16px;padding:6px 9px}
+#m1-nameList:not(:empty){display:flex;gap:5px;flex-wrap:wrap;margin-top:10px;max-height:115px;overflow:auto}
+#m1-nameSource{background:#fffaed;color:#513c20;border-left:3px solid #b7833d;margin-top:12px;padding:6px 9px;font:16px/1.6 Georgia,serif}
+#m1-nameSource mark{padding:0 2px;background:#f5d38c}
+#m1-nameNoteBox{font-size:14px;margin-top:6px}
+#m1-nameNoteBox input{display:block;width:100%;padding:5px 8px;font-size:15px}
+#m1-bio button{scroll-margin-top:110px}
+#m1-bio .bioExtra{width:100%;margin:4px auto}
+#m1-bio :focus-visible,#m1-bioSaved :focus-visible{outline:3px solid #25675a;outline-offset:2px}
+#m1-bioSaved{background:#fcf6e8;margin:.5rem 0;padding:.6rem .8rem}
+#m1-bioNotes article{border-top:1px solid #dfd6bb;padding:8px 0;font-size:15px;line-height:1.65;overflow-wrap:anywhere}
+#m1-bioNotes button{font-size:13px;min-height:32px}
+@media(max-width:760px){#m1-bio{scroll-margin-top:108px}}
+#m1-nameState{margin:9px 0;color:#3c5650}
+#m1-nameResults{position:relative;max-height:min(52vh,465px);overflow:auto;scroll-margin-top:110px}
+#m1-nameResults article{background:#fff;padding:8px 13px 11px;border:1px solid #a5bfae;margin:0 0 8px;border-radius:6px}
+#m1-nameResults b{font:600 19px/1.35 Georgia,serif}
+#m1-nameResults a,#m1-bioNotes a{font-size:14px;white-space:nowrap;display:inline-flex;align-items:center;min-height:40px}
+#m1-bio #m1-bioClose{min-height:40px}
+#m1-nameResults .bioWhy{color:#346149;margin:.25em 0}
+#m1-nameResults .bioConflict,#m1-nameState.error{color:#9a361f;font-weight:600}
+#m1-nameResults .bioCode{color:#485e56;font-family:var(--mono)}
+#m1-nameResults .bioClue{background:#fbefce;margin-top:6px;padding:8px}
+#m1-bio .bioCredit{margin-top:10px;padding-top:7px;border-top:1px solid #cedbd0;color:#52645c}
+#m1-matchNames{margin-top:6px}
+@media(max-width:510px){#m1-bio{padding:10px}#m1-bio .bioLine{grid-template-columns:100%}#m1-nameResults{max-height:62vh}}
 :root{--ink:#1f2a31;--sub:#4e5a60;--rule:#d9d9d2;--cream:#f6f4ed;--paper:#fffefb;--red:#993724;--serif:"Noto Serif SC","Source Han Serif SC","Songti SC","SimSun",serif;--sans:"Microsoft YaHei","PingFang SC","Noto Sans SC",sans-serif;--mono:Consolas,"SFMono-Regular",monospace}
 body{margin:0;background:var(--cream);font:16px/1.84 var(--sans);color:var(--ink);overflow-wrap:anywhere}
 body.m1{--a:#9e4026;--pale:#f8eee7;--bright:#cd5a37}
