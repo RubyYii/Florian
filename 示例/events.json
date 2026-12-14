@@ -1,0 +1,49 @@
+{
+  "kind": "events-v1",
+  "events": [
+    {
+      "step": 1,
+      "when": "5 月 3 日",
+      "actor": "北队",
+      "place": "石门",
+      "x": 135,
+      "y": 236,
+      "id": "A-v1#1",
+      "quote": "On 3 May, the North Column left Stone Gate.",
+      "uncertain": false
+    },
+    {
+      "step": 2,
+      "when": "5 月 4 日",
+      "actor": "北队",
+      "place": "白榆渡",
+      "x": 386,
+      "y": 175,
+      "id": "A-v1#2",
+      "quote": "On 4 May, the North Column reached White Elm Ferry at dusk.",
+      "uncertain": true
+    },
+    {
+      "step": 3,
+      "when": "5 月 5 日",
+      "actor": "北队",
+      "place": "白榆渡",
+      "x": 386,
+      "y": 175,
+      "id": "B-v1#1",
+      "quote": "I recall the North Column reaching White Elm Ferry\non 5 May, perhaps at noon.",
+      "uncertain": true
+    },
+    {
+      "step": 4,
+      "when": "5 月 6 日",
+      "actor": "北队",
+      "place": "南驿",
+      "x": 669,
+      "y": 269,
+      "id": "A-v1#3",
+      "quote": "On 6 May, the North Column was at South Post.",
+      "uncertain": false
+    }
+  ]
+}

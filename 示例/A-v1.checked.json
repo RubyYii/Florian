@@ -1,0 +1,35 @@
+{
+  "kind": "checked-v1",
+  "book": {
+    "key": "A-v1",
+    "title": "河谷行记",
+    "edition": "练习本一版",
+    "category": "随行记录",
+    "filename": "A-v1.pdf",
+    "sha256": "ec24927477cd41f0909e250c9bd1a5b33bb3235f6ddefc50a048979f28c9befa",
+    "pages": [
+      {
+        "pdf": 1,
+        "printed": "12",
+        "raw": "A-v1    /    FIELD NOTES\nFICTIONAL TRAINING SOURCE\nValley Journal\nOn 3 May, the North Column left Stone Gate.\nThe clerk wrote that the bridge was\nWhite Elm Ferry   /   Practice edition\n12",
+        "text": "On 3 May, the North Column left Stone Gate.\nThe clerk wrote that the bridge was",
+        "checked": true
+      },
+      {
+        "pdf": 2,
+        "printed": "13",
+        "raw": "A-v1    /    FIELD NOTES\nFICTIONAL TRAINING SOURCE\nValley Journal\nnot open to carts.\nOn 4 May, the North Column reached White Elm Ferry at dusk.\nWhite Elm Ferry   /   Practice edition\n13",
+        "text": "not open to carts.\nOn 4 May, the North Column reached White Elm Ferry at dusk.",
+        "checked": true
+      },
+      {
+        "pdf": 3,
+        "printed": "14",
+        "raw": "A-v1    /    FIELD NOTES\nFICTIONAL TRAINING SOURCE\nValley Journal\nOn 6 May, the North Column was at South Post.\nThe journal includes no route map.\nWhite Elm Ferry   /   Practice edition\n14",
+        "text": "On 6 May, the North Column was at South Post.\nThe journal includes no route map.",
+        "checked": true
+      }
+    ]
+  },
+  "seal": "caaaba959a8af2693cf9154da79239b1966ab23b9e2a35e7e595a392f9bd0d72"
+}

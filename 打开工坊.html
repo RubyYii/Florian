@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' file: blob:; worker-src blob:; style-src 'self' file: 'unsafe-inline'; img-src data: blob:; font-src data: blob:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>史料工坊</title><link rel="stylesheet" href="app/workbench.css"></head>
+<body class="m1"><header class="top"><div class="bar"><b class="brand">史料工坊</b><div class="row"><button id="tab1">01　读 PDF</button><button id="tab2">02　查原文</button><button id="tab3">03　看地图</button></div><a id="guide" target="_blank" rel="noopener">跟着做 ↗</a></div></header>
+<main><section id="module1" hidden><h1>逐页读原文</h1><p>先核对原件再导出。译文和概述单独保存，不进入原文检索。</p><div class="lab" aria-label="逐页校勘练习">
+<div class="labhead"><b>校勘台</b><small>开始时为虚构样本。刷新前记得导出。</small></div>
+<details id="m1-import"><summary>打开自己的 PDF</summary><p class="small">填版本号，再选一份有文字层的 PDF。仅在本机读取，请另存核对稿。图像页不会自动 OCR。</p>
+<div class="row gap"><label>版本号 <input id="m1-code" size="9" value="MY-01" maxlength="32"></label><label>书名 <input id="m1-title" size="14" placeholder="默认文件名"></label><label>版本 <input size="10" id="m1-edition" placeholder="核对版本"></label><label>类型 <input size="10" id="m1-category" placeholder="例：日记"></label><label class="choose strong">选择 PDF<input id="m1-direct" type="file" accept=".pdf"></label></div></details>
+<div class="row spread"><strong id="m1-currentbook"></strong><div class="row"><button id="m1-getsource">下载原 PDF</button><button hidden id="m1-reset">返回示例</button><label class="choose">载入草稿和 PDF<input type="file" id="m1-load" accept=".pdf,.json" multiple></label></div></div>
+<div class="row gap"><button id="m1-prev">上一页</button><select id="m1-page" aria-label="PDF 页序"></select><button id="m1-next">下一页</button><label>印页 <input id="m1-printed" class="narrow" maxlength="40" placeholder="未标"></label></div>
+<div id="m1-original" hidden><div class="row spread"><b>原件预览</b><button id="m1-wide">放大或还原</button></div><div id="m1-paper"></div></div><div class="cols"><div>
+<label><b>原文转写</b><textarea id="m1-text" rows="5" maxlength="30000" spellcheck="false" lang="en"></textarea></label>
+<details id="m1-contextwrap"><summary>看相邻页，找跨页句</summary><div class="quote" id="m1-cross"></div></details>
+<details><summary>对比自动提取的底稿</summary><div class="quote" id="m1-raw"></div></details>
+</div><div><label><b>译文草稿</b><textarea id="m1-tr" rows="3" maxlength="30000"></textarea></label><label><b>概述草稿</b><textarea id="m1-sum" rows="2" maxlength="3000"></textarea></label></div></div>
+<div class="row spread gap"><button class="strong" id="m1-approve">核对</button><span id="m1-count" class="small"></span></div>
+<div class="row"><button id="m1-send" class="strong" disabled>送入本次书架</button><button id="m1-checked" disabled>导出核对稿 JSON</button><button id="m1-html">导出阅读版 HTML</button><button id="m1-txt">导出 TXT</button></div>
+<p class="small" id="m1-exportHint"></p><p role="status" class="feedback" id="m1-feedback"></p></div></section>
+<section id="module2" hidden><h1>对照不同的记载</h1><p>查原文词或编号，点记录看上下文。只有虚构示例配了中文词表。</p><div class="lab" aria-label="原文检索练习">
+<div class="labhead"><b>原文检索台</b><small id="m2-library"></small></div>
+<form id="m2-query" class="row"><select id="m2-scope" aria-label="资料范围"></select><input id="m2-q" class="flex" placeholder="原文词或页码编号" autocomplete="off" maxlength="160" aria-label="检索词"><button class="strong" type="submit">查原文</button></form>
+<div class="row gap" id="m2-examples"><button>北队哪天到白榆渡？</button><button>桥能走马车吗？</button><button>北队有多少人？</button></div>
+<p class="small" role="status" id="m2-answer"></p><div class="hitgroup" id="m2-hits"></div>
+<div id="m2-context" hidden><div id="m2-loc" class="meta"></div>
+<div class="quote" id="m2-evi"></div><div class="quote" id="m2-adjacent"></div>
+<div class="row"><button id="m2-before">上一页</button><button id="m2-after">下一页</button><button class="strong" id="m2-toMap">用本页标点</button><button id="m2-refcopy">复制出处和本页</button><button id="m2-getsource">下载原 PDF</button></div><small id="m2-trace"></small></div>
+<hr style="border:0;border-top:1px solid var(--rule);margin:1em 0">
+<div class="row"><label class="choose">载入核对稿和 PDF<input id="m2-load" type="file" multiple accept=".json,.pdf"></label><button id="m2-reset" hidden>返回示例</button><button id="m2-pack">导出所选范围全部原文</button></div>
+<p role="status" id="m2-feedback" class="feedback"></p></div></section>
+<section id="module3" hidden><h1>用地图讲经过</h1><p>可选自己的游戏地图、手绘图或历史地图。地形演示与史料解释分开。</p><div class="lab" aria-label="历史地图回放练习">
+<div class="labhead"><b>按记录回放</b><small id="m3-xy">点图可读坐标</small></div><div class="row spread gap"><div class="row"><button id="m3-plane" aria-pressed="true">二维地图</button><button id="m3-space" aria-pressed="false">3D 地形</button></div><div class="row"><label class="choose strong">导入地图图片<input type="file" id="m3-basequick" accept="image/png,image/jpeg,image/webp"></label><label class="choose">导入高度图<input type="file" id="m3-height" accept="image/png"></label></div></div>
+<p class="small" id="m3-baseinfo">自选地图支持 PNG、JPG、WebP。游戏截图可以做底图，无高度图时保持平面。</p>
+<div id="m3-d2"><svg class="map" id="m3-atlas" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 380" role="img" aria-label="白榆渡虚构地形图，三个地名按图上坐标定位">
+<defs>
+<pattern id="m3-grid" width="40" height="40" patternUnits="userSpaceOnUse"><path d="M40 0H0V40" stroke="#758878" stroke-width=".8" opacity=".28" fill="none"/></pattern>
+<pattern id="m3-woods" width="31" height="26" patternUnits="userSpaceOnUse" patternTransform="rotate(8)"><path d="M8 16l4-7 4 7M25 25l3-5 3 5" stroke="#779478" opacity=".57" stroke-width="1.4" fill="none"/></pattern>
+<g id="m3-peak" fill="#c3cfac" stroke="#749171" stroke-width="1.5" stroke-linejoin="round"><path d="M-30 14L0-19 13-4 19-9 40 14"/><path d="M-17 0L0-19 11-6 3-8-1-2-5-6Z" fill="#f6f3e7"/></g>
+</defs>
+<rect width="800" height="380" fill="#f8f5e9"/>
+<g id="m3-terrain">
+<path fill="#e5e9d2" d="M0 169C73 160 100 118 175 143S250 105 261 85S299 16 326 0H0ZM421 0C470 41 486 116 572 144S702 99 800 152V0ZM0 343C69 291 138 352 193 326S305 259 349 380H0Z"/>
+<path fill="url(#m3-woods)" d="M0 150C97 86 86 121 158 118S214 59 213 0H0ZM544 0C503 62 558 129 632 105S735 148 800 113V0ZM126 380Q165 315 262 326L310 380Z"/>
+<g fill="none" stroke="#8ca184" stroke-width="1.25" opacity=".75">
+<path d="M0 186C74 170 113 137 161 157S253 148 277 82S308 15 346-5"/><path d="M0 163C69 152 84 111 161 134S239 125 262 72S301 14 313-5"/><path d="M0 143C56 135 109 94 166 114S213 111 241 62S270 18 286-6"/><path d="M0 120C56 110 114 77 155 93S199 100 220 52S243 10 249-7"/>
+<path d="M410 0C465 23 465 107 552 147S690 109 812 170"/><path d="M436 0C476 15 487 99 554 125S689 90 812 146"/><path d="M463 0C505 45 504 101 596 111S688 67 812 125"/><path d="M499 0C519 29 529 106 601 91S675 63 812 91"/>
+<path d="M0 314C79 250 119 353 204 293S323 260 376 382"/><path d="M0 335C79 269 125 363 199 314S311 272 356 382"/><path d="M0 353C83 298 109 381 220 323S294 337 338 382"/>
+</g>
+<use href="#m3-peak" x="85" y="75"/><use href="#m3-peak" x="127" y="85"/><use href="#m3-peak" x="550" y="65"/><use href="#m3-peak" x="601" y="55"/><use href="#m3-peak" x="583" y="78"/><use href="#m3-peak" x="258" y="351"/>
+<g fill="none" stroke-linecap="round">
+<path d="M362 -15 C318 59 487 91 386 175 S466 233 471 301 S518 343 545 395" stroke="#80a8af" stroke-width="18"/>
+<path d="M362 -15 C318 59 487 91 386 175 S466 233 471 301 S518 343 545 395" stroke="#c0dcda" stroke-width="14"/>
+<path d="M462 278 Q490 223 571 210T697 177T822 219" stroke="#9ec4c6" stroke-width="5.5"/>
+</g>
+<g fill="#24483c" font-size="23" font-weight="700" paint-order="stroke" stroke="#f8f5e9" stroke-width="6">
+<text x="111" y="207">石门</text><text x="295" y="141">白榆渡</text><text x="644" y="237">南驿</text></g>
+<text x="480" y="44" font-size="16" letter-spacing="4" fill="#526d4e">北岭</text><text x="394" y="254" font-size="15" fill="#365e6c">榆河</text>
+<g stroke="#314d43" stroke-width="3" fill="#fdfcf4"><circle cx="135" cy="236" r="6"/><circle cx="386" cy="175" r="6"/><circle cx="669" cy="269" r="6"/></g>
+<path d="M749 40l-8 28 8-5 8 5Z" fill="#29493e"/><text x="749" y="33" text-anchor="middle" font-size="17" font-weight="700" fill="#29493e">北</text>
+</g>
+<image id="m3-basemap" width="800" height="380" preserveAspectRatio="xMidYMid meet" visibility="hidden"/>
+<rect width="800" height="380" fill="url(#m3-grid)"/>
+<g id="m3-overlays"></g><g id="m3-paths"></g>
+<g id="m3-dots"></g>
+<g transform="translate(14 344)"><rect width="181" height="27" fill="#fffdf7" opacity=".94" rx="3"/><text id="m3-mapbadge" x="10" y="19" fill="#29493e" font-size="16" font-weight="700">虚构地形　非比例图</text></g>
+</svg>
+</div>
+<div id="m3-d3" hidden><canvas id="m3-view" width="1200" height="660" aria-label="三维地形。按住并拖拽旋转，滚轮缩放。"></canvas>
+<div class="row spread"><div class="row"><button id="m3-home">复位</button><button id="m3-plus" aria-label="放大">＋</button><button id="m3-minus" aria-label="缩小">−</button></div><small>拖动旋转与俯仰，滚轮缩放。回到二维图选点。</small></div></div>
+<div class="row gap"><button id="m3-baseMode" aria-pressed="true">原始图层</button><button id="m3-whatif" aria-pressed="false">假设对比</button><b id="m3-sceneTitle"></b></div>
+<div id="m3-changes" class="change" hidden>
+<div class="cols"><label>局部地形起伏　<span id="m3-riseRead"></span><input id="m3-rise" type="range" min="-45" max="75" step="5" value="0"></label><label>低地着色阈值　<span id="m3-waterRead"></span><input id="m3-water" type="range" min="0" max="80" step="2" value="0"></label></div>
+<div class="row"><label>假设天气 <select id="m3-sky"><option>无覆盖</option><option>薄雾</option><option>降雨</option><option>降雪</option></select></label><button id="m3-house">在选点加假设建筑</button><button id="m3-undoHouse">撤掉最后一栋</button><button id="m3-clear">清除假设</button></div>
+<p class="small">在二维地图点一下设置起伏中心和下一栋建筑的位置。数值为相对单位，低地着色只在三维图显示。假设不会改动史料。</p></div>
+<p id="m3-impact" class="small"></p>
+
+<div class="slider"><button id="m3-play" class="strong">播放</button><input aria-label="事件步号" type="range" id="m3-range" min="0" value="0" max="3" step="1"><b id="m3-status"></b></div>
+<div class="row spread"><div class="row"><button id="m3-back">上一步</button><button id="m3-forward">下一步</button></div><label><input id="m3-lines" type="checkbox">显示示意连线</label></div>
+<div class="sourcepaper mapdata" aria-live="polite"><div id="m3-mapcaption"></div><div id="m3-mapquote" class="quote"></div><div class="small" id="m3-locator"></div><div class="small" id="m3-mapremark"></div></div>
+<div class="row"><label class="choose">载入事件和证据<input type="file" id="m3-load" multiple accept=".json"></label><label class="choose">选一张底图<input id="m3-image" type="file" accept="image/png,image/jpeg"></label><button id="m3-template">下载事件模板</button><button id="m3-reset">恢复示例</button></div>
+<details id="m3-edit"><summary>用原文在图上添加一条记录</summary>
+<p class="small">先在“查原文”里选一页，点“用本页标点”。回到二维图点击地点。在没有资料时，可先单独查看底图和三维地形。</p>
+<p class="meta" id="m3-refLabel">尚未选入原页</p>
+<label>逐字引句<textarea rows="2" maxlength="1200" id="m3-sentence"></textarea></label>
+<div class="row"><label>时间 <input id="m3-date" size="10" maxlength="60"></label><label>对象 <input id="m3-actor" size="10" maxlength="60"></label><label>地点 <input id="m3-place" size="10" maxlength="60"></label><label><input type="checkbox" id="m3-unknown" checked>存疑</label></div>
+<div class="row gap"><span id="m3-chosenPos"></span><button id="m3-addEvent" class="strong">按当前顺序添加</button><button id="m3-popEvent">撤掉最后一条</button></div></details>
+<details id="m3-layers"><summary>保存地图、记录年代与来源</summary>
+<p class="small">把地图年代、建筑存续期、天气记载、证据出处与不确定处写在这里。档案含底图、事件和相关页文，只保存到你选择的本地文件。</p>
+<textarea id="m3-provenance" aria-label="图层资料说明" rows="3" maxlength="4000" placeholder="底图来源、年代、图幅、建筑与环境依据"></textarea>
+<div class="row gap"><button id="m3-saveScene" class="strong">保存地图档案</button><label class="choose">重开地图档案<input type="file" id="m3-openScene" accept=".json"></label><button id="m3-exportPng">导出 3D 图 PNG</button></div></details>
+<p role="status" class="feedback" id="m3-feedback"></p></div></section>
+<p class="small">本机练习版　页面不调用云模型。刷新前先导出文件。示例均为虚构。阅读手册请点右上角“跟着做”。</p></main>
+<script src="app/vendor/pdf-source.js"></script>
+<script src="app/samples.js"></script>
+<script src="app/common.js"></script>
+<script src="app/reader.js"></script>
+<script src="app/shelf.js"></script>
+<script src="app/terrain.js"></script>
+<script src="app/atlas.js"></script>
+<script src="app/start.js"></script></body></html>

@@ -1,0 +1,56 @@
+{
+  "kind": "evidence-v1",
+  "items": [
+    {
+      "id": "A-v1#1",
+      "title": "河谷行记",
+      "edition": "练习本一版",
+      "category": "随行记录",
+      "pdf": 1,
+      "printed": "12",
+      "text": "On 3 May, the North Column left Stone Gate.\nThe clerk wrote that the bridge was",
+      "sha256": "ec24927477cd41f0909e250c9bd1a5b33bb3235f6ddefc50a048979f28c9befa"
+    },
+    {
+      "id": "A-v1#2",
+      "title": "河谷行记",
+      "edition": "练习本一版",
+      "category": "随行记录",
+      "pdf": 2,
+      "printed": "13",
+      "text": "not open to carts.\nOn 4 May, the North Column reached White Elm Ferry at dusk.",
+      "sha256": "ec24927477cd41f0909e250c9bd1a5b33bb3235f6ddefc50a048979f28c9befa"
+    },
+    {
+      "id": "A-v1#3",
+      "title": "河谷行记",
+      "edition": "练习本一版",
+      "category": "随行记录",
+      "pdf": 3,
+      "printed": "14",
+      "text": "On 6 May, the North Column was at South Post.\nThe journal includes no route map.",
+      "sha256": "ec24927477cd41f0909e250c9bd1a5b33bb3235f6ddefc50a048979f28c9befa"
+    },
+    {
+      "id": "B-v1#1",
+      "title": "南驿口述",
+      "edition": "练习本一版",
+      "category": "事后转述",
+      "pdf": 1,
+      "printed": "36",
+      "text": "I recall the North Column reaching White Elm Ferry\non 5 May, perhaps at noon.",
+      "sha256": "3fb9a79df3a6ed2c50953d2f1133ded4bb426f3b6556c7081bceafc6e1af8a41"
+    },
+    {
+      "id": "B-v1#2",
+      "title": "南驿口述",
+      "edition": "练习本一版",
+      "category": "事后转述",
+      "pdf": 2,
+      "printed": "37",
+      "text": "I was at South Post when I heard the news.\nI did not see the arrival.",
+      "sha256": "3fb9a79df3a6ed2c50953d2f1133ded4bb426f3b6556c7081bceafc6e1af8a41"
+    }
+  ],
+  "seal": "24f0067cd194ac1eac6baec09c13ea69c85284ce386a5aa6bcb2493c641e8cac"
+}

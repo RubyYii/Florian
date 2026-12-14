@@ -1,0 +1,28 @@
+{
+  "kind": "checked-v1",
+  "book": {
+    "key": "B-v1",
+    "title": "南驿口述",
+    "edition": "练习本一版",
+    "category": "事后转述",
+    "filename": "B-v1.pdf",
+    "sha256": "3fb9a79df3a6ed2c50953d2f1133ded4bb426f3b6556c7081bceafc6e1af8a41",
+    "pages": [
+      {
+        "pdf": 1,
+        "printed": "36",
+        "raw": "B-v1    /    LATER RECOLLECTION\nFICTIONAL TRAINING SOURCE\nAn Account from South Post\nI recall the North Column reaching White Elm Ferry\non 5 May, perhaps at noon.\nWhite Elm Ferry   /   Practice edition\n36",
+        "text": "I recall the North Column reaching White Elm Ferry\non 5 May, perhaps at noon.",
+        "checked": true
+      },
+      {
+        "pdf": 2,
+        "printed": "37",
+        "raw": "B-v1    /    LATER RECOLLECTION\nFICTIONAL TRAINING SOURCE\nAn Account from South Post\nI was at South Post when I heard the news.\nI did not see the arrival.\nWhite Elm Ferry   /   Practice edition\n37",
+        "text": "I was at South Post when I heard the news.\nI did not see the arrival.",
+        "checked": true
+      }
+    ]
+  },
+  "seal": "0332fc32d820c7dfcd6f63cc9543c1f847e502470a14aeb3e88bd1b21d174a03"
+}
