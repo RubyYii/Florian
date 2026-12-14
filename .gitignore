@@ -1,4 +1,9 @@
 backups/
+*.florian
+资料版本*.json
+.gemini-agent/
+*.traineddata
+*.traineddata.gz
 private/
 个人资料/
 个人档案/

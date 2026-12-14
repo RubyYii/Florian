@@ -3,6 +3,17 @@ function reliefViewer(canvas){
  const ctx=canvas.getContext('2d'),W=canvas.width,H=canvas.height;
  let az=-.26,tilt=.78,zoom=1.04,drag=null,request=0,s;
  const N=120,M=57;
+ let webgl,attempted=false;
+ function paintGL(grid,A,B,C,D,scale){
+  try{
+   if(!attempted){attempted=true;webgl=createSurface(W,H,N,M)}
+   if(webgl){
+    webgl({ctx,s,grid,texture:tex,river,A,B,C,D,scale});
+    rootEl('engine').textContent='Three.js r'+THREE.REVISION+' · WebGL 2';canvas.dataset.engine='three';return true
+   }
+  }catch{webgl=null}
+  rootEl('engine').textContent='兼容绘制 · 无 WebGL 2';canvas.dataset.engine='cpu';return false
+ }
  const tex=document.createElement('canvas');tex.width=1200;tex.height=570;
  const bitmap=tex.getContext('2d',{willReadFrequently:true}),zbuf=new Float32Array(W*H);
  let cacheMap=null,colors,hmCache=null,heights=null;
@@ -58,6 +69,7 @@ function reliefViewer(canvas){
    }land.push(row)
   }
   s.report(s.water>0&&measured?Math.round(100*submerged/measured):null);
+  if(!paintGL(land,A,B,C,D,scale)){
   const corners=[[0,0],[800,0],[800,380],[0,380]].map(([x,y])=>coord(x,y,-43));
   ctx.shadowColor='#243e393f';ctx.shadowBlur=35;ctx.shadowOffsetY=22;poly(corners,'#566b5b');ctx.shadowColor='transparent';
   function wall(a,b){const c=coord(a[3],a[4],-43),d=coord(b[3],b[4],-43);poly([a,b,d,c],'#a59a7e','#a59a7e');poly([coord(a[3],a[4],-26),coord(b[3],b[4],-26),d,c],'#756f61','#756f61')}
@@ -92,6 +104,7 @@ function reliefViewer(canvas){
    const a=land[j][i],b=land[j][i+1],c=land[j+1][i+1],d=land[j+1][i];triangle(a,b,c);triangle(a,c,d)
   }
   ctx.putImageData(image,0,0);
+  }
   const project=(x,y,up=0)=>coord(x,y,terrain(x,y)+up);
   function house(x,y){
    const h=terrain(x,y),co=(u,v,z)=>coord(x+u,y+v,h+z);
@@ -131,7 +144,7 @@ function reliefViewer(canvas){
    ctx.fillStyle='#a33e25';ctx.beginPath();ctx.arc(x,y,10,0,Math.PI*2);ctx.fill();ctx.strokeStyle='white';ctx.stroke();
    tag(x,y-60,e.place.slice(0,10)+(e.uncertain?' ？':''),'#883f2b')
   }
-  tag(0,30,s.alt?'假设对比　'+s.sky:s.demo?'虚构地形':s.hm?'相对高度　未校准':'平面底图','#1a4e44');
+  tag(0,30,s.alt?(s.generated?'虚构 · 假设　':'假设对比　')+s.sky:s.generated?'虚构生成地形':s.demo?'虚构地形':s.hm?'相对高度　未校准':'平面底图','#1a4e44');
   tag(W,H-29,'示意图　非实测比例'+(s.lines?'　虚线为示意':''),'#354847')
  }
  function update(data){if(data)s=data;if(!request)request=requestAnimationFrame(draw)}

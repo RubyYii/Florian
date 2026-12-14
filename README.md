@@ -1,36 +1,27 @@
-# 史料工坊
+# 史料工坊 · Florian
 
-用三份实操手册，学会在自己的电脑上用 Codex 设计、修改和验证一个小系统。
+在个人电脑上校读扫描件、比较有出处的原文、整理历史资料和地图。默认先看材料，未知项留空。
 
-**[在线体验](https://rubyyii.github.io/Florian/)　[下载完整 ZIP](https://github.com/RubyYii/Florian/archive/refs/heads/main.zip)　[进入地图练习](https://rubyyii.github.io/Florian/打开工坊.html#3)**
+**[打开网页版](https://rubyyii.github.io/Florian/)　[下载完整项目](https://github.com/RubyYii/Florian/archive/refs/heads/main.zip)　[使用帮助](https://rubyyii.github.io/Florian/使用帮助.html)**
 
-![虚构的白榆渡练习场景](preview.png)
+![自编白榆渡示例，非实测地形](terrain-preview.png)
 
-## 想从哪一课开始？
+## 个人版 2.0 RC1
 
-每课都能独立完成。先打开能用的底本，再做一个小改动。点“跟着做”可以回到对应手册。
+解压下载包，在 Florian-main 中双击 **打开工坊.html**，用桌面 Chrome 或 Edge。无需安装编程工具。请使用有权处理的资料。**保存项目** 会下载包含原件的 .florian 文件，下一次通过 **打开项目** 恢复。没有自动保存、跨设备同步或内置加密。
 
-| 课程 | 底本已提供 | 留给你和 Codex 的改动 | 手册 |
-| --- | --- | --- | --- |
-| 01　读 PDF | 本地提取、逐页核对、译文草稿和导出 | 提醒跨页否定词 | [网页](https://rubyyii.github.io/Florian/手册/01_在自己的电脑上用Codex处理PDF.html)　[PDF](手册/01_在自己的电脑上用Codex处理PDF.pdf) |
-| 02　查原文 | 按资料和原词检索、前后页和出处 | 并排比较两份原文 | [网页](https://rubyyii.github.io/Florian/手册/02_用Codex搭建可核查的知识库.html)　[PDF](手册/02_用Codex搭建可核查的知识库.pdf) |
-| 03　看地图 | 导入地图、三维地表、回放和假设对比 | 遇到存疑记录自动暂停 | [网页](https://rubyyii.github.io/Florian/手册/03_用Codex制作三维历史地图.html)　[PDF](手册/03_用Codex制作三维历史地图.pdf) |
+| 入口 | 可以直接做 | 何时需要停下核对 |
+| --- | --- | --- |
+| [校读](https://rubyyii.github.io/Florian/打开工坊.html#1) | PDF、扫描图片、多语种 OCR、双栏、原图与译文对照、HTML 和 TXT 导出 | 查字表和原版，拟补未核实不入架 |
+| [查证](https://rubyyii.github.io/Florian/打开工坊.html#2) | 原词与页码检索、不同版本对读、原 PDF 与相邻页 | 语义和上下文由读者判断，冲突不自动消解 |
+| [战阵与地图](https://rubyyii.github.io/Florian/打开工坊.html#3) | 垓下相对阵位、四渡赤水资料卡、第三方对比、自选地图、Three.js 地形与假设 | 无位置依据只看文字，不计算没有来源的量，不把假设当作史料 |
 
-## 第一次在自己的电脑上使用
+本机 OCR 包括德语、拉丁语、意大利语、俄语、法语、挪威语、荷兰语、波兰语、西班牙语、葡萄牙语、日语和英语等。提供 Fraktur 和部分字系对读，不能保证识别花体、连笔手稿和污损。参考资料按语言列出，区分机构字表、学术规范、历史字样和阅读教材。
 
-1. 解压整个下载包。双击 **打开工坊.html**。用新版 Chrome 或 Edge，先从内置虚构示例开始。日常阅读不需要安装 Python、Git 或任何在线模型。
-2. 想修改它时，登录桌面应用的 Codex，把包含 AGENTS.md 和打开工坊.html 的那一层设为主文件夹。直接说你想从哪一课开始。
-3. 回到自己电脑上的网页看变化。导出未保存的内容，再刷新。线上体验页不会随本地修改而变化。
-4. 下一次仍打开这个项目。PROJECT_STATE.md 记录进度，LESSONS.md 给出小任务和验收办法。建议先自己想好一个能通过的例子和一个应该失败的例子。
+## 联网功能
 
-## 能力边界
+公开网页可以主动查找维基百科条目导言，也可以手录摘文。页面不会自动检索全网。翻译、概述、语义拟补、选句与模型解析地图描述请使用[本机智能版说明](https://rubyyii.github.io/Florian/使用帮助.html#model)。需要 Node.js 22+。默认调用个人用 ChatGPT 登录的 Codex CLI。程序无法读取剩余额度，失败不会自动切换付费 API。DeepSeek 需要本人另行选择和提供密钥。公开网页不接受密钥。
 
-- 读取 PDF 文字层，图像扫描件需另做 OCR 或手工转写。原件、转写与译文草稿分开。API 需自己另行接入，tools 是选修例子，网页不会自动运行它们。
-- 当前书架做本机字面检索，样本问题有手写词表。不会自动生成答案。页码、译文和史料含义仍需你核实。
-- 游戏截图、手绘图或历史地图可以当底图。灰度高度图须与底图同尺寸、同范围。天气只改变画面，局部起伏、建筑和低地着色供假设演示。工具不做史实判定、真实高程测量、洪水或战役预测。
-- 没有自动保存。核对稿、草稿和地图档案由你导出。地图档案可能包含原文和底图。使用私人资料时请把材料和导出放在公开项目之外。不要提交个人文件、备份、密钥或未经授权的第三方地图。
-- 学习包使用自编的虚构记录与地图。第三册另附滑铁卢资料核查练习，虚构地形与真实遗址无关。
+## 开发与资料
 
-## 文件与依赖
-
-app 是不用构建的网页源码，示例文件夹放练习用 PDF、核对稿、事件表和地形素材，手册文件夹提供网页和打印版。使用 [Mozilla PDF.js](https://mozilla.github.io/pdf.js/) 5.6.205 读取文字层，官方分发的两个模块按字符串打包供本地离线加载，保留 [Apache 2.0 许可](app/vendor/PDFJS-LICENSE.txt)。
+原三册 [Codex 开发教学](https://rubyyii.github.io/Florian/使用帮助.html#learn) 与 [初版练习包](https://github.com/RubyYii/Florian/archive/d1cb2d50168d1486d89fa0a9a2dfdfbd70b853ea.zip) 配套。常用入口和当前边界见 [PROJECT_STATE.md](PROJECT_STATE.md)。[依赖与许可](THIRD_PARTY.md) 列出离线组件与字体。不要把项目文件、私人扫描、个人资料、API 密钥或备份提交到公开仓库。

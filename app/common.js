@@ -1,6 +1,11 @@
 'use strict';
 const rootEl = id => document.getElementById(id);
 const el = (tag,text,cls) => { const v=document.createElement(tag);if(text!=null)v.textContent=text;if(cls)v.className=cls;return v;};
+const originals=new Map();
+function notify(message,error=false){
+ const n=rootEl('notice');n.hidden=!message;n.classList.toggle('bad',error);n.textContent=message;clearTimeout(notify.time);
+ if(message)notify.time=setTimeout(()=>{n.hidden=true},error?9000:4600)
+}
 const clone=x=>JSON.parse(JSON.stringify(x));
 function failIf(flag,reason){ if(flag)throw Error(reason); }
 function save(data,filename,mime='application/json;charset=utf-8'){
@@ -27,10 +32,12 @@ document.querySelectorAll('.copy').forEach(b=>b.onclick=()=>copy(b.closest('div'
 function pageItem(b,p){return {id:b.key+'#'+p.pdf,title:b.title,edition:b.edition,category:b.category,pdf:p.pdf,printed:p.printed,text:p.text,sha256:b.sha256}}
 const ref=r=>r.id+'　《'+r.title+'》'+r.edition+'，'+r.category+'，PDF 第 '+r.pdf+' 页，印页 '+r.printed;
 function checkBook(b,checked){
- failIf(!b||!/^[a-zA-Z0-9_-]{1,32}$/.test(b.key)||![b.title,b.category,b.edition].every(x=>safe(x,100))||!safe(b.filename,255)||!/^[0-9a-f]{64}$/.test(b.sha256),'版本信息有误。');
+ failIf(!b||typeof b.key!=='string'||typeof b.sha256!=='string'||!/^[a-zA-Z0-9_-]{1,32}$/.test(b.key)||![b.title,b.category,b.edition].every(x=>safe(x,100))||!safe(b.filename,255)||!/^[0-9a-f]{64}$/.test(b.sha256),'版本信息有误。');
  failIf(!Array.isArray(b.pages)||b.pages.length<1||b.pages.length>80,'每册限 1 至 80 页。');
  b.pages.forEach((p,i)=>{
-  failIf(!p||p.pdf!==i+1||typeof p.raw!=='string'||p.raw.length>30000||typeof p.text!=='string'||p.text.length>30000||typeof p.printed!=='string'||p.printed.length>40,'页序或页内字段有误。');
+  failIf(!p||typeof p.checked!=='boolean'||p.pdf!==i+1||typeof p.raw!=='string'||p.raw.length>30000||typeof p.text!=='string'||p.text.length>30000||typeof p.printed!=='string'||p.printed.length>40,'页序或页内字段有误。');
+  failIf(p.ocrSource!=null&&!safe(p.ocrSource)||p.corrections!=null&&(!Array.isArray(p.corrections)||p.corrections.length>120||p.corrections.some(v=>!safe(v,700))),'校勘记录格式异常。');
+  if(checked)failIf(p.text.includes('〔拟补'),'第 '+p.pdf+' 页仍有拟补。请对照原图后确认读数，无法确认时改成〔缺〕再加入书架。');
   if(checked)failIf(p.checked!==true||!safe(p.text)||!safe(p.printed,40),'第 '+p.pdf+' 页没有完整的核对记录。')
  })
 }
@@ -42,9 +49,9 @@ async function jsonFile(f){
 }
 async function readBooks(list,mode){
  const files=Array.from(list),pdf=files.filter(f=>/\.pdf$/i.test(f.name)),js=files.filter(f=>/\.json$/i.test(f.name));
- failIf(!js.length||pdf.length!==js.length||files.length!==2*js.length||js.length>(mode==='raw-v1'?1:4),'请选择配对的 JSON 和 PDF。第一册每次 1 对，第二册每次 1 至 4 对。');
+ failIf(!js.length||pdf.length!==js.length||files.length!==2*js.length||js.length>(mode==='raw-v1'?1:4),'请选择配对的 JSON 和 PDF。校读每次 1 对，书架一次可选 1 至 4 对。');
  const hashes=new Set(),keys=new Set(),result=[],verified=new Set();
- for(const f of pdf){failIf(f.size>50*1024**2,'单份 PDF 不超过 50 MiB。');hashes.add(await digest(await f.arrayBuffer()))}
+ for(const f of pdf){failIf(f.size>50*1024**2,'单份 PDF 不超过 50 MiB。');const h=await digest(await f.arrayBuffer());hashes.add(h);originals.set(h,f)}
  for(const f of js){
    const o=await jsonFile(f),b=o?.book;
    failIf(o?.kind!==mode,mode==='raw-v1'?'请选 extract.py 的 raw.json 草稿。':'只读第一册导出的 checked.json 核对稿。');
@@ -57,6 +64,7 @@ async function readBooks(list,mode){
  return result
 }
 function original(book){
+ if(originals.has(book.sha256))return save(originals.get(book.sha256),book.filename,'application/pdf');
  failIf(!D.files[book.key]||D.books.find(v=>v.key===book.key)?.sha256!==book.sha256,'请在本机另开原件。');
  save(bytes(D.files[book.key]),book.filename,'application/pdf')
 }
@@ -68,11 +76,11 @@ function go(num){
   document.getElementById('tab'+i).setAttribute('aria-pressed',String(num===i))
  }
  document.body.className='m'+num;
- document.getElementById('guide').href=['手册/01_在自己的电脑上用Codex处理PDF.html','手册/02_用Codex搭建可核查的知识库.html','手册/03_用Codex制作三维历史地图.html'][num-1];
- if(num!==3 && window.stopMap)window.stopMap();
+ document.getElementById('guide').href='使用帮助.html#part'+num;
+ if(num!==3 && window.stopMap)window.stopMap();if(num!==3)window.Formation?.stop();
  if(num===3&&window.repaintTerrain)window.repaintTerrain();
  if(location.hash!=='#'+num)history.replaceState(null,'','#'+num);
  window.scrollTo(0,0)
 }
-window.addEventListener('hashchange',()=>go(Number(location.hash.slice(1))||1))
+window.addEventListener('hashchange',()=>go([1,2,3].includes(+location.hash.slice(1))?+location.hash.slice(1):1))
 for(let i=1;i<=3;i++)document.getElementById('tab'+i).onclick=()=>go(i);

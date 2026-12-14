@@ -1,4 +1,7 @@
 * text=auto eol=lf
+*.cmd text eol=crlf
+app/vendor/lang/*.js -text
 *.pdf binary
 *.png binary
-app/vendor/*.js -text
+app/vendor/*.js -text -diff
+app/vendor/lang/*.js -diff

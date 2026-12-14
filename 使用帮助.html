@@ -1,0 +1,35 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="no-referrer"><title>史料工坊 · 使用帮助</title>
+<style>*{box-sizing:border-box}body{margin:0;background:#f8f7f1;color:#233730;font:17px/1.85 "Microsoft YaHei",sans-serif}header,main{margin:auto;max-width:870px;padding:22px}header{display:flex;justify-content:space-between;border-bottom:1px solid #b7cabe;gap:18px;flex-wrap:wrap}a{color:#155e52;text-underline-offset:4px;font-weight:bold}h1,h2{font-family:SimSun,serif;color:#13473d;line-height:1.45}h1{font-size:2.3em;margin:.3em 0}h2{margin:0 0 .55em}section{padding:27px 0;border-top:1px solid #bdccbc}nav{display:flex;gap:8px 22px;flex-wrap:wrap;margin:18px 0}b{color:#8a3922}li{margin:.65em 0}code{font-size:.95em;overflow-wrap:anywhere;background:#f1ebdf;padding:.2em .35em}aside{background:#e6efe6;padding:14px 18px;margin:16px 0}p{margin:.65em 0}footer{padding:25px 0}</style></head>
+<body><header><strong>史料工坊　/　使用帮助</strong><a href="打开工坊.html" target="_blank" rel="noopener">打开工坊 ↗</a></header><main>
+<h1>从一份原件开始</h1><p>公开网页可试用。处理个人资料，请先<a href="https://github.com/RubyYii/Florian/archive/refs/heads/main.zip">下载 ZIP</a>，右键点“全部提取”，在 Florian-main 文件夹双击“打开工坊.html”。请保留 app 目录。新版桌面 Chrome 或 Edge 即可。</p>
+<nav><a href="#save">保存</a><a href="#part1">扫描与译文</a><a href="#part2">书架</a><a href="#part3">战阵和地图</a><a href="#model">启用模型</a><a href="#learn">开发教学</a></nav>
+<section id="save"><h2>明天怎样接着做</h2>
+<p>点顶部<b>保存项目</b>，在浏览器下载列表确认有一个 .florian 文件。关掉页面后再打开工坊，点<b>打开项目</b>选择它。它包含当前校读的 PDF、转写和译稿、书架、字表、已提交的资料卡、阵位、背景记录、假设笔记与当前地图。未采用的 OCR 候选、尚未提交的表单、模型会话和密钥不会打包。项目未加密，请留在私人目录。</p>
+<aside>没有后台自动保存。换书前请保存一份项目，尤其是要保留各书译稿时。书架只收核对后的转写。保存后先试着重开一次，另存新版本比覆盖旧文件稳妥。</aside>
+<p>“已核”记录的是读者的核对声明。文件指纹用于匹配版本，不能判断手稿内容、翻译或历史解释是否正确。</p></section>
+<section id="part1"><h2>01　校读 PDF 与旧刊图片</h2>
+<ol><li>点<b>选择 PDF</b>，或点<b>导入扫描图片</b>选择一组 PNG / JPG。多张图按文件名排序，合为本地 PDF。需要与人交换核对稿时，另存“下载原 PDF”给出的这一份。一次最多 80 页、50 MiB。</li>
+<li>有文字层时先看转写框。扫描页请在原件上方选语言。德文旧刊先试“德文旧字形 · Fraktur”。双栏页点<b>寻找分栏线</b>，把横线调到报头下，竖线调到栏缝，检查两边没有压字。点<b>识别本页 OCR</b>，读序为报头、左栏、右栏。只识别一栏时，采用会替换整页转写，请先保留另一栏。</li>
+<li>点“换用旧字形或字系模型对读”可试另一种识别。比对原图后选“交换两稿”或采用当前稿。普通德语、德文 Fraktur 和通用哥特印刷体可分别试。其他拉丁字母语言只在字形相似时尝试 Fraktur。俄语可对照西里尔字系，日语可试竖排或日文字系。草写、装饰花体与崩字都需要人工识读。已有可信模型可在“其他语言包”选择 Tesseract LSTM 文件。</li>
+<li>点<b>字形与转写对照</b>。按语种查机构资料，或载入自己的参考表。选中转写框内的错字，再点示意字形替换。<a href="https://bbf.dipf.de/de/aktuell/pdfs/leipziger-fraktur/%40%40download/file/Alphabet_Fraktur_2022_A4.pdf">BBF 历史字表</a>展示特定字体。转写时看 <a href="https://ocr-d.de/de/gt-guidelines/trans/trFremdsprache.html">OCR-D 字母表</a>和<a href="https://ocr-d.de/de/gt-guidelines/trans/trLigaturen2.html">连字表</a>。ß 和 ſz 分别处理。工具字体仅作示意。</li>
+<li>污损处可写<b>〔缺〕</b>。在智能版选中 1–90 字，再点“按语义校勘选区”。它只看到选区和上下文。拟补会留在括注里，不能作为已核原文入库。只在原件或其他可靠版本支持时人工确认。原图、原始 OCR 与校勘记录可以回看。</li>
+<li>点<b>原图与译文对照</b>，在同一页左右阅读。可手填译稿，或在智能版点“翻译与概述”，核对发送范围和返回草稿。只处理当前页及少量相邻文字。翻页检查日期、姓名、否定词和跨页句。修改原文后需另行复核译稿。</li>
+<li>阅读版 HTML 并排显示原文转写与译稿，TXT 适合导入其他软件。填写原书印刷页码，无法确认可写“未标”。逐页确认后可加入书架。</li></ol></section>
+<section id="part2"><h2>02　查证与对读</h2>
+<p>从校读页加入已核资料，或选择同批 PDF 和对应的 .checked.json。每批最多四对，书架最多 32 份。试搜原词、短语或 A-v1#2。原词检索兼容长 ſ。示例中的中文问题有预设词表，导入的外文资料请用原文词。</p>
+<p>在结果里选一页，点“加入对读”，再选另一页重复一次。比较印页、版本和相邻上下文。切换范围会排除范围外的页。智能版可“按问题找依据”，每页最多取开头 2800 字符，总计最多 11600 字符，发送前能逐句查看。工具只接收与节选和编号相符的引句。没命中不等于原书没有。引句本身仍可能答非所问。</p></section>
+<section id="part3"><h2>03　史料、战阵与假设分开看</h2>
+<p><b>先读战阵。</b>展开“战阵与指挥”，载入垓下。点人物或将领组看相关阶段及出处。示意图只对应《史记》记下的相对位置，未注明的距离和命令不补画。可复制一段，写明不同的来源，另存新阶段。多方对照可以添加自定义指标。先填时期、范围和计量单位，再区分参与方、居民或其他群体。没有记录就留空。</p>
+<p><b>再查版本。</b>展开“史料时间线”，载入四渡赤水资料卡。首渡的单日与跨夜写法并列。可筛选来源。公开搜索只查所选语言的维基百科导言，确认后才联网。可将导言选入编辑区，核对旧版链接、原文和参考文献，再登记版本。其他网站可手动摘录。资料卡摘要不能直接用作原始引文。</p>
+<p><b>有定位依据才标点。</b>打开地图工作台，导入一张有权使用的底图。在资料卡点“在自选底图标点”，或在书架选原页点“用本页标点”。填写图源、年代与定位依据，勾选已核对，在二维图上点位置，检查时间、对象、地点和原句再添加。换图或重开后需复核才显示。无法定位时保留资料卡。示例与历史记录不会自动组合。</p>
+<p><b>自己画图。</b>在地图工作台展开“自己生成地图”，输入“西部高山，南边森林，一条河从西向东，北面有两座村庄”。点“本机读描述”，或在智能版请模型提取参数。检查下拉框，手调山地、河流、树林与种子。预览满意后点“用这幅图打开 3D”。同一版本中保留参数和种子能重绘。也可以分别下载底图和高度图。</p>
+<p>游戏截图可用 PNG、JPG 或 WebP。自带高度图请用同尺寸、同范围的不透明灰度 PNG，每张上限 8 MiB。只有底图时地表保持平面。3D 用鼠标拖动旋转，滚轮缩放。浏览器不支持 WebGL 2 时自动改用兼容绘制。</p>
+<aside>“假设分支”用来写明依据、改动与未知项。天气是画面覆盖，地表起伏为相对量，建筑只作示意。生成地图不能还原真实地貌。工作台不推算战果、真实洪水、战损和经济净额。</aside></section>
+<section id="model"><h2>可选　启用模型</h2>
+<p>离线 OCR、原词检索、对读和本机地图无需账户。GitHub Pages 不调用你的订阅。要用翻译、语义拟补、选句与描述解析，请下载完整项目。</p>
+<ol><li>Windows 电脑先装 <a href="https://nodejs.org/en/download">Node.js 22 或更新的长期支持版</a>。已有可用的 <a href="https://developers.openai.com/codex/cli/">Codex CLI</a> 并用 ChatGPT 登录时直接跳到下一步。仅装桌面应用未必能找到 CLI。可在 Windows 终端一次性执行 <code>npm.cmd install -g @openai/codex</code>，完成后执行 <code>codex.cmd login</code>，选择本人 ChatGPT 账户。之后日常使用无需重复粘贴命令。</li>
+<li>双击<b>启动智能版.cmd</b>。保持启动窗口打开，使用自动打开的本机网页。若浏览器未打开，可用窗口显示的本机地址，不要转发。点“模型设置”查看登录状态。先用虚构例句测试。</li>
+<li>只在获准外发时点发送。默认选择 Codex，程序不读取剩余额度，<a href="https://developers.openai.com/codex/pricing/">套餐、点数和追加费用</a>取决于本人账户。额度不足或调用失败会停下。需要另外付费的 <a href="https://api-docs.deepseek.com/">DeepSeek Flash</a> 时，双击“选用DeepSeek.cmd”，只在本机启动窗口输入密钥，再在发送预览选择服务。密钥不会写入项目。结束后关掉启动窗口。</li></ol></section>
+<section id="learn"><h2>另册　用 Codex 学开发</h2><p>以下是初版教学材料。请用<a href="https://github.com/RubyYii/Florian/archive/d1cb2d50168d1486d89fa0a9a2dfdfbd70b853ea.zip">配套练习底本</a>，保留日常使用版。跨页提醒、双页对照与存疑暂停在新版已经实现。旧册截图和按钮名可能不同。</p>
+<ol><li><a href="手册/01_在自己的电脑上用Codex处理PDF.html">处理 PDF</a></li><li><a href="手册/02_用Codex搭建可核查的知识库.html">搭建可核查的知识库</a></li><li><a href="手册/03_用Codex制作三维历史地图.html">制作三维历史地图</a></li></ol></section>
+<footer><a href="打开工坊.html">返回史料工坊</a></footer></main></body></html>
