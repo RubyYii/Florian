@@ -79,6 +79,8 @@ async function riverRelief(host,canvas,pins,report,choose){
   camera={width,x:cx,y:midpoint(l,r,hSpan,H)}
  }
  function situation(spec){
+  if(!spec.town)closeTown();
+  if(spec.town&&!board?.town)town?.reset();
   cancel();drag=null;shot=null;board=spec;chosen='';selected=[];insetKey='';
   canvas.style.cursor='grab';locator.hidden=true;
   for(const b of labels)b.hidden=true;
@@ -107,6 +109,19 @@ async function riverRelief(host,canvas,pins,report,choose){
   }
  }
  const T=window.THREE;
+ let town=null,townFrame=0,townError=false;
+ function scheduleTown(){
+  if(townFrame||document.hidden)return;
+  townFrame=requestAnimationFrame(()=>{
+   townFrame=0;
+   if(board?.town&&host.clientWidth)draw()
+  })
+ }
+ function closeTown(){
+  if(townFrame)cancelAnimationFrame(townFrame);
+  townFrame=0;delete canvas.dataset.town;
+  rootEl('chishuiStory').classList.remove('townOn')
+ }
  function webgl(){
   const c=document.createElement('canvas'),context=T&&c.getContext('webgl2',{preserveDrawingBuffer:true,alpha:true,antialias:true});
   if(!context)return;
@@ -162,6 +177,16 @@ async function riverRelief(host,canvas,pins,report,choose){
   context.setTransform(canvas.width/X,0,0,canvas.height/Y,0,0);
   context.fillStyle='#edece3';context.fillRect(0,0,X,Y);
   canvas.dataset.rivers='';
+  if(board?.town){
+   if(gl&&!townError)try{
+    if(!town)town=XuyongTown.make(T);
+    const state=board.town(),f=town.render(context,gl,X,Y,{...state,flat,waterOn:blue&&accent});
+    canvas.dataset.town=String(state.index+1);canvas.dataset.rivers=blue&&accent?'永宁河、南门河、东门河':'';
+    if(f.moving)scheduleTown();
+    report({engine:'three',flat,board:true,city:f});return
+   }catch(e){console.warn('叙永城景不可用，保留区域地图和文献。',e);townError=true}
+   closeTown();board.town=null;board.fallback();frameBoard()
+  }
   if(shot&&cinema){
    for(const b of labels)b.hidden=true;
    const options={...shot,zoom,flat,blue,contour};
@@ -248,22 +273,23 @@ async function riverRelief(host,canvas,pins,report,choose){
  }
  function view(list,key,mode='stage',instant=false){
   if(shot||board)instant=true;
-  board=null;shot=null;insetKey='';zoom=1;canvas.style.cursor='grab';
+  closeTown();board=null;shot=null;insetKey='';zoom=1;canvas.style.cursor='grab';
   selected=list.slice();chosen=key||'';
   if(mode==='hold'){draw();return}shift(fit(mode==='all',mode==='one'),instant)
  }
  function follow(list,pose){
   if(!cinema||!pose||!list.includes(pose.anchor))return false;
-  board=null;
+  closeTown();board=null;
   if(!shot||shot.anchor!==pose.anchor||selected.join()!==list.join()||shot.near!==pose.near||shot.valley!==pose.valley||shot.director!==pose.director){
    cancel();drag=null;selected=list.slice();chosen='';canvas.style.cursor='default';insetKey='';zoom=1
   }
   shot=pose;draw();return !!shot
  }
- function mag(n){cancel();if(shot)zoom=clamp(zoom*n,.48,1.3);else camera.width*=n;draw()}
+ function mag(n){cancel();if(board?.town)town.mag(n);else if(shot)zoom=clamp(zoom*n,.48,1.3);else camera.width*=n;draw()}
  canvas.onpointerdown=e=>{if(shot||e.button!==0)return;cancel();canvas.setPointerCapture(e.pointerId);drag={x:e.clientX,y:e.clientY,c:{...camera}}};
  canvas.onpointermove=e=>{
   if(!drag)return;
+  if(board?.town){town.turn((drag.x-e.clientX)*.007,(e.clientY-drag.y)*.006);drag.x=e.clientX;drag.y=e.clientY;scheduleTown();return}
   camera.x=drag.c.x-(e.clientX-drag.x)*camera.width/X;
   camera.y=drag.c.y-(e.clientY-drag.y)*camera.width/X/Math.sin(theta);draw()
  };
@@ -277,5 +303,5 @@ async function riverRelief(host,canvas,pins,report,choose){
   draw()
  }
  const observer=new ResizeObserver(()=>{if(host.clientWidth!==X||host.clientHeight!==Y)size()});
- observer.observe(host);size();return {view,situation,mag,layer,size,cancel,coords:loc,draw,follow,point:(u,v)=>shot&&cinema?.point(u,v),canFollow:!!cinema,grid:key=>CrossingFiles.grid(key,original.z,original.wet)}
+ observer.observe(host);size();return {view,situation,get canTown(){return !!(gl&&!townError&&window.XuyongTown&&window.TownDEM)},resetTown(){town?.reset();draw()},mag,layer,size,cancel,coords:loc,draw,follow,point:(u,v)=>shot&&cinema?.point(u,v),canFollow:!!cinema,grid:key=>CrossingFiles.grid(key,original.z,original.wet)}
 }

@@ -237,13 +237,59 @@ window.RiverSides=(()=>{
  function mount({stop,open,leave,playing}){
   let selected=0,focus=0,live=false,last=-1;
   let part=0,manual,visible=false,activeSince=-1;
+  const startRegional=new URLSearchParams(location.search).get('region')==='1';
+  let inTown=false,houses=true,close=false;
+  const cityNote=$('cfTownNote'),switchTown=$('cfTown'),model=$('cfModel');
+  cityNote.append(el('b','城从哪里来？'));
+  const source=el('a','《叙永县志》卷一 · 扫描第 18、19 页 ↗');
+  source.target='_blank';source.rel='noopener noreferrer';
+  source.href='https://upload.wikimedia.org/wikipedia/commons/e/e0/NLC403-311998005497-43919_敘永縣誌_民國22-24年(1933-1935)_卷一.pdf#page=18';
+  cityNote.append(el('p','城区街道图绘于 1933 年 5 月，1935 年 6 月改正，晚于 2 月围城。按图摹绘两城、上桥、下桥和部分街道，借河口和北侧河弯与现代地形近似对照。'),source,
+   el('p','据馆文区分西城石墙和东城土墙。房屋、树木、墙高、桥形、河宽、日夜光线均为展示设想。镜头按记述转场，不能由此推算兵力、军位或战果。'));
+  const video=el('a','观看 18 秒城景短片 ↗');
+  video.href='示例/叙永城景.mp4';video.target='_blank';video.rel='noopener noreferrer';
+  cityNote.append(video);
+  const guide='拖动转动视角，滚轮缩放。可隐藏屋舍，或切回区域查两河、马岭和双方记述。';
+  function townTabs(){
+   for(const [i,b] of [...$('cfStages').children].entries()){
+    b.textContent=inTown?book().rows[i][0]:'';
+    if(inTown){b.hidden=false;b.removeAttribute('style');b.setAttribute('aria-pressed',String(i===part))}
+   }
+  }
+  function townUI(){
+   const supported=selected===1&&live?.canTown;
+   if(!supported)inTown=false;
+   root.classList.toggle('townOn',inTown);
+   switchTown.hidden=selected!==1;switchTown.disabled=!supported;
+   switchTown.textContent=!supported?'立体城景不可用':inTown?'区域态势':'立体城景';
+   switchTown.title=supported?'切换叙永旧城与区域地名':'请检查 WebGL 2 和城景文件。当前保留区域图与文献。';
+   switchTown.setAttribute('aria-pressed',String(inTown));
+   $('cfLens').hidden=inTown||!book();cityNote.hidden=selected!==1;
+   $('cfBanks').hidden=!inTown;$('cfBanks').textContent=close?'俯瞰两城':'沿河近看';$('cfBanks').setAttribute('aria-pressed',String(close));
+   model.hidden=!inTown;model.textContent=houses?'隐去屋舍':'显示屋舍';model.setAttribute('aria-pressed',String(houses));
+   $('cfFit').textContent=inTown?'复位':'看全图';
+   $('cfBrief').textContent=inTown?guide:scenes[selected].note;
+   $('csFoot').textContent=inTown?'2 日围城与 3 日外围合围分开看。上桥、下桥据县志图。切回区域态势查相关地名。':'图标指向今地参照。点击标记可核对地点，连看按史料换幕，不推演路径。';
+   $('cfNote').textContent=inTown?'永宁河分隔东西两城。选下方各时段，观察叙述的对象和地点变化。两处石碉未精确定位。':scenes[selected].note;
+   $('csTerrain').setAttribute('aria-label',inTown?'叙永立体城景，拖动旋转，滚轮缩放。按县志图约对现代地形。':'双方态势 · '+scenes[selected].title);
+   if(inTown){visible=true;$('cfOff').hidden=true}
+   townTabs()
+  }
+  switchTown.onclick=()=>{stop();inTown=!inTown;manual=false;paint()};
+  $('cfBanks').onclick=()=>{stop();close=!close;townUI();live.layer('flat',false)};
+  model.onclick=()=>{stop();houses=!houses;townUI();live.draw()};
   const book=()=>RiverDetail.steps[selected];
   const frame=(w,h)=>RiverDetail.frame(selected,manual,w,h);
   const available=j=>Number.isInteger(j)&&!!book()?.rows[j];
-  function position(){return visible&&book()?{part}:{}}
-  function select(i,j,auto=false,reset=false){
+  function position(){return {...(visible&&book()?{part}:{}),...(selected===1?{town:!inTown?'area':houses?'model':'walls'}:{})}}
+  function select(i,j,auto=false,reset=false,town){
    const change=selected!==i||reset;
    selected=i;
+   if(change||activeSince<0||auto||town){
+    inTown=i===1&&(town?town!=='area':!startRegional);
+    houses=town!=='walls';
+    close=inTown&&!town&&activeSince<0&&new URLSearchParams(location.search).get('bank')==='1'
+   }
    if(change||activeSince<0||auto){
     activeSince=i;manual=auto?true:undefined;part=auto?0:book()?.initial||0
    }
@@ -272,7 +318,7 @@ window.RiverSides=(()=>{
   function pickPart(j,show=false,auto=false){
    if(!available(j))return;
    if(!auto)stop();
-   part=j;updateText();
+   part=j;updateText();if(inTown)townTabs();
    if(show&&!visible){manual=true;paint()}else if(live)live.draw()
   }
   function makeKeys(){
@@ -292,7 +338,7 @@ window.RiverSides=(()=>{
    if(!book())return;
    manual=true;part=0;updateText();paint()
   }
-  const duration=()=>book()&&visible?3400:7500;
+  const duration=()=>inTown?5100:book()&&visible?3400:7500;
   function advance(){
    if(!visible||!available(part+1))return false;
    pickPart(part+1,false,true);return true
@@ -384,7 +430,7 @@ window.RiverSides=(()=>{
    $('cfPeek').hidden=!tracking||!hasPoint;
    $('cfPeek').textContent=scenes[i].date+'　'+scenes[i].hint+'　›';
    $('cfPeek').onclick=()=>open(i);
-   if(!inView){$('cfOff').hidden=true;visible=false;live=false;last=-1;return}
+   if(!inView){root.classList.remove('townOn');$('cfOff').hidden=true;visible=false;live=false;last=-1;return}
    if((selected>>1)!==ix)select(i);
    if(last!==selected){last=selected;render()}
    setPlaying(playing());
@@ -393,9 +439,12 @@ window.RiverSides=(()=>{
   function paint(){
    if(!live)return;
    const s=scenes[selected];
-   live.situation({pins:s.pins.map(p=>anchor(p.place)),min:s.min,draw:overlay,frame})
+   townUI();
+   live.situation({pins:s.pins.map(p=>anchor(p.place)),min:s.min,draw:overlay,frame,
+    town:inTown?()=>({index:part,show:houses,close,play:playing()}):null,fallback(){inTown=false;townUI()}})
   }
   function setPlaying(on){
+   if(inTown&&on&&live)live.draw();
    $('cfPlay').textContent=on?'Ⅱ 暂停':selected===7?'↺ 重播':'▶ 连看'
   }
   for(let j=0;j<scenes.length;j++){
@@ -403,7 +452,7 @@ window.RiverSides=(()=>{
    b.title=b.ariaLabel=name(j)+'前后 · '+scenes[j].date+' '+scenes[j].short;b.onclick=()=>open(j)
   }
   $('cfPrev').onclick=()=>open(selected-1);$('cfNext').onclick=()=>open(selected+1);
-  $('cfFit').onclick=$('cfOff').onclick=()=>{stop();paint()};
+  $('cfFit').onclick=$('cfOff').onclick=()=>{stop();if(inTown){close=false;townUI();live.resetTown()}else paint()};
   $('cfReturn').onclick=leave;
   $('cfKeep').onclick=()=>{
    stop();
@@ -424,9 +473,9 @@ window.RiverSides=(()=>{
    g.fillStyle='#0d352e';g.fillRect(0,0,w,out.height);
    const text=(str,y,size,color='#fffdf3')=>{g.fillStyle=color;g.font='600 '+size+'px "Microsoft YaHei",sans-serif';g.fillText(str,23,y,w-46)};
    text('四渡赤水　/　1935年'+s.date+'　　'+s.title,37,25,'#ffe5ab');
-   text('红　中央红军　　 蓝　国民党军　　 虚线框　计划或方向　　 城垛　工事记载　　 上北 · 现代地名参照',73,18);
+   text(inTown?'《叙永县志》卷一 · 扫描第 18 页　/　1933 年绘，1935 年 6 月改正　/　城址为约位，屋舍与光照属设想':'红　中央红军　　 蓝　国民党军　　 虚线框　计划或方向　　 城垛　工事记载　　 上北 · 现代地名参照',73,18);
    g.drawImage(src,0,91,w,h);
-   text('地名标记不代表精确军位、人数、工事位置或合围边界。'+s.note,h+120,17,'#ffe5ab');
+   text(inTown?book().rows[part][1]+book().rows[part][2]:'地名标记不代表精确军位、人数、工事位置或合围边界。'+s.note,h+120,17,'#ffe5ab');
    for(const [i,r] of s.records.entries())text((i+1)+'　'+refs[r.ref][0]+'　/　查找「'+r.find+'」',h+155+29*i,16);
    text('蓝线为现代河道，示意线宽。  © OpenStreetMap contributors · www.openstreetmap.org/copyright  ·  ODbL 1.0',out.height-45,15,'#9de9ff');
    text($('csMapMode').textContent+'　·　Mapzen / USGS　·　Source: EC JRC/Google　·　GeoNames CC BY 4.0　·　rubyyii.github.io/Florian',out.height-17,15,'#c2dfd4');

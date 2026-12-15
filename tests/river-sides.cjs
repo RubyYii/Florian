@@ -12,7 +12,7 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict'),fs=r
    return fs.readFileSync(await d.path())
   };
   const url=pathToFileURL(path.resolve(__dirname,'..','打开工坊.html')).href;
-  await p.goto(url+'?view=forces&scene=5#3');await p.waitForSelector('#csTerrain[data-presentation=forces]');
+  await p.goto(url+'?view=forces&scene=5&region=1#3');await p.waitForSelector('#csTerrain[data-presentation=forces]');
   assert.match(decodeURI(await p.getAttribute('#csFilm','href')),/双方态势.mp4/);
   assert.match(await get('cfTitle'),/鲁班场/);assert.equal(await p.getAttribute('#csTerrain','data-engine'),cpu?'cpu':'three');
   const counts=[3,3,3,2,2,2,2,5],labels=['红一师受围','围城','黔军','桐梓','鲁班场','茅台','镇龙山','包围未成'];

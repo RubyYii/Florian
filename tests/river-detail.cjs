@@ -7,7 +7,7 @@ const path=require('node:path'),{pathToFileURL}=require('node:url');
  try{
   const p=await b.newPage({offline:true,viewport:{width:1430,height:960}});
   p.setDefaultTimeout(11000);p.on('pageerror',e=>errors.push(e.message));
-  const url=pathToFileURL(path.resolve(__dirname,'..','打开工坊.html')).href+'?view=forces&scene=2&detail=1#3';
+  const url=pathToFileURL(path.resolve(__dirname,'..','打开工坊.html')).href+'?view=forces&scene=2&region=1&detail=1#3';
   const open=async()=>{await p.goto(url);await p.waitForSelector('#csTerrain[data-presentation=forces]')};
   const rivers=()=>p.getAttribute('#csTerrain','data-rivers'),phase=()=>p.evaluate(()=>Crossings.snapshot().part);
   const keys=p.locator('#cfStages button:visible'),marks=p.locator('#cfMarks button:visible');

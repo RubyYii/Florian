@@ -108,3 +108,23 @@
  #chishuiStory #cfDates button{font-size:11px}
  #chishuiStory #cfLens{max-width:60px}
 }
+
+/* The street plan, river and terrain share the same camera. */
+#cfTownNote{border-left:3px solid #8b6e48;background:#f5f2e9;padding:10px 13px;font-size:13px;line-height:1.65;margin:10px 0}
+#cfTownNote p{margin:4px 0}
+#chishuiStory #cfTown{color:white;background:#145f58;font-weight:bold}
+#chishuiStory #cfModel{background:#fff9e7;color:#70451c}
+#chishuiStory #cfBanks{color:#115372;background:#e2f5fa;border-color:#9ec2d4}
+#chishuiStory.townOn #cfDates{justify-content:flex-start}
+@media(max-width:1150px){#chishuiStory.townOn #cfReturn{display:none}}
+#chishuiStory.townOn :is(#cfStamp,#csMapMode,#csPhoto,#csScale,#cfMarks,#cfKey,.csInfoBox){display:none}
+#chishuiStory.townOn #cfStages{display:flex;inset:auto 0 0;gap:3px;padding:4px 6px;justify-content:center;background:#112d29e6}
+#chishuiStory.townOn #cfStages button{position:relative;flex:1;max-width:102px;border:1px solid #ffffff50;font-size:13px;line-height:1.3;padding:4px 1px;color:#fff9eb;font-weight:600;min-width:0}
+#chishuiStory.townOn #cfStages button[aria-pressed=true]{background:#ffe7ad;color:#412b1a}
+#chishuiStory.townOn #cfStages button:hover{background:#f2cb83;color:#302512}
+#chishuiStory.townOn .csLegend:before{content:'拖动转动 · 滚轮缩放 · 复位回到两城';font-size:12px;color:#1a544d}
+@media(max-width:690px){
+ #chishuiStory.townOn #cfStages button{font-size:12px}
+ #chishuiStory #cfDates:has(#cfTown:not([hidden])) #cfScenes{flex:1 1 100%}
+ #chishuiStory #cfDates:has(#cfTown:not([hidden])) button{font-size:12px}
+}

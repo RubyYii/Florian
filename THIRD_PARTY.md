@@ -31,6 +31,12 @@
 
 app/river-sides.js 列出四渡赤水纪念馆、人民网党史频道、中国网信网、福建省交通运输厅转载的文章及[《红军长征过叙永：叙永攻城战》](https://www.thepaper.cn/newsDetail_forward_12078431)等原文网址。8 幕使用自写摘要、查找词和自绘图例，不打包外部文章或图片。底图署名同下。
 
+## 叙永立体城景
+
+- [《叙永县志》卷一，国家图书馆扫描本，第 18 页](https://upload.wikimedia.org/wikipedia/commons/e/e0/NLC403-311998005497-43919_%E6%95%98%E6%B0%B8%E7%B8%A3%E8%AA%8C_%E6%B0%91%E5%9C%8B22-24%E5%B9%B4%281933-1935%29_%E5%8D%B7%E4%B8%80.pdf#page=18) 为城区街道图，图注为 1933 年 5 月绘制、1935 年 6 月改正。第 19 页的东西两城全景照供辨认河谷形态。原 PDF 的 SHA-256 为 `128d09f74424fd67080ff8eb16d1e4fa2387518bd57f56b731b0a320568397ff`。图的改正时间晚于 1935 年 2 月围城，不据此断定当日建筑形态。
+- [app/river-town.js](app/river-town.js) 手工摹绘两城外廓、上桥、下桥和部分街道。按[四渡赤水纪念馆的遗址介绍](https://www.sdcs1935.com/html/yanjiu/sdcsyz/202009/b79f815fcc528396.shtml)区分西城石墙、东城土墙。用河口和北侧弯道近似对照今河道，未做测绘级配准。[《静听流水得安澜》](https://paper.people.com.cn/hwbwap/html/2024-07/18/content_26069779.htm)供核对今天的河流汇合关系。取下列 OSM 河线 84092597、375341398、375366399，河面为便于观察加宽。楼房、屋顶、桥形、城墙高度、树木、光照与水面效果均为示意。镜头不会给出部队的精确位置。项目内的 18 秒城景短片由同一场景录制。
+- [app/town-dem.js](app/town-dem.js) 采用下述 Mapzen / USGS 的 N28E105.hgt.gz（1 角秒）。距东经 105.43754°、北纬 28.16689° 最近的格点为中心，向四边各取 181 格，共 363 × 363 样点。由北向南逐行，每行西端记原值，向东记与前一格的差，按小端有符号 16 位整数排列再转 Base64。文件内的 sha 对应原始压缩文件。地形为现代参照，河岸和水面沿地表绘制并略微抬高以免遮挡，不能据此推算水位或坡降。
+
 ## 现代河道与西侧地形
 
 河道 © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright)。可单独获取的派生数据库 [app/river-network.js](app/river-network.js) 依 [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/) 提供。采用 Geofabrik 的 [贵州](https://download.geofabrik.de/asia/china/guizhou.html) 与 [四川](https://download.geofabrik.de/asia/china/sichuan.html) 分区，文件标记 261209。由两份 free.shp.zip 中的 gis_osm_waterways_free_1 取 river 类，按标识与几何去重，裁至本图范围。共 296 个 way 的 302 段。lines 各行依次为 OSM 编号、名称和经纬度交错数组，数值除以 100000 得到度。收录范围限于这两个分区的选定要素。线条加粗只为缩放时可读，不表示历史河道、河宽与水量。
