@@ -6,7 +6,7 @@
  window.changed=()=>{dirty=true;rev++;status('有未保存的更改，请保存项目后再关闭。')};
  addEventListener('beforeunload',e=>{if(dirty){e.preventDefault();e.returnValue=''}});
  document.addEventListener('input',e=>{
-  if(e.target.closest('main section')&&!e.target.closest('#designer,#m1-bio,#chishuiStory')&&e.target.type!=='file'&&!['m2-q','m1-lang','m1-layout','m1-top','m1-mid'].includes(e.target.id))changed()
+  if(e.target.closest('main section')&&!e.target.closest('#designer,#m1-bio,#chishuiStory,#campaign')&&e.target.type!=='file'&&!['m2-q','m1-lang','m1-layout','m1-top','m1-mid'].includes(e.target.id))changed()
  });
  document.addEventListener('click',e=>{if(e.target.closest('#m1-approve,#m1-send,#m1-reset,#m2-toMap,#m2-reset,#m3-reset,#m3-addEvent,#m3-popEvent,#m3-house,#m3-undoHouse,#m3-clear,#m3-whatif,#m3-baseMode'))changed()});
  function file(b){return originals.get(b.sha256)||((D.books.find(v=>v.sha256===b.sha256&&v.key===b.key))?new Blob([bytes(D.files[b.key])],{type:'application/pdf'}):null)}
@@ -16,7 +16,7 @@
  }
  function validFile(f){return !!f&&Number.isInteger(f.size)&&f.size>0&&f.size<=50*1024**2}
  async function bundle(){
-  const data={tab:+location.hash.slice(1)||1,reader:Reader.snapshot(),shelf:Shelf.snapshot(),atlas:Atlas.snapshot(),crossings:Crossings.snapshot(),sources:Sources.snapshot(),formation:Formation.snapshot(),chart:Alphabet.snapshot(),hypothesis:['ifBasis','ifChange','ifUnknown'].map(k=>$(k).value),files:[]},pdfs=[];
+  const data={tab:+location.hash.slice(1)||1,reader:Reader.snapshot(),shelf:Shelf.snapshot(),atlas:Atlas.snapshot(),crossings:Crossings.snapshot(),campaign:Campaign.snapshot(),sources:Sources.snapshot(),formation:Formation.snapshot(),chart:Alphabet.snapshot(),hypothesis:['ifBasis','ifChange','ifUnknown'].map(k=>$(k).value),files:[]},pdfs=[];
   for(const b of referenced(data)){
    if(data.files.some(r=>r.hash===b.sha256))continue;
    const f=file(b);failIf(!validFile(f)||data.files.length>=33,'缺少原件或超出 33 份、单份 50 MiB 的限制。');pdfs.push(f);data.files.push({hash:b.sha256,size:f.size})
@@ -42,13 +42,14 @@
    failIf(await digest(await blob.arrayBuffer())!==r.hash,'原 PDF 有变化，停止恢复。');map.set(r.hash,blob)
   }
   const notes=d.hypothesis||['','',''];failIf(!Array.isArray(notes)||notes.length!==3||notes.some(s=>typeof s!=='string'||s.length>1800),'假设笔记异常。');
-  const restoreCrossings=Crossings.prepare(d.crossings);
+  const restoreCrossings=Crossings.prepare(d.crossings),restoreCampaign=Campaign.prepare(d.campaign);
+  await CampaignFormat.decode(d.campaign?.custom);
   const shelf=Shelf.prepare(d.shelf),sources=Sources.prepare(d.sources||[]),formation=Formation.prepare(d.formation),alphabet=await Alphabet.prepare(d.chart);
   failIf(offset!==f.size||refs.some(b=>!map.has(b.sha256)),'原件不全。');
   const atlas=await Atlas.prepare(d.atlas),reader=await Reader.prepare(d.reader,map.get(d.reader.book.sha256));
   failIf(rev!==version,'载入期间有新修改，请先保存再打开。');
   if(dirty&&!confirm('将用打开的项目替换当前内容。未保存的更改会丢失，确认继续吗？'))return;
-  originals.clear();map.forEach((v,k)=>originals.set(k,v));reader();shelf();atlas();sources();formation();alphabet();restoreCrossings();['ifBasis','ifChange','ifUnknown'].forEach((k,i)=>$(k).value=notes[i]);go(d.tab);
+  originals.clear();map.forEach((v,k)=>originals.set(k,v));reader();shelf();atlas();sources();formation();alphabet();restoreCrossings();restoreCampaign();['ifBasis','ifChange','ifUnknown'].forEach((k,i)=>$(k).value=notes[i]);go(d.tab);
   $('m1-code').value='MY-'+String(Date.now()).slice(-6);dirty=false;rev++;status('已恢复项目 · '+f.name);notify('已核对文件完整性。原文和译稿仍需人工复核。')
  }
  async function act(op){

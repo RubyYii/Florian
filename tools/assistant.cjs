@@ -45,9 +45,11 @@ const allowed=new Set(['打开工坊.html','使用帮助.html','app/workbench.cs
 allowed.add('app/biography.js');
 allowed.add('app/vendor/db-2024.js');
 for(const file of ['halle.html','app/halle.css','app/halle.js'])allowed.add(file);
-for(const file of ['crossings.css','crossings.js','crossings-data.js','chishui-data.js','crossing-export.js',
+for(const file of ['campaign.css','campaign.js','campaign-format.js','campaign-map.js','campaign-data.js','campaign-rivers.js',
+                   'crossings.css','crossings.js','crossings-data.js','chishui-data.js','crossing-export.js',
                    'town-dem.js','river-town.js','river-west.js','river-network.js','river-detail.js','river-sides.js','river-sides.css','river-relief.js','river-context.js','river-weather.js','procession.js','river-focus.js','river-windows.js','vendor/mapstage-story-core.js'])allowed.add('app/'+file);
 const media=new Map([['示例/四渡赤水_双方态势.mp4','video/mp4'],['示例/四渡赤水_分段示意.mp4','video/mp4'],['示例/四渡赤水_剪辑与地图素材.zip','application/zip']]);
+for(const file of ['app/campaign-relief.js','app/campaign-sheet.js','03_战役讲解.html'])allowed.add(file);
 media.set('示例/叙永城景.mp4','video/mp4');
 media.set('示例/halle-1839/contents.jpg','image/jpeg');
 for(let column=2081;column<=2095;column+=2){

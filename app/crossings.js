@@ -376,15 +376,16 @@
     else refresh(matchMedia('(prefers-reduced-motion: reduce)').matches?'stage':'follow',true)
    }
   },
-  situation(i){openBoard(i);host.scrollIntoView({block:'start'})},
+  situation(i){window.Campaign?.localView();openBoard(i);host.scrollIntoView({block:'start'})},
   background(i,id){
+   window.Campaign?.localView();
    if(mode==='forces')leaveBoard();select(i);supplement.show(true,id);
    $('csReadFacts').scrollIntoView({block:'center'})
   },
   visible(v){if(v){load();if(relief){relief.size();refresh(mode,true)}}else{
    stop();weather.exit();if(document.body.classList.contains('inCinema'))enlarge(false);relief?.cancel()
   }},
-  jump(i,j=0){if(mode==='forces')leaveBoard();supplement.show(false);versions[i]=j;select(i);host.scrollIntoView({block:'start'})},stop
+  jump(i,j=0){window.Campaign?.localView();if(mode==='forces')leaveBoard();supplement.show(false);versions[i]=j;select(i);host.scrollIntoView({block:'start'})},stop
  };
  document.addEventListener('visibilitychange',()=>{if(document.hidden)stop()});
  $('mapDesk').addEventListener('toggle',()=>{if($('mapDesk').open)stop()});

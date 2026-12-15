@@ -76,7 +76,7 @@ function go(num){
   document.getElementById('tab'+i).setAttribute('aria-pressed',String(num===i))
  }
  document.body.className='m'+num;
- window.Crossings?.visible(num===3);
+ if(window.Campaign)Campaign.visible(num===3);else window.Crossings?.visible(num===3);
  document.getElementById('guide').href='使用帮助.html#part'+num;
  if(num!==3 && window.stopMap)window.stopMap();if(num!==3)window.Formation?.stop();
  if(num===3&&window.repaintTerrain)window.repaintTerrain();

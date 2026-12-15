@@ -1,6 +1,6 @@
 // Run with CPU=1 for the plan-view fallback. Only the bundled public example is loaded.
 const {chromium}=require('playwright'),path=require('node:path'),fs=require('node:fs'),assert=require('node:assert/strict'),{pathToFileURL}=require('node:url');
-const entry=pathToFileURL(path.resolve(__dirname,'../打开工坊.html')).href+'#3',out=process.argv[2],cpu=!!process.env.CPU;
+const entry=pathToFileURL(path.resolve(__dirname,'../打开工坊.html')).href+'?view=local#3',out=process.argv[2],cpu=!!process.env.CPU;
 (async()=>{
  const b=await chromium.launch({channel:process.env.EDGE?'msedge':'chrome',args:cpu?['--disable-webgl']:[]});
  try{

@@ -66,6 +66,8 @@
 <div id="m2-pair" hidden><div class="row spread"><b>并排对读</b><button id="m2-clear">取消对读</button></div><div id="m2-cards" class="cols"></div></div>
 <p role="status" id="m2-feedback" class="feedback"></p></div></section>
 <section id="module3" hidden>
+<div id="campaign" aria-label="战役全局讲解"></div>
+<div id="cmReturnBar" hidden></div>
 <div id="chishuiStory" aria-label="四渡赤水分段回放"></div>
 <h2 id="otherMaps">自己的地图与史料</h2><p>先看记载和出处。没有地点依据就停在文字记录，只有相对位置就用关系图。</p><div class="lab" aria-label="历史地图回放练习">
 <div class="historyIntro"><b>史料与版本</b><p>资料卡、阵位图与下方的地图分开保存。材料有分歧时保留不同版本，未记载的项目不计为零。</p></div><details id="formation"><summary>战阵与指挥 · 回放垓下之战或建立自己的阶段</summary><div id="formationApp"></div></details><details id="sources"><summary>史料时间线 · 查公开资料、录入版本或看四渡赤水</summary>
@@ -145,7 +147,7 @@
 <p class="small">默认在本机处理。项目文件包含原文与地图，请勿公开上传。虚构示例仅供试用。<a href="使用帮助.html" target="_blank" rel="noopener">使用帮助</a></p></main>
 <script src="app/vendor/pdf-source.js"></script>
 <script src="app/samples.js"></script>
-<script src="app/common.js"></script>
+<script src="app/common.js?v=campaign"></script>
 <script src="app/vendor/pdf-lib.min.js"></script>
 <script src="app/ocr.js?v=rtl-1839"></script>
 <script src="app/alphabet.js?v=rtl-1839"></script>
@@ -156,7 +158,7 @@
 <script src="app/relief-gl.js"></script>
 <script src="app/terrain.js"></script>
 <script src="app/atlas.js"></script>
-<script src="app/project.js?v=scene"></script>
+<script src="app/project.js?v=campaign"></script>
 <script src="app/assist.js"></script>
 <script src="app/designer.js"></script>
 <script src="app/formation.js"></script>
@@ -177,5 +179,13 @@
 <script src="app/river-weather.js?v=scene"></script>
 <script src="app/river-focus.js?v=water"></script>
 <script src="app/river-sides.js?v=town"></script>
-<script src="app/crossings.js?v=town"></script>
+<script src="app/crossings.js?v=campaign"></script>
+<link rel="stylesheet" href="app/campaign.css?v=1">
+<script src="app/campaign-rivers.js"></script>
+<script src="app/campaign-relief.js"></script>
+<script src="app/campaign-data.js"></script>
+<script src="app/campaign-format.js"></script>
+<script src="app/campaign-map.js"></script>
+<script src="app/campaign-sheet.js"></script>
+<script src="app/campaign.js"></script>
 <script src="app/start.js"></script></body></html>

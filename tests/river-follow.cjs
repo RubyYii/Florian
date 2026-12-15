@@ -7,7 +7,7 @@ const entry=pathToFileURL(path.resolve(__dirname,'../打开工坊.html')).href;
   const p=await b.newPage({offline:true,viewport:{width:1366,height:870},reducedMotion:'no-preference'});
   const errors=[];p.on('pageerror',e=>errors.push(e.message));
   p.setDefaultTimeout(13000);
-  await p.goto(entry+'#1');
+  await p.goto(entry+'?view=local#1');
   await p.evaluate(()=>{
    const saved=THREE.Scene.prototype.onBeforeRender;
    THREE.Scene.prototype.onBeforeRender=function(...args){

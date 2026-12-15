@@ -37,6 +37,14 @@ app/river-sides.js 列出四渡赤水纪念馆、人民网党史频道、中国�
 - [app/river-town.js](app/river-town.js) 手工摹绘两城外廓、上桥、下桥和部分街道。按[四渡赤水纪念馆的遗址介绍](https://www.sdcs1935.com/html/yanjiu/sdcsyz/202009/b79f815fcc528396.shtml)区分西城石墙、东城土墙。用河口和北侧弯道近似对照今河道，未做测绘级配准。[《静听流水得安澜》](https://paper.people.com.cn/hwbwap/html/2024-07/18/content_26069779.htm)供核对今天的河流汇合关系。取下列 OSM 河线 84092597、375341398、375366399，河面为便于观察加宽。楼房、屋顶、桥形、城墙高度、树木、光照与水面效果均为示意。镜头不会给出部队的精确位置。项目内的 18 秒城景短片由同一场景录制。
 - [app/town-dem.js](app/town-dem.js) 采用下述 Mapzen / USGS 的 N28E105.hgt.gz（1 角秒）。距东经 105.43754°、北纬 28.16689° 最近的格点为中心，向四边各取 181 格，共 363 × 363 样点。由北向南逐行，每行西端记原值，向东记与前一格的差，按小端有符号 16 位整数排列再转 Base64。文件内的 sha 对应原始压缩文件。地形为现代参照，河岸和水面沿地表绘制并略微抬高以免遮挡，不能据此推算水位或坡降。
 
+## 03 战役讲解的全局图
+
+全局图与原有局部三维镜头使用不同范围的数据。地形、河线与城市点均为现代参照。箭头、取景范围和图中文字为本项目编排，不是历史行军轨迹。讲解所据文章与《史记》篇章列在 [campaign-data.js](app/campaign-data.js) 的 sources 中，各幕 refs 给出回查词。网页点「详解与出处」可逐条查看。未嵌入外部讲解视频、声音或画面。
+
+- [地形晕渲](app/campaign-relief.js) 由 [Mapzen Terrain Tiles](https://registry.opendata.aws/terrain-tiles/) 的 Terrarium 数据计算，取用日期 2026 年 12 月 15 日。Web Mercator 第 9 级，横向 398 至 411，纵向 210 至 219，共 140 块 256 像素方瓦片。[西北角样本](https://s3.amazonaws.com/elevation-tiles-prod/terrarium/9/398/210.png)。按 R × 256 + G + B / 256 − 32768 解码为米，再从多尺度地形坡度生成阴影，合成 3584 × 2560 像素的 WebP。按 [Mapzen 署名说明](https://github.com/tilezen/joerd/blob/master/docs/attribution.md) 标注。United States 3DEP (formerly NED) and global GMTED2010 and SRTM terrain data courtesy of the U.S. Geological Survey.
+- [可单独取得的河道派生数据](app/campaign-rivers.js) © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright)，依 [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/) 提供。用下节相同的 Geofabrik 四川、贵州分区，筛选部分有名称的河段，去重、投影、简化后按名称分组。各段为 way 编号和交错的 X、Y 数列，坐标原点为第 9 级瓦片 (398, 210) 的西北角，单位是该级别像素，保留一位小数。跨分区处可能中断。全局图未覆盖所有河流。
+- 今地参照来自 [GeoNames](https://www.geonames.org/export/) 的 CN.zip，依 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) 标注。地名坐标转换到上述图格，另写古今关联及限制。有记录编号的地点可从弹窗回查。其余河名等取示意点，垓下的点位为阅读排列。
+
 ## 现代河道与西侧地形
 
 河道 © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright)。可单独获取的派生数据库 [app/river-network.js](app/river-network.js) 依 [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/) 提供。采用 Geofabrik 的 [贵州](https://download.geofabrik.de/asia/china/guizhou.html) 与 [四川](https://download.geofabrik.de/asia/china/sichuan.html) 分区，文件标记 261209。由两份 free.shp.zip 中的 gis_osm_waterways_free_1 取 river 类，按标识与几何去重，裁至本图范围。共 296 个 way 的 302 段。lines 各行依次为 OSM 编号、名称和经纬度交错数组，数值除以 100000 得到度。收录范围限于这两个分区的选定要素。线条加粗只为缩放时可读，不表示历史河道、河宽与水量。

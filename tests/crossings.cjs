@@ -1,7 +1,7 @@
 // Public fixture only. Usage: node tests/crossings.cjs [optional screenshot folder].
 const {chromium}=require('playwright'),path=require('node:path'),os=require('node:os'),fs=require('node:fs'),assert=require('node:assert/strict'),{pathToFileURL}=require('node:url');
 const dir=path.resolve(__dirname,'..'),out=process.argv[2]||fs.mkdtempSync(path.join(os.tmpdir(),'florian-river-'));
-const local=pathToFileURL(path.join(dir,'打开工坊.html')).href+'#3';
+const local=pathToFileURL(path.join(dir,'打开工坊.html')).href+'?view=local#3';
 (async()=>{
  const cpu=!!process.env.CPU;
  const b=await chromium.launch({channel:process.env.EDGE?'msedge':'chrome',args:cpu?['--disable-webgl']:[]});
