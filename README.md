@@ -8,6 +8,10 @@
 
 **[看四渡赤水](https://rubyyii.github.io/Florian/打开工坊.html#3)　[40 秒无声短片](https://rubyyii.github.io/Florian/示例/四渡赤水_分段示意.mp4)　[下载剪辑包](https://rubyyii.github.io/Florian/示例/四渡赤水_剪辑与地图素材.zip)　[创作者与工具对照](手册/战史动画工具对照.md)**
 
+[双方态势 · 连看八幕](https://rubyyii.github.io/Florian/打开工坊.html?view=forces#3)　[60 秒态势短片](https://rubyyii.github.io/Florian/示例/四渡赤水_双方态势.mp4)　[叙永围城](https://rubyyii.github.io/Florian/打开工坊.html?view=forces&scene=2#3)　[鲁班场工事](https://rubyyii.github.io/Florian/打开工坊.html?view=forces&scene=5#3)　[未成的合围](https://rubyyii.github.io/Florian/打开工坊.html?view=forces&scene=8#3)
+
+进入 03 看地图，点「双方态势」。红色为中央红军，蓝色为国民党军。点标记查看地名依据，点右侧出处回查原文。虚线框区分计划或方向，城垛提示有工事记载。图标借用现代地名，不据此推断阵位、人数或包围线。八幕可单独导出图片，40 秒短片仅展示跟拍。
+
 ## 个人版 2.0 RC1
 
 解压下载包，在 Florian-main 中双击 **打开工坊.html**，用桌面 Chrome 或 Edge。无需安装编程工具。请使用有权处理的资料。**保存项目** 会下载包含原件的 .florian 文件，下一次通过 **打开项目** 恢复。没有自动保存、跨设备同步或内置加密。

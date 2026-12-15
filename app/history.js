@@ -59,6 +59,8 @@
     const hash=await seal(r);window.pickEvidence({id:'H-'+hash.slice(0,20)+'#1',pdf:1,printed:'未标',title:r.source,edition:'手录',category:'资料卡',sha256:hash,text:r.text,sourceURL:r.url});
     $('m3-date').value=r.date;$('m3-place').value=r.place;$('m3-actor').value=r.stage;$('sources').open=false;$('m3-atlas').scrollIntoView({block:'center'});changed()
    });
+   const encounter=window.RiverSides?.match(r)??-1;
+   if(encounter>=0)act('看双方态势',()=>window.Crossings?.situation(encounter));
    const supplement=window.RiverContext?.match(r);
    if(supplement)act('看本渡背景',()=>window.Crossings?.background(supplement.chapter,supplement.id));
    const pos=matchStory(r);
@@ -98,6 +100,7 @@
   finally{$('online').disabled=false}
  };
  window.Sources={snapshot:()=>clone(entries),prepare(list){failIf(!Array.isArray(list)||list.length>200,'资料卡数量异常。');list.forEach(validate);return ()=>{entries=list;$('h-filter').value='';draw();for(const k in fields)$('h-'+k).value='';$('sourceForm').open=false;$('webHits').replaceChildren();$('webStatus').textContent=''}}};
+ window.Sources.addSides=i=>add(RiverSides.cards(i));
  window.Sources.addContext=i=>add(RiverContext.cards(i));
  window.Sources.saveStory=(i,j)=>{
   try{

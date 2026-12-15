@@ -1,0 +1,78 @@
+/* Both sides use the original relief and the same camera controls. */
+#chishuiStory .csBar .csGroup{flex-wrap:wrap;gap:4px}
+#chishuiStory #csForces{color:#163e66;background:#e3edf3;border-color:#8ba6b7;font-weight:700}
+#chishuiStory #csForces[aria-pressed=true]{background:#173e62;color:white;border-color:#173e62}
+#cfPanel,#cfDates,#cfKey,#cfMarks,#cfStamp,#cfControls,#cfBrief{display:none}
+.cfOn #cfPanel,.cfOn #cfMarks,.cfOn #cfStamp,.cfOn #cfKey{display:block}
+.cfOn #csOriginal,.cfOn #csEnvironment,.cfOn #csRegional,.cfOn #csControls,.cfOn #csLayers ~ .csBottom #csEnvNote{display:none}
+#chishuiStory #cfPeek{position:absolute;top:47px;left:10px;box-shadow:0 2px 7px #16384c38;padding:5px 9px;color:#fff9e9;background:#163f63f5;border:0;border-left:3px solid #f3ce84;font-size:13px;font-weight:600}
+#chishuiStory #cfPeek:hover{background:#0c3050}
+#csView:has(#csEnvBadge:not([hidden])) #cfPeek{display:none}
+#cfMarks{position:absolute;inset:0;pointer-events:none}
+#chishuiStory #cfMarks button{position:absolute;display:block;pointer-events:auto;min-height:0;padding:0;border:0;background:transparent;border-radius:5px}
+#chishuiStory #cfMarks button:is(:focus-visible,:hover){outline:3px solid #ffe097;outline-offset:2px}
+#chishuiStory #cfOff{position:absolute;right:10px;bottom:45px;color:white;background:#18475c;font-size:12px}
+#cfStamp{position:absolute;top:9px;left:50%;transform:translateX(-50%);background:#113a31ef;color:#fff8e5;border-radius:4px;padding:5px 11px;font-size:14px;font-weight:600;pointer-events:none;white-space:nowrap}
+.cfOn #cfDates,.cfOn #cfControls,#cfScenes,#cfTicks{display:flex;justify-content:space-between;align-items:center;gap:5px;flex-wrap:wrap}
+.cfOn #cfDates{background:#ecf0ed;padding:6px 11px;border-block:1px solid #c0cec8}
+#chishuiStory #cfDates button,#chishuiStory #cfControls button{font-size:13px;padding:5px 9px}
+#chishuiStory #cfScenes button[aria-pressed=true],#chishuiStory #cfTicks button[aria-pressed=true]{background:#174563;color:#fffdec;border-color:#174563}
+#cfPanel{line-height:1.6;min-width:0}
+#cfStatus{display:inline-block;background:#fff0cb;border-left:3px solid #a96d29;padding:3px 10px;font-size:13px;color:#70401b;font-weight:bold;margin-top:2px}
+#cfNote,#cfBrief{margin:6px 0;line-height:1.6}
+#cfLocation{margin-top:3px;font-size:13px}#cfLocation a{white-space:nowrap}
+#cfLinks p{margin:5px 0 4px}
+#cfLinks a{font-size:13px}
+#cfLinks small{font-size:12px;display:block;color:#56645b}
+#cfLinks .cfCitation{border-top:1px solid #d9e1d7;margin-top:4px;padding:4px 0}
+#cfSaved,.cfDisclaimer{font-size:13px;color:#465c50;margin:6px 0 4px}
+#cfKey{line-height:2;font-size:13px}
+#cfKey i,#cfKey b,#cfKey span{font-size:12px;font-style:normal;border-radius:3px;font-weight:700;padding:2px 4px;background:#962e22;color:white}
+#cfKey i{display:inline;width:auto;height:auto;margin:0}
+#cfKey i+i{background:#174978}
+#cfKey span{background:#eef4ff;color:#174978;border:1px dashed}
+#cfKey b{background:#15362f;color:#ffdc96}
+#cfControls{padding:9px 12px 3px}
+#cfTicks{flex:1;flex-wrap:nowrap}
+#chishuiStory #cfTicks button{padding:5px;flex:1}
+#cfPager{font:13px var(--mono);color:#25453d;margin:0 4px}
+#chishuiStory #cfPrev,#chishuiStory #cfNext{font-size:22px;padding:1px 11px;line-height:1.25}
+#cfBrief{padding:0 12px;font-size:13px}
+#csPlayer.largePlayer #cfBrief,.cfOn #csPlayer.largePlayer #cfBrief{display:block}
+#cfPanel .csRead{margin:10px 0 3px}
+#chishuiStory.cfOn #csPlayer:not(.largePlayer) #csView{min-height:348px}
+@media(max-width:1140px){
+ #chishuiStory .csBar button{font-size:13px;padding:5px 7px}
+ #chishuiStory .csBar{padding:5px 8px;gap:5px}
+ #cfKey{font-size:12px}
+}
+@media(max-width:835px){
+ .cfOn #cfBrief{display:block}
+ .cfOn #csFoot{display:none}
+ #chishuiStory #cfPeek{font-size:12px;top:42px;left:9px}
+ #cfControls{gap:4px}
+}
+@media(max-width:690px){
+ #chishuiStory .csBar button,#chishuiStory #cfDates button,#chishuiStory #cfControls button{font-size:12px;padding:5px}
+ #chishuiStory .csBar .csGroup{gap:3px}
+ #cfScenes{flex:1;gap:2px;flex-wrap:nowrap}
+ #cfScenes button{flex:1;line-height:1.45}
+ #chishuiStory #cfDates button{white-space:normal}
+ #cfPager,#chishuiStory #cfReturn{display:none}
+ .cfOn #cfDates{padding:4px}
+ #cfControls{padding:5px;gap:3px}
+ #cfTicks{gap:2px}
+ #chishuiStory #cfTicks button{padding:5px 1px}
+ #cfKey{letter-spacing:-.25px}
+ #chishuiStory.cfOn #csMapMode{display:none}
+ #cfStamp{font-size:12px;left:7px;top:5px;transform:none;padding:3px 7px}
+ #chishuiStory.cfOn #csPhoto{font-size:11px;right:5px;bottom:4px;padding:3px}
+ #chishuiStory.cfOn #csScale{left:5px;bottom:4px}
+ #chishuiStory #cfPeek{max-width:calc(100% - 118px);white-space:normal;line-height:1.4;text-align:left}
+ #chishuiStory #cfFit{display:none}
+ #chishuiStory.cfOn #csPlayer:not(.largePlayer) #csView{min-height:366px}
+}
+@media(max-height:590px){
+ .cfOn #csPlayer.largePlayer #cfBrief{display:none}
+ .cfOn #csPlayer.largePlayer #csView{min-height:260px}
+}

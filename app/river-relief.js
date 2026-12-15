@@ -35,7 +35,35 @@ async function riverRelief(host,canvas,pins,report,choose){
  const knots=Object.fromEntries(Object.keys(loc).map(k=>[k,coord(k)]));
  let X=930,Y=515,theta=.76,gl,scene,cam,mesh,texture,cinema,shot=null,zoom=1;
  const inset=rootEl('csInset'),locator=rootEl('csLocator'),map=inset.getContext('2d');
- let insetKey='';
+ let insetKey='',board=null;
+ // Place each reference on the very same triangulated DEM that Three.js projects.
+ function groundPin(lon,lat){
+  const u=(lon-d.west)/d.step/3,v=(d.north-lat)/d.step/3,i=Math.floor(u),j=Math.floor(v);
+  if(i<0||j<0||i*3+3>=w||j*3+3>=h)throw Error('地名超出底图');
+  const k=(j*w+i)*3,a=u-i,b=v-j,p=z[k],q=z[k+3],r=z[k+3*w],s=z[k+3*w+3];
+  return {x:u*3*dx-W/2,y:v*3*dy-H/2,z:(a+b<=1?p+(q-p)*a+(r-p)*b:s+(r-s)*(1-a)+(q-s)*(1-b))/1000}
+ }
+ function frameBoard(){
+  const pts=board.pins.map(([,lon,lat])=>groundPin(lon,lat));
+  const xs=pts.map(p=>p.x),ys=pts.map(p=>p.y);
+  const a=Math.min(...xs),b=Math.max(...xs),l=Math.min(...ys),r=Math.max(...ys);
+  const pad=pts.length>3?1.42:1.58;
+  const width=clamp(Math.max(board.min,(b-a)*pad,((r-l)*(flat||!gl?1:.7)+3)*X/Y*pad),12,143);
+  // Edge towns (especially Xuyong) lie very close to the modern DEM margin.
+  const aim=(mid,span,full)=>clamp(mid,-full*.5+span*.499,full*.5-span*.499);
+  const hSpan=width*Y/X/(flat||!gl?1:.69);
+  function midpoint(lo,hi,span,full){
+   const mid=aim((lo+hi)/2,Math.min(span,full),full);
+   return clamp(mid,hi-.463*span,lo+.463*span)
+  }
+  camera={width,x:midpoint(a,b,width,W),y:midpoint(l,r,hSpan,H)}
+ }
+ function situation(spec){
+  cancel();drag=null;shot=null;board=spec;chosen='';selected=[];insetKey='';
+  canvas.style.cursor='grab';locator.hidden=true;
+  for(const b of labels)b.hidden=true;
+  frameBoard();draw()
+ }
  function overview(){
   locator.hidden=(!shot&&camera.width>=83)||!selected.length||X<590;
   if(locator.hidden)return;
@@ -89,7 +117,7 @@ async function riverRelief(host,canvas,pins,report,choose){
   const ratio=Math.min(2,Math.max(1.35,devicePixelRatio||1),1560/X);
   canvas.width=Math.round(X*ratio);canvas.height=Math.round(Y*ratio);
   if(gl)gl.setSize(canvas.width,canvas.height,false);
-  draw()
+  if(board)frameBoard();draw()
  }
  function project(p){
   const scale=X/camera.width;
@@ -107,7 +135,8 @@ async function riverRelief(host,canvas,pins,report,choose){
  function draw(){
   if(!canvas.width)return;
   camera.width=clamp(camera.width,12,150);
-  camera.x=clamp(camera.x,-W*.43,W*.43);
+  const bound=board?.49:.43;
+  camera.x=clamp(camera.x,-W*bound,W*bound);
   camera.y=clamp(camera.y,-H*.43,H*.43);
   context.setTransform(canvas.width/X,0,0,canvas.height/Y,0,0);
   context.fillStyle='#edece3';context.fillRect(0,0,X,Y);
@@ -129,6 +158,11 @@ async function riverRelief(host,canvas,pins,report,choose){
    context.drawImage(tex,X/2-(W/2+camera.x)*u,Y/2-(H/2+camera.y)*u,W*u,H*u)
   }
   const scale=X/camera.width;
+  if(board){
+   board.draw(context,X,Y,(lon,lat)=>project(groundPin(lon,lat)));
+   const km=[20,10,5,2,1].find(v=>v*scale<=Math.min(108,X*.2))||1;
+   report({engine:gl?'three':'cpu',flat:!gl||flat,km,pixels:km*scale,width:camera.width,scaleY,board:true});return
+  }
   const visible=labels.map(b=>{const k=b.dataset.loc,[x,y]=project(knots[k]);b.hidden=true;return {b,k,x,y,on:selected.includes(k)}})
    .filter(v=>v.x>2&&v.x<X-2&&v.y>3&&v.y<Y-3&&selected.length)
    .sort((u,v)=>Number(v.k===chosen)-Number(u.k===chosen)||Number(v.on)-Number(u.on)||u.y-v.y);
@@ -185,13 +219,14 @@ async function riverRelief(host,canvas,pins,report,choose){
   raf=requestAnimationFrame(glide)
  }
  function view(list,key,mode='stage',instant=false){
-  if(shot)instant=true;
-  shot=null;insetKey='';zoom=1;canvas.style.cursor='grab';
+  if(shot||board)instant=true;
+  board=null;shot=null;insetKey='';zoom=1;canvas.style.cursor='grab';
   selected=list.slice();chosen=key||'';
   if(mode==='hold'){draw();return}shift(fit(mode==='all',mode==='one'),instant)
  }
  function follow(list,pose){
   if(!cinema||!pose||!list.includes(pose.anchor))return false;
+  board=null;
   if(!shot||shot.anchor!==pose.anchor||selected.join()!==list.join()||shot.near!==pose.near||shot.valley!==pose.valley||shot.director!==pose.director){
    cancel();drag=null;selected=list.slice();chosen='';canvas.style.cursor='default';insetKey='';zoom=1
   }
@@ -208,10 +243,10 @@ async function riverRelief(host,canvas,pins,report,choose){
  canvas.addEventListener('wheel',e=>{if(e.ctrlKey||e.metaKey)return;e.preventDefault();mag(e.deltaY>0?1.12:.89)},{passive:false});
  function layer(k,v){
   if(k==='contour'||k==='blue'){if(k==='blue')blue=v;else contour=v;insetKey='';paint()}
-  if(k==='flat')flat=v;
+  if(k==='flat'){flat=v;if(board)frameBoard()}
   if(k==='scale')scaleY=v;
   draw()
  }
  const observer=new ResizeObserver(()=>{if(host.clientWidth!==X||host.clientHeight!==Y)size()});
- observer.observe(host);size();return {view,mag,layer,size,cancel,coords:loc,draw,follow,point:(u,v)=>shot&&cinema?.point(u,v),canFollow:!!cinema,grid:key=>CrossingFiles.grid(key,z,wet)}
+ observer.observe(host);size();return {view,situation,mag,layer,size,cancel,coords:loc,draw,follow,point:(u,v)=>shot&&cinema?.point(u,v),canFollow:!!cinema,grid:key=>CrossingFiles.grid(key,z,wet)}
 }
