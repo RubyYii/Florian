@@ -22,9 +22,15 @@
 
 ## 双方态势用的地名与文献
 
-2026 年 12 月 15 日从 [GeoNames 中国地名数据](https://download.geonames.org/export/dump/CN.zip) 另取 9 条地名或行政区代表点，按 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) 使用。GeoNames 编号为复兴 1810858、天台 1552123、叙永 1787828、桐梓 1792516、古蔺 1809408、鲁班 8696466、枫香 1811197、龙山 1802444、赤水 1814965。今名与史料用名的联系和限制列在各标记的「地名依据」中。未将地名点解释为军事坐标。
+2026 年 12 月 15 日从 [GeoNames 中国地名数据](https://download.geonames.org/export/dump/CN.zip) 另取 11 条地名或行政区代表点，按 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) 使用。GeoNames 编号为复兴 1810858、天台 1552123、叙永 1787828、桐梓 1792516、古蔺 1809408、鲁班 8696466、枫香 1811197、龙山 1802444、赤水 1814965、马岭 1801346、两河 1804061。今名与史料用名的联系和限制列在各标记的「地名依据」中。未将地名点解释为军事坐标。
 
-app/river-sides.js 列出四渡赤水纪念馆、人民网党史频道、中国网信网和福建省交通运输厅转载的文章及原文网址。8 幕使用自写摘要、查找词和自绘图例，不打包外部文章或图片。底图署名同下。
+app/river-sides.js 列出四渡赤水纪念馆、人民网党史频道、中国网信网、福建省交通运输厅转载的文章及[《红军长征过叙永：叙永攻城战》](https://www.thepaper.cn/newsDetail_forward_12078431)等原文网址。8 幕使用自写摘要、查找词和自绘图例，不打包外部文章或图片。底图署名同下。
+
+## 现代河道与西侧地形
+
+河道 © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright)。可单独获取的派生数据库 [app/river-network.js](app/river-network.js) 依 [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/) 提供。采用 Geofabrik 的 [贵州](https://download.geofabrik.de/asia/china/guizhou.html) 与 [四川](https://download.geofabrik.de/asia/china/sichuan.html) 分区，文件标记 261209。由两份 free.shp.zip 中的 gis_osm_waterways_free_1 取 river 类，按标识与几何去重，裁至本图范围。共 296 个 way 的 302 段。lines 各行依次为 OSM 编号、名称和经纬度交错数组，数值除以 100000 得到度。收录范围限于这两个分区的选定要素。线条加粗只为缩放时可读，不表示历史河道、河宽与水量。
+
+[app/river-west.js](app/river-west.js) 是下述地形与观测水面的显示扩展。同一输入和算法，西北样点为东经 105.1125°、北纬 28.725°，216 × 865 个样点，向东与原网格相接。可用 tools/build-chishui.py 的 read_dem 与 water 复算，设置 west 为 105.1125、W 为 216。渡口导出仍使用原网格。水系线、局部关系图和部队标记均不写入高程文件。
 
 ## 四渡赤水的底图与镜头
 

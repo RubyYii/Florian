@@ -45,7 +45,7 @@ const allowed=new Set(['打开工坊.html','使用帮助.html','app/workbench.cs
 allowed.add('app/biography.js');
 allowed.add('app/vendor/db-2024.js');
 for(const file of ['crossings.css','crossings.js','crossings-data.js','chishui-data.js','crossing-export.js',
-                   'river-sides.js','river-sides.css','river-relief.js','river-context.js','river-weather.js','procession.js','river-focus.js','river-windows.js','vendor/mapstage-story-core.js'])allowed.add('app/'+file);
+                   'river-west.js','river-network.js','river-detail.js','river-sides.js','river-sides.css','river-relief.js','river-context.js','river-weather.js','procession.js','river-focus.js','river-windows.js','vendor/mapstage-story-core.js'])allowed.add('app/'+file);
 const media=new Map([['示例/四渡赤水_双方态势.mp4','video/mp4'],['示例/四渡赤水_分段示意.mp4','video/mp4'],['示例/四渡赤水_剪辑与地图素材.zip','application/zip']]);
 for(const file of media.keys())allowed.add(file);
 function create(key='',runner=codex,probe=loggedIn,other=deepseek){

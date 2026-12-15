@@ -163,7 +163,7 @@ async function riverFocus(T,renderer){
   brush.putImageData(raster,0,0);if(texture){texture.needsUpdate=true;texture.offset.set(.5/n,.5/n);texture.repeat.set(600/n,600/n)}
   if(blue){
    const flat=brush.createImageData(n,n);
-   for(let k=0;k<n*n;k++)if(water.data[k*4])flat.data.set([40,131,153,255],k*4);
+   for(let k=0;k<n*n;k++)if(water.data[k*4])flat.data.set([17,153,198,255],k*4);
    flatMap.getContext('2d').putImageData(flat,0,0)
   }
  }
@@ -318,8 +318,8 @@ function riverSurface(T,material,mask){
    float parallax=clock*.045;
    vec3 waterRipple=sampleGrain(uvWorld*vec2(5.5,23.4)+vec2(parallax,0.));
    float shine=smoothstep(.56,.85,waterRipple.g+detail.r*.14+(sampleGrain(uvWorld*vec2(37.,96.)-vec2(parallax,.0)).g-.5)*.41);
-   vec3 waterColor=mix(vec3(.059,.27,.32),vec3(.35,.62,.63),.12+.45*wash.r+coast*.48);
-   waterColor+=vec3(.085,.117,.103)*shine+.068*(waterRipple.r-.55)+coast*.24*(ink.r-.5);
+   vec3 waterColor=mix(vec3(.014,.30,.47),vec3(.14,.76,.85),.22+.43*wash.r+coast*.48);
+   waterColor+=vec3(.138,.14,.117)*shine+.068*(waterRipple.r-.55)+coast*.24*(ink.r-.5);
    rgb=mix(rgb,waterColor,smoothstep(.47,.54,w));
    float rim=smoothstep(.39,.495,max(abs(sheet.x),abs(sheet.y)));
    float distance2d=length(uvWorld-vec2(cx,cz));

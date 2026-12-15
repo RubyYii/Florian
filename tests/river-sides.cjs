@@ -15,11 +15,11 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict'),fs=r
   await p.goto(url+'?view=forces&scene=5#3');await p.waitForSelector('#csTerrain[data-presentation=forces]');
   assert.match(decodeURI(await p.getAttribute('#csFilm','href')),/双方态势.mp4/);
   assert.match(await get('cfTitle'),/鲁班场/);assert.equal(await p.getAttribute('#csTerrain','data-engine'),cpu?'cpu':'three');
-  const counts=[3,1,3,2,2,2,2,5],labels=['红一师受围','围城','黔军','桐梓','鲁班场','茅台','镇龙山','包围未成'];
+  const counts=[3,3,3,2,2,2,2,5],labels=['红一师受围','围城','黔军','桐梓','鲁班场','茅台','镇龙山','包围未成'];
   async function check(i){
    await tick(i);await p.waitForTimeout(110);
    assert.match(await get('cfTitle'),new RegExp(labels[i]));
-   assert.equal(await p.locator('#cfLinks a').count(),[3,2,2,2,3,2,2,3][i]);
+   assert.equal(await p.locator('#cfLinks a').count(),[3,4,2,2,3,2,2,3][i]);
    assert.equal(await p.locator('#cfMarks button:visible').count(),counts[i],'missing marker, scene '+(i+1));
    assert(await p.isHidden('#cfOff'));assert(await p.isHidden('#csOriginal'));
    const ok=await p.evaluate(()=>{
@@ -49,7 +49,7 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict'),fs=r
   await click('cfPlay');await tick(4);await click('cfKeep');assert.match(await get('cfSaved'),/已存入/);
   await click('cfKeep');assert.match(await get('cfSaved'),/已在/);
   const png=await download('csPicture');assert.equal(png.subarray(1,4).toString(),'PNG');assert(png.length>10000);
-  const pack=JSON.parse(await download('cfList'));assert.equal(pack.rows.length,19);assert.equal(pack.kind,'sources-v1');
+  const pack=JSON.parse(await download('cfList'));assert.equal(pack.rows.length,21);assert.equal(pack.kind,'sources-v1');
   assert(pack.rows.every(r=>!r.size&&!r.weather&&!r.land&&/^https?:\/\//.test(r.url)&&r.text.includes('查找')));
   const file=await download('saveAll'),data=JSON.parse(file.subarray(12,12+file.readUInt32LE(8))).data;
   assert.equal(data.crossings.scene,4);assert.equal(data.sources.length,3);

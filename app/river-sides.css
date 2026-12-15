@@ -3,7 +3,10 @@
 #chishuiStory #csForces{color:#163e66;background:#e3edf3;border-color:#8ba6b7;font-weight:700}
 #chishuiStory #csForces[aria-pressed=true]{background:#173e62;color:white;border-color:#173e62}
 #cfPanel,#cfDates,#cfKey,#cfMarks,#cfStamp,#cfControls,#cfBrief{display:none}
-.cfOn #cfPanel,.cfOn #cfMarks,.cfOn #cfStamp,.cfOn #cfKey{display:block}
+.cfOn #cfPanel,.cfOn #cfMarks,.cfOn #cfStamp{display:block}
+.cfOn #cfKey{display:flex;flex-wrap:wrap;gap:0 13px}
+#cfKey>div{white-space:nowrap}
+#chishuiStory #cfKey em{color:#005b80;font-size:12px;white-space:nowrap;font-style:normal;font-weight:700}
 .cfOn #csOriginal,.cfOn #csEnvironment,.cfOn #csRegional,.cfOn #csControls,.cfOn #csLayers ~ .csBottom #csEnvNote{display:none}
 #chishuiStory #cfPeek{position:absolute;top:47px;left:10px;box-shadow:0 2px 7px #16384c38;padding:5px 9px;color:#fff9e9;background:#163f63f5;border:0;border-left:3px solid #f3ce84;font-size:13px;font-weight:600}
 #chishuiStory #cfPeek:hover{background:#0c3050}
@@ -29,7 +32,7 @@
 #cfKey{line-height:2;font-size:13px}
 #cfKey i,#cfKey b,#cfKey span{font-size:12px;font-style:normal;border-radius:3px;font-weight:700;padding:2px 4px;background:#962e22;color:white}
 #cfKey i{display:inline;width:auto;height:auto;margin:0}
-#cfKey i+i{background:#174978}
+#cfKey>div:nth-child(2) i{background:#174978}
 #cfKey span{background:#eef4ff;color:#174978;border:1px dashed}
 #cfKey b{background:#15362f;color:#ffdc96}
 #cfControls{padding:9px 12px 3px}
@@ -57,7 +60,8 @@
  #chishuiStory .csBar .csGroup{gap:3px}
  #cfScenes{flex:1;gap:2px;flex-wrap:nowrap}
  #cfScenes button{flex:1;line-height:1.45}
- #chishuiStory #cfDates button{white-space:normal}
+ #chishuiStory #cfDates button{white-space:normal;word-break:keep-all;text-wrap:balance}
+ .cfOn #cfKey{column-gap:9px}
  #cfPager,#chishuiStory #cfReturn{display:none}
  .cfOn #cfDates{padding:4px}
  #cfControls{padding:5px;gap:3px}
@@ -76,4 +80,31 @@
 @media(max-height:590px){
  .cfOn #csPlayer.largePlayer #cfBrief{display:none}
  .cfOn #csPlayer.largePlayer #csView{min-height:260px}
+}
+/* Regional views and source-based local diagrams share one drawing surface. */
+#cfStages{position:absolute;inset:0;pointer-events:none}
+#chishuiStory:not(.cfOn) #cfStages{display:none}
+#chishuiStory #cfStages button{position:absolute;pointer-events:auto;border:0;border-radius:4px;min-height:0;background:transparent;padding:0}
+#chishuiStory #cfStages button:is(:focus-visible,:hover){outline:2px solid #de9c26;outline-offset:1px}
+#chishuiStory #cfLens{background:#ffefca;border-color:#aa8653;color:#693a0f;font-weight:700}
+#chishuiStory #csRiver[aria-pressed=true]{background:#05658a;border-color:#045472;color:white}
+#cfEvidence{padding:10px 12px;border:1px solid #d6c5a1;border-radius:6px;background:#fff8e8;margin:10px 0;color:#27392f}
+#cfEvidence b{font-size:15px;color:#76502a}
+#cfEvidence p{margin:6px 0}
+#cfEvidence a,#cfEvidence small,.cfWaterNote{font-size:12px}
+.cfTextKeys{display:flex;gap:4px;margin-top:6px;flex-wrap:wrap}
+#chishuiStory .cfTextKeys button{padding:3px 7px;font-size:13px}
+#chishuiStory .cfTextKeys button[aria-pressed=true]{background:#16483d;color:white}
+.cfMapRef{display:block;margin-top:5px}
+#cfDates #cfScenes{margin-right:auto}
+#cfDates button{white-space:normal}
+.cfWaterNote{color:#17516a}
+@media(max-width:690px){
+ #chishuiStory #cfDates button{padding:5px 4px;line-height:1.35}
+ #chishuiStory #cfLens{max-width:72px}
+ #cfScenes{min-width:0}
+}
+@media(max-width:400px){
+ #chishuiStory #cfDates button{font-size:11px}
+ #chishuiStory #cfLens{max-width:60px}
 }

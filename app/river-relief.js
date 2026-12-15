@@ -1,16 +1,33 @@
 // Orthographic, north-up view. Metadata and grids use longitude, latitude and metres.
 // Camera targets change with accounts. The terrain contains no reconstructed routes.
 async function riverRelief(host,canvas,pins,report,choose){
- const d=window.ChishuiGrid,{w,h,loc}=d,L=w*h;
- const bin=new Uint8Array(await new Response(new Blob([bytes(d.data)]).stream().pipeThrough(new DecompressionStream('deflate'))).arrayBuffer());
- if(bin.length!==L*2+Math.ceil(L/8)||await digest(bin)!==d.sha)throw Error('地形文件校验失败');
- const z=new Int16Array(bin.buffer,0,L),water=bin.subarray(2*L);
- const wet=i=>(water[i>>3]>>(i&7))&1;
- for(let j=0;j<h;j++)for(let i=1,k=j*w+1;i<w;i++,k++)z[k]+=z[k-1];
+ async function unpack(d){
+  const {w,h}=d,L=w*h;
+  const bin=new Uint8Array(await new Response(new Blob([bytes(d.data)]).stream().pipeThrough(new DecompressionStream('deflate'))).arrayBuffer());
+  if(bin.length!==L*2+Math.ceil(L/8)||await digest(bin)!==d.sha)throw Error('地形文件校验失败');
+  const z=new Int16Array(bin.buffer,0,L),water=bin.subarray(2*L);
+  const wet=i=>(water[i>>3]>>(i&7))&1;
+  for(let j=0;j<h;j++)for(let i=1,k=j*w+1;i<w;i++,k++)z[k]+=z[k-1];
+  return {z,wet}
+ }
+ // Extend the display only. Archive exports keep the original sampling window.
+ const base=window.ChishuiGrid,left=window.ChishuiWest;
+ if(left.h!==base.h||left.step!==base.step||left.north!==base.north||
+    Math.abs(left.west+left.w*left.step-base.west)>1e-8)throw Error('地形接边不一致');
+ const [original,extra]=await Promise.all([unpack(base),unpack(left)]);
+ const d={...base,w:base.w+left.w,west:left.west},{w,h,loc}=d,z=new Int16Array(w*h);
+ for(let j=0;j<h;j++){
+  z.set(extra.z.subarray(j*left.w,(j+1)*left.w),j*w);
+  z.set(original.z.subarray(j*base.w,(j+1)*base.w),j*w+left.w)
+ }
+ const wet=k=>{
+  const i=k%w,j=Math.floor(k/w);
+  return i<left.w?extra.wet(j*left.w+i):original.wet(j*base.w+i-left.w)
+ };
  const dy=111.2*d.step,dx=dy*Math.cos((d.north-(h-1)*d.step/2)*Math.PI/180),W=(w-1)*dx,H=(h-1)*dy;
  const tex=document.createElement('canvas');tex.width=w;tex.height=h;
  const tc=tex.getContext('2d'),data=tc.createImageData(w,h),px=data.data;
- let contour=false,blue=true,scaleY=1,flat=false,camera={x:-2,y:0,width:117},target=null,selected=[],chosen='',drag=null;
+ let contour=false,blue=true,accent=true,scaleY=1,flat=false,camera={x:-2,y:0,width:117},target=null,selected=[],chosen='',drag=null;
  const clamp=(x,min,max)=>Math.max(min,Math.min(max,x));
  const colors=[[150,112,153,130],[450,154,179,146],[780,192,201,161],[1100,214,200,158],[1480,204,177,144],[1900,244,230,205]];
  function paint(){
@@ -23,7 +40,7 @@ async function riverRelief(host,canvas,pins,report,choose){
    let n=1;while(n<colors.length-1&&alt>colors[n][0])n++;
    const low=colors[n-1],hi=colors[n],t=(alt-low[0])/(hi[0]-low[0]);
    const aqua=blue&&wet(k);
-   for(let q=0;q<3;q++)px[k*4+q]=aqua?[34,122,158][q]:(low[q+1]*(1-t)+hi[q+1]*t)*lum;
+   for(let q=0;q<3;q++)px[k*4+q]=aqua?[20,153,194][q]:(low[q+1]*(1-t)+hi[q+1]*t)*lum;
    px[k*4+3]=255;
   }
   tc.putImageData(data,0,0);if(texture)texture.needsUpdate=true
@@ -43,12 +60,14 @@ async function riverRelief(host,canvas,pins,report,choose){
   const k=(j*w+i)*3,a=u-i,b=v-j,p=z[k],q=z[k+3],r=z[k+3*w],s=z[k+3*w+3];
   return {x:u*3*dx-W/2,y:v*3*dy-H/2,z:(a+b<=1?p+(q-p)*a+(r-p)*b:s+(r-s)*(1-a)+(q-s)*(1-b))/1000}
  }
+ const rivers=RiverDetail.network(groundPin);
  function frameBoard(){
   const pts=board.pins.map(([,lon,lat])=>groundPin(lon,lat));
   const xs=pts.map(p=>p.x),ys=pts.map(p=>p.y);
   const a=Math.min(...xs),b=Math.max(...xs),l=Math.min(...ys),r=Math.max(...ys);
+  const pane=board.frame?.(X,Y),reserve=pane?.roomy?X-pane.l+6:0;
   const pad=pts.length>3?1.42:1.58;
-  const width=clamp(Math.max(board.min,(b-a)*pad,((r-l)*(flat||!gl?1:.7)+3)*X/Y*pad),12,143);
+  const width=clamp(Math.max(board.min,(b-a)*pad*X/(X-reserve),((r-l)*(flat||!gl?1:.7)+3)*X/Y*pad),12,143);
   // Edge towns (especially Xuyong) lie very close to the modern DEM margin.
   const aim=(mid,span,full)=>clamp(mid,-full*.5+span*.499,full*.5-span*.499);
   const hSpan=width*Y/X/(flat||!gl?1:.69);
@@ -56,7 +75,8 @@ async function riverRelief(host,canvas,pins,report,choose){
    const mid=aim((lo+hi)/2,Math.min(span,full),full);
    return clamp(mid,hi-.463*span,lo+.463*span)
   }
-  camera={width,x:midpoint(a,b,width,W),y:midpoint(l,r,hSpan,H)}
+  const cx=reserve?aim((a+b)*.5+reserve*.5*width/X,Math.min(width,W),W):midpoint(a,b,width,W);
+  camera={width,x:cx,y:midpoint(l,r,hSpan,H)}
  }
  function situation(spec){
   cancel();drag=null;shot=null;board=spec;chosen='';selected=[];insetKey='';
@@ -72,6 +92,7 @@ async function riverRelief(host,canvas,pins,report,choose){
   const sw=inset.width,sh=inset.height;
   map.drawImage(tex,0,0,sw,sh);map.fillStyle='#16332744';map.fillRect(0,0,sw,sh);
   const mx=x=>sw*(.5+x/W),my=y=>sh*(.5+y/H);
+  if(blue&&accent)rivers(map,sw,sh,{x:0,y:0,width:W},p=>[mx(p.x),my(p.y)],true);
   const rx=sw/W*camera.width,ry=sh/H*camera.width*Y/(X*Math.sin(theta));
   const x=mx(camera.x)-rx/2,y=my(camera.y)-ry/2;
   if(!shot){
@@ -140,6 +161,7 @@ async function riverRelief(host,canvas,pins,report,choose){
   camera.y=clamp(camera.y,-H*.43,H*.43);
   context.setTransform(canvas.width/X,0,0,canvas.height/Y,0,0);
   context.fillStyle='#edece3';context.fillRect(0,0,X,Y);
+  canvas.dataset.rivers='';
   if(shot&&cinema){
    for(const b of labels)b.hidden=true;
    const options={...shot,zoom,flat,blue,contour};
@@ -158,8 +180,13 @@ async function riverRelief(host,canvas,pins,report,choose){
    context.drawImage(tex,X/2-(W/2+camera.x)*u,Y/2-(H/2+camera.y)*u,W*u,H*u)
   }
   const scale=X/camera.width;
+  const placeWater=blue&&accent?rivers(context,X,Y,camera,project):null;
+  function waterLabels(obstacles){
+   if(placeWater)canvas.dataset.rivers=placeWater(obstacles).join('、')
+  }
   if(board){
-   board.draw(context,X,Y,(lon,lat)=>project(groundPin(lon,lat)));
+   const blocks=board.draw(context,X,Y,(lon,lat)=>project(groundPin(lon,lat)));
+   waterLabels(blocks);
    const km=[20,10,5,2,1].find(v=>v*scale<=Math.min(108,X*.2))||1;
    report({engine:gl?'three':'cpu',flat:!gl||flat,km,pixels:km*scale,width:camera.width,scaleY,board:true});return
   }
@@ -188,6 +215,7 @@ async function riverRelief(host,canvas,pins,report,choose){
    context.beginPath();context.arc(x,y,on?5.5:3.6,0,Math.PI*2);context.fillStyle=on?'#a1371e':'#3d554e';context.fill();context.lineWidth=2;context.strokeStyle='#fffcf0';context.stroke()
   }
   overview();
+  waterLabels(placed.map(p=>({l:p.cx-p.width/2,t:p.cy-18,w:p.width,h:36})));
   const km=camera.width<32?2:camera.width<70?5:10;
   report({engine:gl?'three':'cpu',flat:!gl||flat,km,pixels:km*scale,width:camera.width,scaleY});
  }
@@ -243,10 +271,11 @@ async function riverRelief(host,canvas,pins,report,choose){
  canvas.addEventListener('wheel',e=>{if(e.ctrlKey||e.metaKey)return;e.preventDefault();mag(e.deltaY>0?1.12:.89)},{passive:false});
  function layer(k,v){
   if(k==='contour'||k==='blue'){if(k==='blue')blue=v;else contour=v;insetKey='';paint()}
+  if(k==='accent'){accent=v;insetKey=''}
   if(k==='flat'){flat=v;if(board)frameBoard()}
   if(k==='scale')scaleY=v;
   draw()
  }
  const observer=new ResizeObserver(()=>{if(host.clientWidth!==X||host.clientHeight!==Y)size()});
- observer.observe(host);size();return {view,situation,mag,layer,size,cancel,coords:loc,draw,follow,point:(u,v)=>shot&&cinema?.point(u,v),canFollow:!!cinema,grid:key=>CrossingFiles.grid(key,z,wet)}
+ observer.observe(host);size();return {view,situation,mag,layer,size,cancel,coords:loc,draw,follow,point:(u,v)=>shot&&cinema?.point(u,v),canFollow:!!cinema,grid:key=>CrossingFiles.grid(key,original.z,original.wet)}
 }

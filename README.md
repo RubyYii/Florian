@@ -8,7 +8,9 @@
 
 **[看四渡赤水](https://rubyyii.github.io/Florian/打开工坊.html#3)　[40 秒无声短片](https://rubyyii.github.io/Florian/示例/四渡赤水_分段示意.mp4)　[下载剪辑包](https://rubyyii.github.io/Florian/示例/四渡赤水_剪辑与地图素材.zip)　[创作者与工具对照](手册/战史动画工具对照.md)**
 
-[双方态势 · 连看八幕](https://rubyyii.github.io/Florian/打开工坊.html?view=forces#3)　[60 秒态势短片](https://rubyyii.github.io/Florian/示例/四渡赤水_双方态势.mp4)　[叙永围城](https://rubyyii.github.io/Florian/打开工坊.html?view=forces&scene=2#3)　[鲁班场工事](https://rubyyii.github.io/Florian/打开工坊.html?view=forces&scene=5#3)　[未成的合围](https://rubyyii.github.io/Florian/打开工坊.html?view=forces&scene=8#3)
+[双方态势 · 连看八幕](https://rubyyii.github.io/Florian/打开工坊.html?view=forces#3)　[60 秒态势短片](https://rubyyii.github.io/Florian/示例/四渡赤水_双方态势.mp4?v=water)　[叙永围城与河道](https://rubyyii.github.io/Florian/打开工坊.html?view=forces&scene=2&detail=1#3)　[鲁班场工事](https://rubyyii.github.io/Florian/打开工坊.html?view=forces&scene=5#3)　[未成的合围](https://rubyyii.github.io/Florian/打开工坊.html?view=forces&scene=8#3)
+
+先看第 2 幕叙永。永宁河两侧分东西两城，点「拂晓」到「4–5日」看变化，点「异文」核对另一种记载。马岭、两河只标 4 日的方向。第 1、2、5、7 幕有局部详图，小屏点「看围困」「看围城」或「看方位」。详图只示意相对关系，比例尺仅用于现代底图。「水系」切换带河名的现代河线，线宽仅为辨读。河流数据出自 [© OpenStreetMap contributors](https://www.openstreetmap.org/copyright)，详见 [数据来源](THIRD_PARTY.md)。
 
 进入 03 看地图，点「双方态势」。红色为中央红军，蓝色为国民党军。点标记查看地名依据，点右侧出处回查原文。虚线框区分计划或方向，城垛提示有工事记载。图标借用现代地名，不据此推断阵位、人数或包围线。八幕可单独导出图片，40 秒短片仅展示跟拍。
 

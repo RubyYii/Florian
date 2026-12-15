@@ -6,6 +6,8 @@ window.RiverSides=(()=>{
   复兴:[1810858,105.73833,28.51806,'今复兴镇，取作复兴场一带的地名参照。'],
   天台:[1552123,105.74667,28.57833,'据遗址介绍，黄陂洞在天台镇星光村。圆点仅指天台镇，不能定位战斗地段。'],
   叙永:[1787828,105.43452,28.16992,'今叙永县城，未分绘旧城垣和红岩嘴。'],
+  马岭:[1801346,105.3683,28.37566,'今马岭镇。4 日川军从马岭方向来援，报道记交战在叙永城西郊漏风桠一带。未标军位。'],
+  两河:[1804061,105.37782,28.09272,'今两河镇。人民网记红二师向两河方向撤出，另文记主力向大坝。两河不作到达地。'],
   桐梓:[1792516,106.822,28.1368,'今桐梓县城记录，勿与娄山关关口混同。'],
   古蔺:[1809408,105.81038,28.04223,'今古蔺县城，不据地名推定部队抵达。'],
   鲁班:[8696466,106.302,27.7187,'用 GeoNames 鲁班镇行政区代表点参照仁怀城南。旧场址与工事均未定位。'],
@@ -19,6 +21,7 @@ window.RiverSides=(()=>{
   hollow:['四渡赤水纪念馆《黄陂洞战斗遗址》','https://www.sdcs1935.com/html/yanjiu/sdcsyz/202011/05703a163b2ba64f.shtml','天台镇星光村'],
   city:['四渡赤水纪念馆《叙永战斗遗址》','https://www.sdcs1935.com/html/yanjiu/sdcsyz/202009/b79f815fcc528396.shtml','叙永东城'],
   south:['人民网党史频道《1935年红军四渡赤水转战川南》','http://dangshi.people.com.cn/n/2015/0212/c85037-26555356.html','向叙永合围'],
+  county:['《红军长征过叙永：叙永攻城战》· 澎湃号政务','https://www.thepaper.cn/newsDetail_forward_12078431','主力撤出阵地'],
   essay:['《四渡赤水出奇兵》· 中国网信网','https://www.cac.gov.cn/2016-08/22/c_1119430867.htm','二渡赤水'],
   second:['四渡赤水纪念馆《二渡赤水巧用兵》','https://www.sdcs1935.com/html/yanjiu/sdcs/202007/e3dd4b9a835af3c7.shtml','2月23日'],
   fort:['四渡赤水纪念馆《鲁班场战斗遗址》','https://www.sdcs1935.com/html/yanjiu/sdcsyz/202011/24ab98652d174792.shtml','周浑元纵队'],
@@ -39,11 +42,15 @@ window.RiverSides=(()=>{
    records:[report('town','黄皮洞、复兴场','该文写作“黄皮洞”，记红一师与章安平旅遭遇，受三面包围。红二师则在复兴场一带与川军达旅交战。','三面包围'),
     report('hollow','天台镇星光村、黄陂洞','遗址介绍写作“黄陂洞”，记 26 日红一师与章安平旅交战，川军另有增援。地点只标到镇。'),
     report('song','枫村坝、青杠坡','宋任穷回忆，28 日红三、五军团先参战，干部团随后增援。对方为郭勋祺、潘佐所部，文中提及川军依托工事。')]},
-  {date:'2月2–3日',short:'叙永',title:'围城与外围合围',status:'红军围城',hint:'叙永守军 · 城垣与石碉',min:17,
-   note:'两次“围”的对象不同。红军围攻叙永，国民党各部向叙永合围。围城范围有不同记法，不能据此画出外围闭合线。',pins:[
-    pin('叙永','叙永城 · 红军围城','红一军团红二师','叙永守军','城垣、石碉','fort')],
+  {date:'2月2–5日',short:'叙永',title:'围城与外围合围',status:'红军围城',hint:'叙永守军 · 城垣与石碉',min:17,
+   note:'2 日红军围城。3 日晚另记国民党军正向叙永合围，未见闭合边界。虚框是 4 日的两个方向，不能当作当日军位。',pins:[
+    pin('叙永','叙永城 · 红军围城','红一军团红二师','川军与民团','城垣、石碉','fort'),
+    pin('马岭','马岭方向 · 4日','','川军来援','','intent'),
+    pin('两河','两河方向 · 4日','红二师撤出','','','intent')],
    records:[report('city','叙永东城、红岩嘴','馆文记 2 日拂晓红二师包围东城，午后隔开东西两城，夜间夺取红岩嘴石碉，未攻下东城。'),
-    report('south','叙永东西两城及外围','另一记述称 2 日上午已围东西两城。3 日晚军委考虑各路敌军正向叙永合围。两文时间和范围分别保留。')]},
+    report('south','叙永东西两城及外围','另一记述称 2 日上午已围东西两城。3 日晚军委考虑各路敌军正向叙永合围。两文时间和范围分别保留。'),
+    report('south','马岭、两河方向与漏风桠','4 日红二师向两河方向撤出，一团往大坝方向。叙永城西郊漏风桠一带有后卫部队与马岭方向来援川军交战的记载。','马岭方向'),
+    report('county','东西两城守军与大坝方向','另文记东城由刘连等、西城由龚营附部等及民团守卫。4 日红二师主力向大坝方向撤出，5 日全部撤离。各文所指部队不尽相同。')]},
   {date:'2月18–21日及渡后',short:'东渡与增援',title:'二渡后黔军增援',status:'先后发生',hint:'渡后 · 黔军增援桐梓方向',min:48,
    note:'红色表示渡河地点，蓝色虚框表示随后增援的方向。两份材料把东渡截止日分别记作 21 日和 20 日。',pins:[
     pin('太平','太平渡','中央红军 · 东渡',''),pin('二郎','二郎滩','中央红军 · 东渡',''),
@@ -97,7 +104,7 @@ window.RiverSides=(()=>{
   return a.slice(0,3)
  }
  // Pictograms are screen-space unit labels. Their count, offset and size carry no physical meaning.
- function draw(ctx,X,Y,project,active,choice){
+ function draw(ctx,X,Y,project,active,choice,slot){
   const s=scenes[active],small=X<560,tiny=Y<285;
   const pts=s.pins.map((p,i)=>{
    const [,lon,lat]=anchor(p.place),[x,y]=project(lon,lat);
@@ -130,18 +137,19 @@ window.RiverSides=(()=>{
    ctx.fillRect(x,y-1,15,6);for(let k=0;k<3;k++)ctx.fillRect(x+6*k,y-5,3,5);
    ctx.fillStyle=ink;ctx.fillRect(x+6,y+1,3,3)
   }
-  const q=tiny?.74:small?.84:X<750?.94:1.055;
+  const q=tiny?.74:small?.84:X<790?.92:slot?1:1.055;
+  const limit=slot?slot.l-10:X;
   // Choose label positions in screen space. A point stays on its name anchor even when labels move.
   const sorted=[...points].sort((a,b)=>Number(!!b.red&&!!b.blue)-Number(!!a.red&&!!a.blue)||a.x-b.x);
   for(const p of sorted){
    const {x,y}=p;
    const rows=[p.red,p.blue].filter(Boolean),longest=Math.max(...rows.map(v=>v.length));
    const w=Math.ceil(q*Math.max(110,longest*13+46,p.name.length*13.5+16+(p.kind==='fort'?50:p.tag?42:0))),h=Math.ceil(q*(27+rows.length*24));
-   const edge=5,top=small?30:35,bot=small?28:34;
+   const edge=5,top=small?36:44,bot=small?28:34;
    let candidate,best=Infinity;
    for(const gap of [17,39,71,103,144,181]){
     for(const [a,b] of [[0,-1],[0,1],[1,0],[-1,0],[1,-1],[-1,1],[1,1],[-1,-1]]){
-     const l=Math.min(X-w-edge,Math.max(edge,Math.round(x+a*(w/2+gap)-w/2)));
+     const l=Math.min(limit-w-edge,Math.max(edge,Math.round(x+a*(w/2+gap)-w/2)));
      const t=Math.min(Y-h-bot,Math.max(top,Math.round(y+b*(h/2+gap)-h/2)));
      const x1=Math.min(l+w-5,Math.max(l+5,x)),y1=Math.min(t+h-5,Math.max(t+5,y));
      let cost=Math.hypot(x-x1,y-y1)+Math.hypot(x-l-w/2,y-t-h/2)*.24;
@@ -184,7 +192,7 @@ window.RiverSides=(()=>{
    let row=25;
    for(const [name,color] of [[p.red,red],[p.blue,blue]]){
     if(!name)continue;
-    const hollow=plan&&name===p.blue;
+    const hollow=plan;
     if(hollow)ctx.setLineDash([4,3]);
     rounded(1,row,width-2,23,row===25&&p.red&&p.blue?0:[0,0,4,4],hollow?'#f0f6fc':color,hollow?color:'',1.7);
     ctx.setLineDash([]);const c=hollow?color:paper;
@@ -198,7 +206,7 @@ window.RiverSides=(()=>{
    1:['红二师围攻叙永守军','2日拂晓，馆文记围东城。','另一记述称上午已围东西两城。','3日，国民党各部向叙永合围。'],
    6:['红军一部包围川军顾团','守方向古蔺撤退。','古蔺另有城防记载。','没有可核定的包围边界。']
   })[active];
-  if(card&&dims.length){
+  if(card&&!slot&&dims.length){
    let W=small?246:296,H=small?72:127;
    const locate=()=>[[X-W-15,Y-H-52],[X-W-15,51],[15,Y-H-52],[15,51]].find(([l,t])=>l>=5&&t>=31&&t+H<=Y-29&&
     !dims.some(d=>l<d.l+d.w+12&&l+W>d.l-12&&t<d.t+d.h+10&&t+H>d.t-10)&&
@@ -206,6 +214,7 @@ window.RiverSides=(()=>{
    let spot=locate(),compact=false;
    if(!spot){compact=true;W=84;H=81;spot=locate()}
    if(spot){
+    dims.push({l:spot[0],t:spot[1],w:W,h:H,p:{i:-1}});
     ctx.save();ctx.translate(...spot);rounded(0,0,W,H,6,'#fffceff7','#7c7053',1);
     ctx.save();ctx.translate(compact?42:small?34:50,compact?33:H/2);if(small||compact)ctx.scale(.72,.72);
     ctx.beginPath();ctx.arc(0,0,20,0,Math.PI*2);ctx.fillStyle=active===0?red:blue;ctx.fill();rank(1,0,paper);
@@ -227,6 +236,68 @@ window.RiverSides=(()=>{
  }
  function mount({stop,open,leave,playing}){
   let selected=0,focus=0,live=false,last=-1;
+  let part=0,manual,visible=false,activeSince=-1;
+  const book=()=>RiverDetail.steps[selected];
+  const frame=(w,h)=>RiverDetail.frame(selected,manual,w,h);
+  const available=j=>Number.isInteger(j)&&!!book()?.rows[j];
+  function position(){return visible&&book()?{part}:{}}
+  function select(i,j,auto=false,reset=false){
+   const change=selected!==i||reset;
+   selected=i;
+   if(change||activeSince<0||auto){
+    activeSince=i;manual=auto?true:undefined;part=auto?0:book()?.initial||0
+   }
+   if(available(j)){part=j;manual=true}
+  }
+  function updateText(){
+   const d=book(),holder=$('cfEvidence');
+   holder.replaceChildren();holder.hidden=!d;
+   if(!d)return;
+   const row=d.rows[part],ref=refs[row[3]];
+   const a=el('a',ref[0]+(ref[1].startsWith('http:')?' (HTTP) ↗':' ↗'));
+   a.href=ref[1];a.target='_blank';a.rel='noopener noreferrer';a.onclick=stop;
+   const controls=el('div');controls.className='cfTextKeys';
+   d.rows.forEach(([title],i)=>{
+    const b=el('button',title);b.setAttribute('aria-pressed',String(i===part));
+    b.onclick=()=>pickPart(i,true);controls.append(b)
+   });
+   const para=el('p',row[1]+row[2]);para.setAttribute('aria-live','polite');
+   holder.append(el('b',d.title),controls,para,a,el('small','　查找「'+row[4]+'」'));
+   if(selected===1){
+    const q=el('a','查看馆文所附叙永攻城战斗要图 ↗');
+    q.href=refs.city[1];q.target='_blank';q.rel='noreferrer noopener';q.className='cfMapRef';q.onclick=stop;
+    holder.append(q)
+   }
+  }
+  function pickPart(j,show=false,auto=false){
+   if(!available(j))return;
+   if(!auto)stop();
+   part=j;updateText();
+   if(show&&!visible){manual=true;paint()}else if(live)live.draw()
+  }
+  function makeKeys(){
+   const area=$('cfStages');area.replaceChildren();
+   $('cfLens').hidden=!book();
+   if(book())book().rows.forEach(([name],i)=>{
+    const b=el('button');b.setAttribute('aria-label',book().title+' · '+name);
+    b.onclick=()=>pickPart(i);area.append(b)
+   });
+   updateText()
+  }
+  $('cfLens').onclick=()=>{
+   if(!book())return;
+   stop();manual=!visible;paint()
+  };
+  function start(){
+   if(!book())return;
+   manual=true;part=0;updateText();paint()
+  }
+  const duration=()=>book()&&visible?3400:7500;
+  function advance(){
+   if(!visible||!available(part+1))return false;
+   pickPart(part+1,false,true);return true
+  }
+
   const root=$('chishuiStory'),layer=$('cfMarks');
   const name=i=>CrossingRecords.stages[i>>1].name;
   const make=(id,tag,text,cls)=>{const item=el(tag,text,cls);$(id).append(item);return item};
@@ -267,34 +338,54 @@ window.RiverSides=(()=>{
     const b=el('button');b.dataset.place=i;b.hidden=true;
     b.title=[p.name,p.red,p.blue,p.tag].filter(Boolean).join(' · ')+'　查地名依据';
     b.setAttribute('aria-label',b.title);
-    b.onclick=()=>{stop();selectPin(i);live?.draw()};
+    b.onclick=()=>{
+     stop();selectPin(i);
+     if(i===0&&book()&&!visible){manual=true;paint()}
+     else if(live)live.draw()
+    };
     layer.append(b)
    }
-   selectPin(0);
+   selectPin(0);makeKeys();
    $('cfSource').textContent='本幕出处　·　'+s.records.length+' 条';
    $('cfBrief').textContent=s.note+([0,1,6].includes(selected)?' 圆弧只说明包围关系，不表示方位。':'');
    $('cfStamp').textContent=s.date+'　'+s.short;
   }
   function overlay(ctx,w,h,project){
-   const boxes=draw(ctx,w,h,project,selected,focus);
-   for(const [i,b] of [...layer.children].entries()){
-    const r=boxes.find(d=>d.p.i===i);b.hidden=!r;
+   const slot=frame(w,h),expanded=slot&&!slot.roomy;
+   visible=!!slot;
+   const boxes=expanded?[]:draw(ctx,w,h,project,selected,focus,slot);
+   function place(b,r){
+    b.hidden=!r;
     if(r)Object.assign(b.style,{left:r.l+'px',top:r.t+'px',width:r.w+'px',height:r.h+'px'})
    }
-   $('cfOff').hidden=boxes.length===scenes[selected].pins.length
+   for(const [i,b] of [...layer.children].entries())place(b,boxes.find(d=>d.p.i===i));
+   $('cfOff').hidden=!!expanded||boxes.filter(r=>r.p.i>=0).length===scenes[selected].pins.length;
+   if(book()){
+    const lens=$('cfLens');lens.textContent=visible?'收起详图':book().button;
+    lens.setAttribute('aria-expanded',String(visible));
+    if(expanded){ctx.fillStyle='#112f3480';ctx.fillRect(0,0,w,h)}
+    const buttons=slot?RiverDetail.drawSheet(ctx,slot,selected,part):[];
+    for(const [i,b] of [...$('cfStages').children].entries()){
+     place(b,buttons[i]);b.setAttribute('aria-pressed',String(i===part))
+    }
+    if(slot)boxes.push(slot)
+   }
+   if(expanded)return [{l:0,t:0,w,h}];
+   const anchors=boxes.filter(b=>b.p?.i>=0).map(({p})=>({l:p.x-14,t:p.y-14,w:28,h:28}));
+   return boxes.concat(anchors)
   }
   function sync(ix,inView,relief,tracking,hasPoint){
    const i=(selected>>1)===ix?selected:ix*2;
    root.classList.toggle('cfOn',inView);
-   $('csFilm').href=inView?'示例/四渡赤水_双方态势.mp4':'示例/四渡赤水_分段示意.mp4';
+   $('csFilm').href=inView?'示例/四渡赤水_双方态势.mp4?v=water':'示例/四渡赤水_分段示意.mp4';
    $('csFilm').textContent=inView?'下载态势短片':'下载短片';
    $('csForces').disabled=!relief;
    $('csForces').setAttribute('aria-pressed',String(inView));
    $('cfPeek').hidden=!tracking||!hasPoint;
    $('cfPeek').textContent=scenes[i].date+'　'+scenes[i].hint+'　›';
    $('cfPeek').onclick=()=>open(i);
-   if(!inView){$('cfOff').hidden=true;live=false;last=-1;return}
-   if((selected>>1)!==ix)selected=i;
+   if(!inView){$('cfOff').hidden=true;visible=false;live=false;last=-1;return}
+   if((selected>>1)!==ix)select(i);
    if(last!==selected){last=selected;render()}
    setPlaying(playing());
    live=relief
@@ -302,7 +393,7 @@ window.RiverSides=(()=>{
   function paint(){
    if(!live)return;
    const s=scenes[selected];
-   live.situation({pins:s.pins.map(p=>anchor(p.place)),min:s.min,draw:overlay})
+   live.situation({pins:s.pins.map(p=>anchor(p.place)),min:s.min,draw:overlay,frame})
   }
   function setPlaying(on){
    $('cfPlay').textContent=on?'Ⅱ 暂停':selected===7?'↺ 重播':'▶ 连看'
@@ -329,7 +420,7 @@ window.RiverSides=(()=>{
   function picture(){
    const src=$('csTerrain'),s=scenes[selected],out=el('canvas'),g=out.getContext('2d');
    const w=out.width=Math.max(1100,src.width),h=Math.round(w*src.height/src.width);
-   out.height=h+103+s.records.length*29+102;
+   out.height=h+103+s.records.length*29+134;
    g.fillStyle='#0d352e';g.fillRect(0,0,w,out.height);
    const text=(str,y,size,color='#fffdf3')=>{g.fillStyle=color;g.font='600 '+size+'px "Microsoft YaHei",sans-serif';g.fillText(str,23,y,w-46)};
    text('四渡赤水　/　1935年'+s.date+'　　'+s.title,37,25,'#ffe5ab');
@@ -337,10 +428,11 @@ window.RiverSides=(()=>{
    g.drawImage(src,0,91,w,h);
    text('地名标记不代表精确军位、人数、工事位置或合围边界。'+s.note,h+120,17,'#ffe5ab');
    for(const [i,r] of s.records.entries())text((i+1)+'　'+refs[r.ref][0]+'　/　查找「'+r.find+'」',h+155+29*i,16);
+   text('蓝线为现代河道，示意线宽。  © OpenStreetMap contributors · www.openstreetmap.org/copyright  ·  ODbL 1.0',out.height-45,15,'#9de9ff');
    text($('csMapMode').textContent+'　·　Mapzen / USGS　·　Source: EC JRC/Google　·　GeoNames CC BY 4.0　·　rubyyii.github.io/Florian',out.height-17,15,'#c2dfd4');
    out.toBlob(b=>b?save(b,'四渡赤水_双方态势_'+(selected+1)+'_'+s.short+'.png','image/png'):notify('导出失败',true),'image/png')
   }
-  return {sync,paint,picture,setPlaying,select(i){selected=i},get index(){return selected}}
+  return {sync,paint,picture,setPlaying,select,position,start,advance,duration,get index(){return selected}}
  }
  return {scenes,cards,match,mount}
 })();
