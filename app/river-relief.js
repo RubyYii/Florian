@@ -10,7 +10,7 @@ async function riverRelief(host,canvas,pins,report,choose){
  const dy=111.2*d.step,dx=dy*Math.cos((d.north-(h-1)*d.step/2)*Math.PI/180),W=(w-1)*dx,H=(h-1)*dy;
  const tex=document.createElement('canvas');tex.width=w;tex.height=h;
  const tc=tex.getContext('2d'),data=tc.createImageData(w,h),px=data.data;
- let contour=false,blue=true,scaleY=3,flat=false,camera={x:-2,y:0,width:117},target=null,selected=[],chosen='',drag=null;
+ let contour=false,blue=true,scaleY=1,flat=false,camera={x:-2,y:0,width:117},target=null,selected=[],chosen='',drag=null;
  const clamp=(x,min,max)=>Math.max(min,Math.min(max,x));
  const colors=[[150,112,153,130],[450,154,179,146],[780,192,201,161],[1100,214,200,158],[1480,204,177,144],[1900,244,230,205]];
  function paint(){
@@ -192,7 +192,7 @@ async function riverRelief(host,canvas,pins,report,choose){
  }
  function follow(list,pose){
   if(!cinema||!pose||!list.includes(pose.anchor))return false;
-  if(!shot||shot.anchor!==pose.anchor){
+  if(!shot||shot.anchor!==pose.anchor||selected.join()!==list.join()||shot.near!==pose.near||shot.valley!==pose.valley||shot.director!==pose.director){
    cancel();drag=null;selected=list.slice();chosen='';canvas.style.cursor='default';insetKey='';zoom=1
   }
   shot=pose;draw();return !!shot
@@ -213,5 +213,5 @@ async function riverRelief(host,canvas,pins,report,choose){
   draw()
  }
  const observer=new ResizeObserver(()=>{if(host.clientWidth!==X||host.clientHeight!==Y)size()});
- observer.observe(host);size();return {view,mag,layer,size,cancel,coords:loc,draw,follow,canFollow:!!cinema,grid:key=>CrossingFiles.grid(key,z,wet)}
+ observer.observe(host);size();return {view,mag,layer,size,cancel,coords:loc,draw,follow,point:(u,v)=>shot&&cinema?.point(u,v),canFollow:!!cinema,grid:key=>CrossingFiles.grid(key,z,wet)}
 }

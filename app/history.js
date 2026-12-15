@@ -59,6 +59,8 @@
     const hash=await seal(r);window.pickEvidence({id:'H-'+hash.slice(0,20)+'#1',pdf:1,printed:'未标',title:r.source,edition:'手录',category:'资料卡',sha256:hash,text:r.text,sourceURL:r.url});
     $('m3-date').value=r.date;$('m3-place').value=r.place;$('m3-actor').value=r.stage;$('sources').open=false;$('m3-atlas').scrollIntoView({block:'center'});changed()
    });
+   const supplement=window.RiverContext?.match(r);
+   if(supplement)act('看本渡背景',()=>window.Crossings?.background(supplement.chapter,supplement.id));
    const pos=matchStory(r);
    if(pos)act('看本阶段与异文',()=>window.Crossings?.jump(...pos));
    if(i>0)act('上移',()=>{[entries[i],entries[i-1]]=[entries[i-1],entries[i]];draw();changed()});
@@ -68,8 +70,9 @@
  }
  function fill(r){for(const k in fields)$('h-'+k).value=r[k]||'';$('sourceForm').open=true;$('sourceForm').scrollIntoView({block:'nearest'})}
  function add(list){
-  list.forEach(validate);const set=new Set(entries.map(a=>JSON.stringify(a))),more=list.filter(r=>{const s=JSON.stringify(r);if(set.has(s))return false;set.add(s);return true});
-  failIf(entries.length+more.length>200,'一个项目最多 200 张卡。');entries.push(...more);$('h-filter').value='';draw();changed();notify('新增 '+more.length+' 张，原有记录保留。')
+  list.forEach(validate);const key=r=>JSON.stringify([r.kind,...Object.keys(fields).map(f=>r[f])]);
+  const set=new Set(entries.map(key)),more=list.filter(r=>{const s=key(r);if(set.has(s))return false;set.add(s);return true});
+  failIf(entries.length+more.length>200,'一个项目最多 200 张卡。');entries.push(...more);$('h-filter').value='';draw();if(more.length)changed();notify('新增 '+more.length+' 张，原有记录保留。');return more.length
  }
  $('chishui').onclick=()=>{try{add(demos)}catch(e){notify(e.message,true)}};
  $('h-filter').onchange=draw;
@@ -95,6 +98,7 @@
   finally{$('online').disabled=false}
  };
  window.Sources={snapshot:()=>clone(entries),prepare(list){failIf(!Array.isArray(list)||list.length>200,'资料卡数量异常。');list.forEach(validate);return ()=>{entries=list;$('h-filter').value='';draw();for(const k in fields)$('h-'+k).value='';$('sourceForm').open=false;$('webHits').replaceChildren();$('webStatus').textContent=''}}};
+ window.Sources.addContext=i=>add(RiverContext.cards(i));
  window.Sources.saveStory=(i,j)=>{
   try{
    const record=storyCard(i,j);add([record]);

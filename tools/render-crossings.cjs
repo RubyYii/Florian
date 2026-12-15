@@ -22,6 +22,7 @@ function encode(filename){
  const p=await b.newPage({offline:true,viewport:{width:1440,height:1020},reducedMotion:'no-preference'});
  const errors=[];p.on('pageerror',e=>errors.push(e.message));await p.goto(pathToFileURL(path.join(dir,'打开工坊.html')).href+'#3');
  await p.waitForSelector('#csTerrain[data-engine=three][data-presentation=follow]',{timeout:11000});
+ await p.click('#csDirector');
  await p.evaluate(()=>{
   const viewport=document.getElementById('csView');
   viewport.style.width='1280px';viewport.style.height='720px';
@@ -60,6 +61,10 @@ function encode(filename){
    g.save();g.translate(1207,61);g.rotate(angle);
    g.beginPath();g.moveTo(0,-25);g.lineTo(-8,11);g.lineTo(0,6);g.lineTo(8,11);g.closePath();g.fillStyle=paper;g.fill();g.restore();
    text('北',1207,99,16,paper,true,'center');
+   const bar=$('csScale'),len=parseFloat(bar.lastElementChild.style.width)*1280/map.clientWidth;
+   rect(1035,588,205,66,'#0a302cdb',5);
+   text(bar.firstElementChild.textContent,1138,615,17,paper,true,'center');
+   rect(1138-len/2,636,len,2,paper);rect(1138-len/2,629,2,8,paper);rect(1138+len/2-2,629,2,8,paper);
    const credits='Mapzen / USGS    ·    Source: EC JRC/Google    ·    GeoNames CC BY 4.0';
    text(credits,1240,695,14,'#e9eddb',false,'right');
    const part=(segments||proof)?jpg():null;

@@ -5,24 +5,28 @@
  host.innerHTML='<div class="csHead"><div><div class="csKicker">历史地图　 /　1935 年 1 — 3 月</div><h1>四渡赤水</h1></div>'+
  '<div class="csLinks"><button id="csWatch" class="strong">▶ 播放四渡</button><a id="csFilm" href="示例/四渡赤水_分段示意.mp4" download>下载短片</a><button data-open="formation">垓下战阵</button><button data-open="sources">我的史料</button><button data-open="mapDesk">导入或生成地图 ↘</button></div></div>'+
  '<div id="csSteps" aria-label="选择渡河阶段"></div>'+
- '<div class="csGrid"><div class="csLeft" id="csPlayer"><div class="csBar"><div class="csGroup"><button id="csFollow" disabled>跟拍</button><button id="csBig" aria-pressed="false" disabled>近景</button><button id="csNear">本渡</button><button id="csAll">全域</button></div>'+
+ '<div class="csGrid"><div class="csLeft" id="csPlayer"><div class="csBar"><div class="csGroup"><button id="csValley" title="拉远查看河谷与方向标记" disabled>河谷</button><button id="csFollow" disabled>跟拍</button><button id="csDirector" title="从河谷推向队伍，跟随脚步，再拉远" disabled>运镜</button><button id="csBig" aria-pressed="false" disabled>近景</button><button id="csNear">本渡</button><button id="csAll">全域</button></div>'+
  '<div class="csGroup"><button id="cs3d">三维</button><button id="csFlat">俯视</button><button id="csPlus" aria-label="放大">＋</button><button id="csMinus" aria-label="缩小">−</button><button id="csFull" title="大屏播放" aria-label="大屏播放">⛶</button></div></div>'+
+ '<div id="csEnvironment"></div><div id="csChanges" hidden></div>'+
  '<div id="csView"><canvas id="csTerrain" aria-label="现代地形参照，可拖动平移"></canvas><div id="csPins"></div><button id="csLocator" title="返回全域" aria-label="当前视野，点击返回全域" hidden><canvas width="284" height="216" id="csInset"></canvas></button><div id="csLoading" role="status">正在读取本机地形…</div>'+
- '<div class="csMapNote" id="csMapMode">现代地形</div><div id="csNorth"><span id="csNeedle">↑</span> 北</div><div id="csScale"><span></span><b></b></div><div id="csPhoto">图标为今地参照</div>'+
+ '<div class="csMapNote" id="csMapMode">现代地形</div><div id="csEnvBadge" hidden></div><div id="csNorth"><span id="csNeedle">↑</span> 北</div><div id="csScale"><span></span><b></b></div><div id="csPhoto">图标为今地参照</div>'+
  '<div id="csSlate" hidden><small id="csArea"></small><b id="csDir"></b><span>队伍仅示方向 · 未复原路线</span></div><div id="csFade"></div></div>'+
- '<div class="csLegend"><div id="csRegional"><i></i>本版所涉今地　<span>●</span> 其他今地　<em>▰</em> 现代水面</div><div id="csFollowNote" hidden></div><button id="csLayerBtn" aria-expanded="false">图层与数据 ▾</button></div>'+
- '<div id="csLayers" hidden><div class="row"><label><input type="checkbox" id="csWater" checked> 地表水</label><label><input type="checkbox" id="csContour"> 200 米等高线</label><label>高度显示 <select id="csHeight"><option value="1">原比例</option><option selected value="3">夸张 3 倍</option><option value="5">夸张 5 倍</option></select></label></div>'+
+ '<div class="csLegend"><div id="csRegional"><i></i>本版所涉今地　<span>●</span> 其他今地　<em>▰</em> 现代水面</div><div id="csFollowNote" hidden></div><div class="csGroup"><button id="csPicture" disabled>导出此帧</button><button id="csLayerBtn" aria-expanded="false">图层与数据 ▾</button></div></div>'+
+ '<div id="csLayers" hidden><div class="row"><label><input type="checkbox" id="csWater" checked> 地表水</label><label><input type="checkbox" id="csContour"> 200 米等高线</label><label>高度显示 <select id="csHeight"><option selected value="1">原比例</option><option value="3">夸张 3 倍</option><option value="5">夸张 5 倍</option></select></label></div>'+
  '<div class="csColor"></div><div class="csEnds"><span>低地　约 200 米</span><span>高地　约 1,900 米</span></div>'+
- '<p>灰绿至棕黄表示高程，颜色不表示植被。跟拍局部采用 1 角秒现代高程，每隔 2 格取顶点，地形原比例。区域图为 5 角秒，每隔 3 格取顶点，可调高度。等高线按格近似绘制，比例尺只表示东西水平方向。</p><p>蓝色表示网格内至少有一处 1984 至 2021 年水体出现频率达到 50%。狭窄河段可能断开，色带不能用于测量河宽或判定 1935 年河岸。</p>'+
+ '<p>灰绿至棕黄表示高程，颜色不表示植被。跟拍局部采用 1 角秒现代高程，每隔 2 格取顶点，地形原比例。区域图为 5 角秒，每隔 3 格取顶点，可调高度。等高线按格近似绘制。跟拍比例尺对应画面中心的水平宽度，不能套用到远近各处。区域图比例尺表示东西水平方向。</p><p>蓝色表示网格内至少有一处 1984 至 2021 年水体出现频率达到 50%。狭窄河段可能断开，色带不能用于测量河宽或判定 1935 年河岸。</p>'+
  '<p>地形来自 '+external('Mapzen / USGS','https://registry.opendata.aws/terrain-tiles/')+'。水面来自 '+external('EC JRC/Google','https://global-surface-water.appspot.com/download')+'。地名来自 '+external('GeoNames','https://www.geonames.org/export/')+'（CC BY 4.0），仅作现代聚落参照。</p></div>'+
  '<div class="csBottom">'+
  '<div id="csControls"><button id="csPlay" class="strong">▶ 连播</button><button id="csRestart" aria-label="从本渡开头播放" title="从本渡开头播放">↺</button>'+
  '<div class="csScrub"><input id="csTime" aria-label="四渡总回放进度，拖动跨阶段" type="range" min="0" max="4000" step="1" value="430"><div><span>一渡</span><span>二渡</span><span>三渡</span><span>四渡</span></div></div><output id="csClock" for="csTime"></output><select aria-label="回放速度" id="csRate"><option value="0.5">0.5×</option><option selected value="1">1×</option><option value="1.5">1.5×</option><option value="2">2×</option></select></div>'+
- '<div class="csFoot" id="csFoot">仅示方向。人数与路线不作推定。</div></div></div>'+
+ '<div id="csEnvNote" hidden></div><div class="csFoot" id="csFoot">仅示方向。人数与路线不作推定。</div></div></div>'+
  '<div class="csInfo"><div class="csMeta" id="csMeta"></div><h2 id="csHeading"></h2><p id="csSummary"></p>'+
- '<div class="csInfoBox"><b>今地参照</b><div id="csTowns"></div><div id="csPlace"></div></div>'+
+ '<div class="csReadingTabs" role="group" aria-label="查看本渡材料"><button id="csReadVersions" aria-controls="csAccounts">地点与版本</button><button id="csReadFacts" aria-controls="csBackground">现场与背景</button></div>'+
+ '<div id="csAccounts"><div class="csInfoBox"><b>今地参照</b><div id="csTowns"></div><div id="csPlace"></div></div>'+
  '<div class="csSourceHead"><b>同一阶段的不同记载</b><small>切换查看</small></div><div id="csVersions"></div>'+
  '<p class="csCaution" id="csCompare"></p><div id="csContext"></div><div class="csRead"><button id="csOpenSources">将这版存为资料卡</button><button id="csSave">导出本渡读图记录</button></div>'+
+ '</div><div id="csBackground" hidden><p id="csCtxNote"></p><div id="csCards" role="region" aria-label="按当前渡次显示的独立旁证"></div>'+
+ '<div class="csRead"><button id="csCtxSave">存本渡资料</button><button id="csCtxDownload">下载全部 18 条</button></div><small id="csCtxStatus" role="status"></small><p class="csSeparate">背景材料按渡次归类，保留各自的时间和地点。不会替换本版记载。</p></div>'+
  '<details id="csExport"><summary>继续制作　分镜、地图与字幕</summary>'+
  '<p>分镜与地名采用各渡当前选中的记载。只有今地参照，未绘行军线。地名轮显不表示先后。</p>'+
  '<div><button id="csStoryFile" disabled>MapStage 分镜</button><button id="csGeoFile" disabled>地名 GeoJSON</button></div>'+
@@ -33,11 +37,13 @@
  '<div><button id="csSrtFile">短片字幕 SRT</button><a href="使用帮助.html#river-export" target="_blank" rel="noopener">制作指南 ↗</a></div><small role="status" id="csFileNote"></small></details></div></div>'+
  '<div class="csCredit">地形　Mapzen / USGS　 ·　水面　Source: EC JRC/Google　 ·　'+external('地名 GeoNames · CC BY 4.0','https://www.geonames.org/export/')+'　 ·　方向另见'+link('sports','各渡分节叙述')+'。点地名看定位依据。</div>';
  let ix=0,versions=[0,0,0,0],focus='',relief=null,demand=false,playing=false,t=.43,request=0,last=0,walk=0;
- let mode=matchMedia('(prefers-reduced-motion: reduce)').matches?'stage':'follow',near=false;
+ let mode=matchMedia('(prefers-reduced-motion: reduce)').matches?'stage':'follow',near=false,director=false,valley=false;
  const shot=()=>CrossingRecords.shot(ix,versions[ix]);
  const tracking=()=>mode==='follow'&&relief?.canFollow&&!!shot();
  const stage=()=>stages[ix],account=()=>stage().versions[versions[ix]];
  const date=v=>v.date.replaceAll(' ','');
+ const supplement=RiverContext.mount(stop);
+ const weather=RiverWeather.mount({stop,paint,point:(u,v)=>relief?.point(u,v)});
  const actions=$('csSteps');
  stages.forEach((s,i)=>{
   const b=el('button');b.innerHTML='<b>'+s.name+'<span> '+(s.dir==='西'?'← 西渡':'东渡 →')+'</span></b><small></small>';
@@ -54,7 +60,7 @@
   s.versions.forEach((q,k)=>{
    const b=el('button');b.innerHTML='<b>'+esc(refs[q.ref][0])+'</b><small>'+esc(date(q))+'</small>';
    b.setAttribute('aria-pressed',String(k===versions[ix]));
-   b.onclick=()=>{if(versions[ix]===k)return;stop();versions[ix]=k;focus='';refresh();$('csVersions').children[k].focus({preventScroll:true})};
+   b.onclick=()=>{if(versions[ix]===k)return;stop();versions[ix]=k;window.changed?.();focus='';refresh();$('csVersions').children[k].focus({preventScroll:true})};
    $('csVersions').append(b)
   });
   $('csTowns').replaceChildren();
@@ -62,13 +68,15 @@
    const b=el('button',k);b.setAttribute('aria-pressed',String(k===focus));b.onclick=()=>pick(k);$('csTowns').append(b)
   }
   const film=shot(),on=tracking();
+  supplement.sync(ix);weather.sync(ix,versions[ix],on);
+  $('csPicture').disabled=!on;
   $('csNear').disabled=!keys.length||!relief;
-  $('csFollow').disabled=$('csBig').disabled=!film||!relief?.canFollow;
-  for(const [id,active] of Object.entries({csFollow:on&&!near,csBig:on&&near,csNear:!on&&mode!=='all'&&keys.length,csAll:!on&&(mode==='all'||!keys.length)}))$(id).setAttribute('aria-pressed',String(!!active));
+  $('csValley').disabled=$('csFollow').disabled=$('csDirector').disabled=$('csBig').disabled=!film||!relief?.canFollow;
+  for(const [id,active] of Object.entries({csValley:on&&valley,csFollow:on&&!near&&!director&&!valley,csDirector:on&&director,csBig:on&&near,csNear:!on&&mode!=='all'&&keys.length,csAll:!on&&(mode==='all'||!keys.length)}))$(id).setAttribute('aria-pressed',String(!!active));
   $('csSlate').hidden=$('csFollowNote').hidden=!on;
-  $('csScale').hidden=$('csRegional').hidden=$('csPhoto').hidden=!!on;
+  $('csRegional').hidden=$('csPhoto').hidden=!!on;
   $('csPlayer').classList.toggle('tracking',!!on);
-  $('csFoot').textContent=on?'人物是无比例地图符号。山河取自现代数据，取景、人数、队形和脚下位置均为示意。':
+  $('csFoot').textContent=on?'人物约 1.7 米，河谷箭头只示方向。山河取自现代数据，取景、人数、队形与落脚点均为示意。':
    !keys.length?'此版本没有给出可定位的地点。仅保留现代区域底图，暂停跟拍。':
    !relief?.canFollow?'跟拍数据暂不可用。可对读各版或查看区域地图。':'图标指今天的聚落，未核定当年渡口。拖动平移，选“跟拍”回到队伍。';
   $('csFollowNote').innerHTML=on?'中央红军　·　'+link(film.ref,'查渡河方向')+'　·　'+link(v.ref,'查本版日期与地名'):'';
@@ -85,10 +93,10 @@
   });
   $('csPhoto').textContent=keys.length?'现代聚落 · 非渡口坐标':'仅文字 · 无地名标点';
   $('csDir').textContent=s.name+'　'+(s.dir==='西'?'← 向西渡河':'向东渡河 →');
-  $('csTerrain').setAttribute('aria-label',on?film.caption+'，中央红军向'+s.dir+'渡河的无比例符号，位置与路径未核定':'现代区域地形参照，可拖动平移')
+  $('csTerrain').setAttribute('aria-label',on?film.caption+'，中央红军向'+s.dir+'渡河的方向示意，位置与路径未核定':'现代区域地形参照，可拖动平移')
  }
  function paint(){
-  if(tracking())relief.follow(account().keys,{...shot(),t,near});
+  if(tracking())relief.follow(account().keys,{...shot(),t,near,director,valley,env:weather.frame()});
   $('csTime').value=ix*1000+Math.round(t*1000);
   const seconds=Math.floor((ix+t)*15);
   $('csClock').textContent=preview?'预览':(seconds===60?'1:00':'0:'+String(seconds).padStart(2,'0'))+' / 1:00';
@@ -129,15 +137,16 @@
   if(playing){stop();return}
   if(ix===3&&t>=1){select(0);t=0}
   if(preview||t===1)t=0;
-  preview=false;
+  preview=false;weather.resume();
   window.stopMap?.();window.Formation?.stop();
   $('csWatch').textContent='Ⅱ 暂停回放';
   playing=true;walk=t*15000;last=0;$('csPlay').textContent='Ⅱ 暂停';request=requestAnimationFrame(step)
  }
- let preview=true;
+ let preview=true,manualLens=false;
  $('csPlay').onclick=play;
  $('csWatch').onclick=()=>{
   if(playing)return stop();
+  if(preview&&tracking()&&!manualLens&&!near&&!valley&&!matchMedia('(prefers-reduced-motion: reduce)').matches){director=true;showSide()}
   host.classList.add('csWatchMode');
   $('csSteps').scrollIntoView({block:'start'});
   play()
@@ -149,8 +158,10 @@
   stop();
   if(ix!==next){ix=next;focus='';refresh(mode,true)}else paint()
  };
- $('csFollow').onclick=()=>{near=false;focus='';refresh('follow')};
- $('csBig').onclick=()=>{near=mode==='follow'?!near:true;focus='';refresh('follow')};
+ $('csValley').onclick=()=>{valley=true;near=director=false;manualLens=true;focus='';refresh('follow')};
+ $('csDirector').onclick=()=>{valley=near=false;director=true;manualLens=true;focus='';refresh('follow')};
+ $('csFollow').onclick=()=>{valley=near=false;director=false;manualLens=true;focus='';refresh('follow')};
+ $('csBig').onclick=()=>{valley=director=false;near=mode==='follow'?!near:true;manualLens=true;focus='';refresh('follow')};
  function enlarge(yes){
   $('csPlayer').classList.toggle('largePlayer',yes);document.body.classList.toggle('inCinema',yes);
   $('csFull').textContent=yes?'×':'⛶';
@@ -166,18 +177,25 @@
  };
  function report({engine,flat,km,pixels,scaleY,frame}){
   const c=$('csTerrain');
+  c.dataset.engine=engine;
   c.dataset.presentation=frame?'follow':'region';c.dataset.area=frame?.key||'';
   $('csNeedle').style.transform='rotate('+(frame?.compass||0)+'deg)';
   if(frame){
    c.dataset.count=String(frame.count);
+   c.dataset.spanKm=String(frame.width);
+   // Centre plane, perpendicular to the lens. Perspective varies across the image.
+   const px=Math.max(1,c.clientWidth),limit=frame.width*1000*Math.min(.17,108/px);
+   const power=10**Math.floor(Math.log10(limit)),m=power*(limit>=power*5?5:limit>=power*2?2:1);
+   const bar=$('csScale');
+   bar.firstElementChild.textContent=(flat?'约 ':'中心约 ')+m+' m';
+   bar.lastElementChild.style.width=(m*px/(frame.width*1000)).toFixed(2)+'px';
    $('cs3d').disabled=engine!=='three';$('csHeight').disabled=true;
    $('cs3d').setAttribute('aria-pressed',String(!flat));$('csFlat').setAttribute('aria-pressed',String(flat));
-   const label='现代地形　/　'+(flat?'俯视示意':near?'三维近景':'三维跟拍');
+   const label='现代地形　/　'+(flat?'俯视示意':near?'三维近景':valley?'河谷远景':director?'自动运镜':'三维跟拍');
    if($('csMapMode').textContent!==label)$('csMapMode').textContent=label;
    return
   }
-  delete c.dataset.count;
-  $('csTerrain').dataset.engine=engine;
+  delete c.dataset.count;delete c.dataset.spanKm;
   $('cs3d').disabled=engine!=='three';$('csHeight').disabled=flat;
   $('cs3d').setAttribute('aria-pressed',String(!flat));$('csFlat').setAttribute('aria-pressed',String(flat));
   $('csMapMode').textContent=engine==='cpu'?'现代地形 · 兼容俯视':flat?'现代地形 · 俯视':'现代地形 · 高度 ×'+scaleY;
@@ -215,6 +233,23 @@
    try{make()}catch(err){$('csFileNote').textContent='无法生成文件，请检查本地文件包。'+err.message}
   }
  }
+ $('csPicture').onclick=()=>{
+  stop();if(!tracking())return;
+  const src=$('csTerrain'),out=el('canvas'),w=out.width=Math.max(950,src.width),h=Math.round(w*src.height/src.width);
+  out.height=h+148;
+  const g=out.getContext('2d'),condition=weather.caption()||'中性光 · 未指定天气';
+  g.drawImage(src,0,0,w,h);g.fillStyle='#103a33';g.fillRect(0,h,w,148);
+  const bar=$('csScale'),len=parseFloat(bar.lastElementChild.style.width)*w/src.clientWidth;
+  g.save();g.translate(w/2,16);g.fillStyle='#14332cf0';g.fillRect(-len/2-22,0,len+44,44);
+  g.fillStyle='#fffdf0';g.font='600 16px sans-serif';g.textAlign='center';g.fillText(bar.firstElementChild.textContent,0,21,len+36);
+  g.fillRect(-len/2,32,len,2);g.fillRect(-len/2,27,2,5);g.fillRect(len/2-2,27,2,5);g.restore();
+  const line=(s,y,n,c='#fffbed')=>{g.font='600 '+n+'px "Microsoft YaHei",sans-serif';g.fillStyle=c;g.fillText(s,24,h+y,w-48)};
+  line('四渡赤水   /   '+stage().name+' · '+shot().caption+'   /   '+date(account())+'     '+condition,34,23,'#ffdfa1');
+  line('现代地形 · 人物仅示方向，未复原路线与人数。光照、天气与假设对象均为示意。',65,18);
+  line('日期与地点据 '+refs[account().ref][0]+'　'+(condition.startsWith('日记')?'阴晴记载不一，均见吴林侠转引。':'方向据四渡赤水纪念馆。'),94,16);
+  line('Mapzen / USGS   ·   Source: EC JRC/Google   ·   GeoNames CC BY 4.0    /    rubyyii.github.io/Florian',125,15,'#c6dbd1');
+  out.toBlob(blob=>{if(blob)save(blob,'四渡赤水-'+stage().name+'-'+condition.replaceAll('/','-')+'.png','image/png');else notify('无法导出当前画面。',true)},'image/png')
+ };
  $('csSave').onclick=()=>{
   const s=stage(),v=account();
   const lines=['四渡赤水 · '+s.name+'　1935 年','整理摘要，所引日期和地点分版本保存。','本次所选　'+v.date+'　'+v.sites,'示意方向　向'+s.dir+'　'+refs.sports[2],s.context,refs[s.more].join('　'),s.compare,'','各版对读'];
@@ -224,6 +259,8 @@
   if(relief)for(const k of v.keys){const [id,x,y]=relief.coords[k];lines.push(k+'　'+places[k][1],y+'°N '+x+'°E　https://www.geonames.org/'+id+'/',refs[places[k][2]].join('　'))}
   lines.push('地形　Mapzen / USGS　https://registry.opendata.aws/terrain-tiles/','水面　EC JRC/Google　https://global-surface-water.appspot.com/download','地形与水面为现代参照，不能证明当年河道。队伍是方向示意，不能据此推算兵力、渡河方式、路径或时长。');
   if(shot())lines.push('跟拍取景　'+shot().caption+'　方向另据 '+refs[shot().ref].join('　'),'画面为现代地形上的方向符号。取景不指认渡口或路径。');
+  lines.push('','本渡背景 · 独立整理，以下材料不代表所选版本的记载。',RiverContext.issues[ix]);
+  for(const r of RiverContext.list(ix))lines.push(r.title+'　'+r.card.place+'　'+r.card.date,r.card.text,r.card.source+'　'+r.card.url,'');
   save('\ufeff'+lines.join('\r\n'),'四渡赤水-'+s.name+'-对读.txt','text/plain;charset=utf-8')
  };
  async function load(){
@@ -242,8 +279,31 @@
   }
  }
  window.Crossings={
-  visible(v){if(v){load();relief?.size()}else{stop();if(document.body.classList.contains('inCinema'))enlarge(false);relief?.cancel()}},
-  jump(i,j=0){versions[i]=j;select(i);host.scrollIntoView({block:'start'})},stop
+  // Only the source selections and the reading position are portable. Never persist the simulation.
+  snapshot(){return {kind:'chishui-reading-v1',sources:stages.map((s,i)=>s.versions[versions[i]].ref),stage:ix,tick:Math.round(t*1000)}},
+  prepare(view){
+   const old=view===undefined;
+   if(!old)failIf(!view||view.kind!=='chishui-reading-v1'||!Array.isArray(view.sources)||view.sources.length!==stages.length||
+    !Number.isInteger(view.stage)||!stages[view.stage]||!Number.isInteger(view.tick)||view.tick<0||view.tick>1000||
+    Object.keys(view).some(k=>!['kind','sources','stage','tick'].includes(k)),'四渡读图记录无效。');
+   const choice=stages.map((s,i)=>old?0:s.versions.findIndex(a=>a.ref===view.sources[i]));
+   failIf(choice.some(v=>v<0),'四渡版本无法匹配，项目未更换。');
+   return ()=>{
+    stop();weather.exit();supplement.show(false);
+    if($('csPlayer').classList.contains('largePlayer'))enlarge(false);
+    versions=choice;ix=old?0:view.stage;t=old?.43:view.tick/1000;focus='';manualLens=valley=near=director=false;preview=old;
+    host.classList.remove('csWatchMode');
+    refresh(matchMedia('(prefers-reduced-motion: reduce)').matches?'stage':'follow',true)
+   }
+  },
+  background(i,id){
+   select(i);supplement.show(true,id);
+   $('csReadFacts').scrollIntoView({block:'center'})
+  },
+  visible(v){if(v){load();if(relief){relief.size();refresh(mode,true)}}else{
+   stop();weather.exit();if(document.body.classList.contains('inCinema'))enlarge(false);relief?.cancel()
+  }},
+  jump(i,j=0){supplement.show(false);versions[i]=j;select(i);host.scrollIntoView({block:'start'})},stop
  };
  document.addEventListener('visibilitychange',()=>{if(document.hidden)stop()});
  $('mapDesk').addEventListener('toggle',()=>{if($('mapDesk').open)stop()});
