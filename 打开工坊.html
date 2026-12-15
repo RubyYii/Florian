@@ -27,11 +27,12 @@
 <img id="chart" hidden alt="本项目附带的转写参考图">
 <div id="transcriptBoard"></div></details>
 <div class="row gap"><button id="m1-lookup" aria-expanded="false" aria-controls="m1-bio">查德国人名</button><button id="m1-repair">按语义校勘选区…</button><button id="m1-missing">标为〔缺〕</button></div>
-<p class="small">选中疑名可在本机查传记索引。污损处先标缺，模型校勘需另行确认。</p>
+<p class="small">双击转写中的德文姓氏，或选中全名再点“查德国人名”。先查本机，点外链才联网。</p>
 <div id="m1-bio" role="region" aria-label="德意志传记人名核对" hidden>
  <div class="row spread"><b>德意志传记 · 人名核对</b><button id="m1-bioClose">收起</button></div>
  <div class="bioLine"><label>人名或 GND 编号<input id="m1-name" maxlength="90" lang="de" spellcheck="false" autocomplete="off" placeholder="如 E. M?rike"></label><label>材料年份（选填）<input id="m1-year" inputmode="numeric" maxlength="4" placeholder="如 1839"></label></div>
  <div class="row"><button class="strong" id="m1-searchName">本机查找</button><button id="m1-scanNames">找本页人名</button><button id="m1-bioDemo">试查同名</button></div>
+ <a id="m1-nameWeb" hidden target="_blank" rel="noopener noreferrer"></a>
  <div id="m1-nameList"></div><div id="m1-nameSource" hidden></div>
  <label id="m1-nameNoteBox" hidden>旁证说明（选填）<input id="m1-nameNote" maxlength="140" autocomplete="off" placeholder="如官网著作栏列有同题书，字形仍待核"></label>
  <div id="m1-nameState" role="status"></div>

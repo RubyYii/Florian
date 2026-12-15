@@ -10,11 +10,11 @@ window.CrossingRecords=(()=>{
   sports:['《四渡赤水：中外战争史上的奇观》','国家体育总局网站，各渡分节','https://www.sport.gov.cn/n4/n264/n15337/c28471792/content.html'],
   culture:['文化和旅游部 · 茅台渡口','文中关于渡口位置和临时浮桥的段落','https://www.mct.gov.cn/wlbphone/wlbydd/xxfb/qglb/gz/202610/t20261012_967340.html'],
   people:['《与人民相依 树长征精神》','《人民周刊》2024 年 3 月 29 日，检索“九溪口”','https://paper.people.com.cn/rmzk/html/2024-03/29/content_26050528.htm'],
-  local:['《有一种七月红，叫泸州红》','人民网四川频道，2022 年 7 月 24 日，检索“中央纵队”','https://sc.people.com.cn/n2/2022/0724/c345458-40051508.html'],
+  local:['《有一种七月红，叫泸州红》','人民网四川频道，2022 年 7 月 24 日，检索“中央纵队”。旧站 HTTP 页面','http://sc.people.com.cn/n2/2022/0724/c345458-40051508.html'],
   start:['《拉开四渡赤水的序幕》','中国共产党新闻网，检索“猿猴场”','https://cpc.people.com.cn/n1/2026/0201/c443712-40657080.html'],
   gazette:['中央纪委网站 · 四渡赤水出奇兵','土城、元厚渡河地点','https://m.ccdi.gov.cn/content/99/2d/12373.html'],
   town:['四川统一战线 · 古蔺县太平镇','镇与渡口的地名关系','https://www.sctyzx.gov.cn/lz/202506/54316288.html'],
-  late:['党史频道 · 四渡赤水（下）','3 月 21 日晚至 22 日段','https://dangshi.people.com.cn/gb/n1/2016/0814/c406330-28634785.html']
+  late:['党史频道 · 四渡赤水（下）','3 月 21 日晚至 22 日段。旧站 HTTP 页面','http://dangshi.people.com.cn/n1/2016/0814/c406330-28634785.html']
  };
  const places={
   '土城':['贵州 · 习水','取习水土城镇的地名点。浑溪口、蔡家沱等具体渡口未逐一定位。','gazette'],

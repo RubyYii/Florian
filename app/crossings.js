@@ -1,6 +1,6 @@
 (()=>{
  const $=rootEl,host=$('chishuiStory'),{refs,places,stages}=CrossingRecords;
- const link=(id,text)=>'<a href="'+esc(refs[id][2])+'" target="_blank" rel="noreferrer noopener" title="'+esc(refs[id][1])+'">'+esc(text||refs[id][0])+' ↗</a>';
+ const link=(id,text)=>'<a href="'+esc(refs[id][2])+'" target="_blank" rel="noreferrer noopener" title="'+esc(refs[id][1])+'">'+esc(text||refs[id][0])+(refs[id][2].startsWith('http:')?' (HTTP)':'')+' ↗</a>';
  const external=(text,url)=>'<a target="_blank" rel="noopener noreferrer" href="'+url+'">'+text+' ↗</a>';
  host.innerHTML='<div class="csHead"><div><div class="csKicker">历史地图　 /　1935 年 1 — 3 月</div><h1>四渡赤水</h1></div>'+
  '<div class="csLinks"><button id="csWatch" class="strong">▶ 播放四渡</button><a id="csFilm" href="示例/四渡赤水_分段示意.mp4" download>下载短片</a><button data-open="formation">垓下战阵</button><button data-open="sources">我的史料</button><button data-open="mapDesk">导入或生成地图 ↘</button></div></div>'+
@@ -23,7 +23,7 @@
  '<div id="cfPanel" class="csInfo"><div class="csMeta" id="cfDate"></div><h2 id="cfTitle"></h2><div id="cfStatus"></div><p id="cfNote"></p><div class="csInfoBox"><b>地名依据　·　点图中军队切换</b><div id="cfLocation" aria-live="polite"></div></div><b id="cfSource"></b><div id="cfLinks"></div><div class="csRead"><button id="cfKeep">存本幕资料</button><button id="cfList">下载全部态势资料</button></div><small id="cfSaved" role="status"></small><p class="cfDisclaimer">各幕按史料日期分列，独立于渡河版本。切换镜头不表示军队移动。队伍图标不代表兵力或实际阵位。</p></div><div class="csInfo" id="csOriginal"><div class="csMeta" id="csMeta"></div><h2 id="csHeading"></h2><p id="csSummary"></p>'+
  '<div class="csReadingTabs" role="group" aria-label="查看本渡材料"><button id="csReadVersions" aria-controls="csAccounts">地点与版本</button><button id="csReadFacts" aria-controls="csBackground">现场与背景</button></div>'+
  '<div id="csAccounts"><div class="csInfoBox"><b>今地参照</b><div id="csTowns"></div><div id="csPlace"></div></div>'+
- '<div class="csSourceHead"><b>同一阶段的不同记载</b><small>切换查看</small></div><div id="csVersions"></div>'+
+ '<div class="csSourceHead"><b>同一阶段的不同记载</b><small>点标题切换，点原文查阅</small></div><div id="csVersions"></div>'+
  '<p class="csCaution" id="csCompare"></p><div id="csContext"></div><div class="csRead"><button id="csOpenSources">将这版存为资料卡</button><button id="csSave">导出本渡读图记录</button></div>'+
  '</div><div id="csBackground" hidden><p id="csCtxNote"></p><div id="csCards" role="region" aria-label="按当前渡次显示的独立旁证"></div>'+
  '<div class="csRead"><button id="csCtxSave">存本渡资料</button><button id="csCtxDownload">下载全部 18 条</button></div><small id="csCtxStatus" role="status"></small><p class="csSeparate">背景材料按渡次归类，保留各自的时间和地点。不会替换本版记载。</p></div>'+
@@ -35,7 +35,7 @@
  '<p>分镜每渡 10 秒。固定短片与字幕均采用年表日期，不跟随异文切换。网页连播每渡 15 秒。</p>'+
  '<a href="示例/四渡赤水_剪辑与地图素材.zip" download>下载完整剪辑包 · 4 段视频、时间线和地图</a>'+
  '<div><button id="csSrtFile">短片字幕 SRT</button><a href="使用帮助.html#river-export" target="_blank" rel="noopener">制作指南 ↗</a></div><small role="status" id="csFileNote"></small></details></div></div>'+
- '<div class="csCredit">地形　Mapzen / USGS　 ·　水面　Source: EC JRC/Google　 ·　'+external('地名 GeoNames · CC BY 4.0','https://www.geonames.org/export/')+'　 ·　方向另见'+link('sports','各渡分节叙述')+'。点地名看定位依据。</div>';
+ '<div class="csCredit">'+external('地形 Mapzen / USGS','https://registry.opendata.aws/terrain-tiles/')+'　 ·　'+external('水面 Source: EC JRC/Google','https://global-surface-water.appspot.com/download')+'　 ·　'+external('地名 GeoNames · CC BY 4.0','https://www.geonames.org/export/')+'　 ·　方向另见'+link('sports','各渡分节叙述')+'。点地名看定位依据。</div>';
  let ix=0,versions=[0,0,0,0],focus='',relief=null,demand=false,playing=false,t=.43,request=0,last=0,walk=0;
  let mode=matchMedia('(prefers-reduced-motion: reduce)').matches?'stage':'follow',near=false,director=false,valley=false;
  const shot=()=>CrossingRecords.shot(ix,versions[ix]);
@@ -78,7 +78,14 @@
    const b=el('button');b.innerHTML='<b>'+esc(refs[q.ref][0])+'</b><small>'+esc(date(q))+'</small>';
    b.setAttribute('aria-pressed',String(k===versions[ix]));
    b.onclick=()=>{if(versions[ix]===k)return;stop();versions[ix]=k;window.changed?.();focus='';refresh();$('csVersions').children[k].focus({preventScroll:true})};
-   $('csVersions').append(b)
+   b.style.gridRow=String(k+1);$('csVersions').append(b)
+  });
+  // Separate links from selection controls, so opening a source never switches the account.
+  s.versions.forEach((q,k)=>{
+   const [title,where,href]=refs[q.ref],a=el('a',href.startsWith('http:')?'原文 (HTTP) ↗':'原文 ↗');
+   a.target='_blank';a.rel='noopener noreferrer';a.href=href;a.title=where;
+   a.setAttribute('aria-label','打开原文 · '+title);a.style.gridRow=String(k+1);a.onclick=stop;
+   $('csVersions').append(a)
   });
   $('csTowns').replaceChildren();
   for(const k of keys){

@@ -14,6 +14,8 @@
 
 人名数据署名为 Deutsche Biographie – Ontology Model 0.3，Historische Kommission München，贡献者 Ingo Frank。[RDF ZIP 原始导出](https://data.deutsche-biographie.de/beta/sparql/dump/rdf_v3_2024-02-15.zip) 的 SHA-256 为 `06babb4381e0801b6ec7d0f924edc5ed6bff0e7c33f29f6d05eb046d553565bb`。官网将基本元数据单列为 CC0。此处保留该批文件头的署名与许可。摘取有单一首选名的记录、记录号、唯一关联的 GND 编号（如有）、年代标签、职业及异名。去除重复字段，转为 JSON 并压缩封装至 `app/vendor/db-2024.js`。检索归一化、排序、年代提示和模型比对由本工具提供。官网文章另有许可，请循原页查阅。
 
+另据 [Deutsche Biographie 的 Eduard Meyen 条目](https://www.deutsche-biographie.de/gnd136929834.html) 在 2026-12-15 补录姓名、异名、生卒年、职业和 GND 136929834，单列于 app/biography.js。原快照和校验值不变。若以后快照含同号，则优先使用快照。官网检索与 GND Explorer 仅在点击外链时访问。
+
 维护者可在下载上述原始 ZIP 后执行 `python tools/build-biography.py rdf_v3_2024-02-15.zip` 重新构建。输入不同时脚本停止，更新批次前需复核许可、结构、人数统计和 `app/biography.js` 中解压数据指纹。
 
 德文参考资料由 BBF / DIPF 和 OCR-D 提供。应用中的字母示意由开放字体实时排印。各语言资料、历史版本和背景条目旁保留相应机构或原文链接。示例汇编仅为查读线索。维基百科检索只在用户确认后发出，选用条目时应保留作者、版本和[适用许可](https://foundation.wikimedia.org/wiki/Policy:Terms_of_Use)信息。工具未预先捆绑百科正文。

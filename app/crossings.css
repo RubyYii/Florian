@@ -65,6 +65,10 @@ body.m3 main{padding-top:13px}
 #chishuiStory #csVersions button[aria-pressed=true]{background:#e6f0e8;color:var(--pine);box-shadow:inset 3px 0 #24745c}
 #chishuiStory #csVersions button:hover{background:#efefe7}
 #csVersions small{font-size:13px;color:inherit}
+#csVersions{display:grid;grid-template-columns:minmax(0,1fr) auto}
+#csVersions button{grid-column:1}
+#csVersions a{grid-column:2;display:flex;align-items:center;justify-content:center;white-space:nowrap;font-size:13px;min-height:38px;padding:0 7px;border-bottom:1px solid #dce1d9;margin:1px 0;text-underline-offset:3px}
+#csVersions a:hover,#csVersions a:focus-visible{background:#edf5ee;outline:2px solid #377362;outline-offset:-2px}
 .csCaution{padding:9px 10px;border-left:3px solid #bb804c;background:#faf0de;color:#624424;margin:12px 0}
 .csRead{margin-top:12px;flex-wrap:wrap;justify-content:flex-start}
 .csRead button{color:var(--pine)}

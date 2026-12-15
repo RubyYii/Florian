@@ -15,6 +15,10 @@ assert.equal(rows.reduce((n,r)=>n+r[5].length,0),60322);
 assert.equal(rows.filter(r=>r[1]).length,101045);
 for(const r of rows)assert.ok(bio.url(r).startsWith('https://www.deutsche-biographie.de/'));
 const find=q=>bio.search(db,q,'1839');
+for(const q of ['E. Meyen','Meyen, Eduard','136929834'])assert.equal(find(q)[0].row[1],'136929834');
+assert.notEqual(find('Meyer')[0].row[1],'136929834');
+assert.equal(rows.some(r=>r[1]==='136929834'),false);
+assert.equal(bio.origin(find('E. Meyen')[0].row),'官网补录 2026-12-15');
 for(const [q,id] of [['E. M?rike','118583107'],['Mörike, Eduard','118583107'],['Mörkie, E.','118583107'],
  ['J. W. Göthe','118540238'],['L. Feuerba〔缺〕h','118532758'],['E. Theodor Echtermeyer','118921517'],
  ['G. W. F. Hegel','118547739'],['GND 118547739','118547739'],['A. Ruge','118604023']]){
@@ -65,7 +69,9 @@ const $=(p,id)=>p.locator('#'+id);
   await u('nameResults').locator('.bioConflict').first().waitFor();
   assert.equal(await u('nameResults').locator('article').count(),2);
   const card=u('nameResults').locator('article').first();
-  assert.equal(await card.locator('a').getAttribute('href'),'https://www.deutsche-biographie.de/gnd118583107.html');
+  assert.equal(await card.getByRole('link',{name:/官网条目/}).getAttribute('href'),'https://www.deutsche-biographie.de/gnd118583107.html');
+  assert.equal(await card.getByRole('link',{name:/GND/}).getAttribute('href'),'https://explore.gnd.network/gnd/118583107');
+  assert.equal(await u('nameWeb').getAttribute('href'),bio.searchURL(name));
   await u('nameNote').fill('Test <i>literal</i>');
   await card.locator('button').click();await u('nameResults').locator('article').nth(1).locator('button').click();
   await u('bioCount').click();assert.equal(await u('bioNotes').locator('a').count(),2);
@@ -79,7 +85,9 @@ const $=(p,id)=>p.locator('#'+id);
    return fs.readFileSync(await f.path(),'utf8')
   };
   assert.match(await download(u('txt')),/人名旁证 · 未核/);
-  assert.match(await download(u('html')),/Test &lt;i&gt;literal&lt;\/i&gt;/);
+  const html=await download(u('html'));
+  assert.match(html,/Test &lt;i&gt;literal&lt;\/i&gt;/);
+  assert.ok(html.includes('href="https://www.deutsche-biographie.de/gnd118583107.html"'));
   await u('approve').click();await u('next').click();assert.equal(await u('bio').isVisible(),false);
   await u('approve').click();await u('next').click();await u('approve').click();
   assert.doesNotMatch(await download(u('checked')),/人名旁证|118583107/);
@@ -90,6 +98,14 @@ const $=(p,id)=>p.locator('#'+id);
   assert.ok(await p.evaluate(()=>document.body.scrollWidth<=innerWidth));
   await u('name').fill('Qzzzzqxxyy');await u('searchName').click();await u('nameState').filter({hasText:'未命中'}).waitFor();
   assert.equal(await u('nameResults').locator('article').count(),0);
+  assert.equal(await u('nameWeb').getAttribute('href'),bio.searchURL('Qzzzzqxxyy'));
+  await u('text').fill('E. Meyen');
+  await u('text').dblclick({position:{x:48,y:17}});
+  await u('nameResults').locator('[data-record="gnd136929834"]').waitFor();
+  assert.equal(await u('name').inputValue(),'E. Meyen');
+  assert.equal(await u('text').inputValue(),'E. Meyen');
+  await u('bioClose').click();await u('text').evaluate(t=>t.setSelectionRange(0,0));await u('lookup').click();
+  assert.equal(await u('nameWeb').getAttribute('href'),null);
   await u('text').fill('another text');assert.ok(!await u('bio').isVisible());
   console.log('PASS offline UI, untrusted input, removal, exports, evidence isolation, page invalidation, 390 px');
   const loopback=await service.listen(),bad=await open(loopback);

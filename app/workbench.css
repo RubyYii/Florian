@@ -3,6 +3,7 @@
 #m1-bio :is(button,.bioCode,.bioCredit,#m1-nameState,.bioWhy,.bioConflict,.bioClue){font-size:14px}
 #m1-bio button{padding:.4em .78em;min-height:36px}
 #m1-bioClose{background:transparent;border-color:transparent;text-decoration:underline;font-weight:400}
+#m1-nameWeb:not([hidden]){display:inline-block;font-size:14px;margin-top:8px;overflow-wrap:anywhere;text-underline-offset:3px}
 #m1-bio .bioLine{display:grid;grid-template-columns:minmax(0,1fr) minmax(7.6em,31%);gap:10px;margin:8px 0 11px}
 #m1-bio .bioLine label{font-size:14px;display:block}
 #m1-bio .bioLine input{display:block;margin-top:4px;width:100%;font-size:16px;padding:6px 9px}

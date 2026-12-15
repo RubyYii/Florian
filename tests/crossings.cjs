@@ -16,6 +16,12 @@ const local=pathToFileURL(path.join(dir,'打开工坊.html')).href+'#3';
  try{
   await p.goto(local);await p.waitForSelector('#csTerrain[data-engine]');assert.equal(await $('csTerrain').getAttribute('data-engine'),cpu?'cpu':'three');
   await p.waitForTimeout(380);assert.deepEqual(await keys(),['土城','元厚']);await photo('river');
+  for(let i=0;i<4;i++){
+   await p.locator('#csSteps button').nth(i).click();
+   const addresses=await p.locator('#csVersions a').evaluateAll(links=>links.map(a=>[a.href,a.target,a.rel]));
+   assert.deepEqual(addresses,await p.evaluate(i=>CrossingRecords.stages[i].versions.map(v=>[CrossingRecords.refs[v.ref][2],'_blank','noopener noreferrer']),i));
+  }
+  await p.locator('#csSteps button').first().click();
   assert.equal(await p.locator('#csMarch').count(),0);assert.equal(await $('csTerrain').getAttribute('data-presentation'),'follow');
   assert.equal(await $('csTerrain').getAttribute('data-area'),'土城');assert.match(await read('csSlate'),/仅示方向/);
   await click('csFull');assert(await p.locator('#csPlayer.largePlayer').count());await p.keyboard.press('Escape');assert(!await p.locator('#csPlayer.largePlayer').count());
