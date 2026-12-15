@@ -1,12 +1,31 @@
 // 按需加载随包分发的语言数据。自选文件始终作为字节读取。
 function setupOCR($,ticket,show,record){
- const langs={eng:'英语',nor:'挪威语',nld:'荷兰语',pol:'波兰语',jpn_vert:'日文竖排',fraktur:'Fraktur · 多语种',cyrillic:'西里尔字系 · 通用',japanese:'日文字系 · 通用',deu_latf:'德文旧字形 · Fraktur',frk:'德文旧字形 · frk',chi_sim:'简体中文',chi_tra:'繁体中文',deu:'德语',fra:'法语',jpn:'日语',rus:'俄语',spa:'西班牙语',ita:'意大利语',por:'葡萄牙语',kor:'韩语',ara:'阿拉伯语',ell:'希腊语',lat:'拉丁语',custom:'其他语言包…'};
+ const langs={eng:'英语',nor:'挪威语',nld:'荷兰语',pol:'波兰语',jpn_vert:'日文竖排',fraktur:'Fraktur · 多语种',cyrillic:'西里尔字系 · 通用',japanese:'日文字系 · 通用',deu_latf:'德文旧字形 · Fraktur',frk:'德文旧字形 · frk',chi_sim:'简体中文',chi_tra:'繁体中文',deu:'德语',fra:'法语',jpn:'日语',rus:'俄语',spa:'西班牙语',ita:'意大利语',por:'葡萄牙语',kor:'韩语',ara:'现代标准阿拉伯语 · 埃及等',fas:'现代波斯语 · 伊朗',ell:'希腊语',lat:'拉丁语',custom:'其他语言包…'};
+ const rtl=code=>code==='ara'||code==='fas';
+ function digitHint(text,mode){
+  if(!rtl(mode))return '';
+  // Inspect a temporary copy for different sets of decimal digits in the same run.
+  const mixed=/[0-9][٠-٩۰-۹]|[٠-٩][0-9۰-۹]|[۰-۹][0-9٠-٩]/.test(text.replace(/[\u200e\u200f\u061c]/g,''));
+  return mixed?' 检出相邻数字混用了不同字形，请逐位比对原图。':' 请逐位核对日期、页码和数字。';
+ }
+ function candidateDirection(field,mode){
+  field.dir=rtl(mode)?'rtl':'auto';
+  field.lang=mode==='ara'?'ar':mode==='fas'?'fa':'';
+ }
  Object.entries(langs).forEach(([code,name])=>opt($('lang'),code,name));
- $('lang').onchange=()=>{$('extra').hidden=$('lang').value!=='custom';$('ocrResult').hidden=true;$('ocrMsg').textContent=$('extra').hidden?'':'选择可信来源的 Tesseract LSTM .traineddata 或 .traineddata.gz，文件名用语言代码。'};
+ $('lang').onchange=()=>{
+  const code=$('lang').value;
+  $('extra').hidden=code!=='custom';$('ocrResult').hidden=true;
+  $('ocrMsg').textContent=code==='custom'?'选择可信来源的 Tesseract LSTM .traineddata 或 .traineddata.gz，文件名用语言代码。':
+   rtl(code)?'双栏正文先读右栏。请对照原件核对点位、数字和词间距。':'';
+  cuts()
+ };
  const load=path=>new Promise((ok,no)=>{const script=document.createElement('script');script.src=path;script.onload=ok;script.onerror=()=>no(Error('无法载入离线文件，请确认已完整解压。'));document.head.append(script)});
  function cuts(){
   const layout=$('layout').value,top=+$('top').value,mid=+$('mid').value,c=$('paper').querySelector('canvas');
-  $('cuts').hidden=layout==='auto';$('cutInfo').textContent='报头 '+top+'%　栏线 '+mid+'% · 沿彩线核对。正文按从左到右的顺序读取。';
+  const order=rtl($('lang').value)?'先右后左':'先左后右';
+  $('layout').querySelector('[value="columns"]').textContent='双栏 · '+order;
+  $('cuts').hidden=layout==='auto';$('cutInfo').textContent='报头 '+top+'%　栏线 '+mid+'% · 沿彩线核对。'+(layout==='columns'?'正文'+order+'。':'');
   $('paper').querySelectorAll('i').forEach(n=>n.remove());
   if(!c||layout==='auto')return;
   for(const style of [{top:top+'%',width:'100%',height:'2px',left:'0'},{left:mid+'%',height:(100-top)+'%',width:'2px',top:top+'%'}]){
@@ -50,8 +69,11 @@ function setupOCR($,ticket,show,record){
    const part=$('layout').value,margin=Math.max(3,Math.floor(W/235)),rects=[];
    if(part==='auto')rects.push([0,0,W,H,'整页']);
    if((part==='columns'||part==='head')&&t>0)rects.push([0,0,W,t,'报头']);
-   if(part==='columns'||part==='left')rects.push([0,t,x-margin,H-t,'左栏']);
-   if(part==='columns'||part==='right')rects.push([x+margin,t,W-x-margin,H-t,'右栏']);
+   // Only the order of column regions changes. Keep the header first and never reverse OCR text.
+   const left=[0,t,x-margin,H-t,'左栏'],right=[x+margin,t,W-x-margin,H-t,'右栏'];
+   if(part==='columns')rects.push(...(rtl(mode)?[right,left]:[left,right]));
+   if(part==='left')rects.push(left);
+   if(part==='right')rects.push(right);
    failIf(!rects.length,'请先设置报头高度。');
    const results=[];
    for(const [a,b,width,height,label] of rects){
@@ -81,7 +103,10 @@ function setupOCR($,ticket,show,record){
   const prev=$('ocrCompare').value,old=$('ocrText').value;
   $('ocrText').value=prev;$('ocrCompare').value=old;
   const code=$('lang').value;$('lang').value=oldMode;lastMode=oldMode;oldMode=code;
-  $('otherName').textContent='对读稿 · '+langs[oldMode];original=prev;$('ocrMsg').textContent='当前候选 · '+langs[$('lang').value]
+  $('lang').dispatchEvent(new Event('change'));$('ocrResult').hidden=false;
+  candidateDirection($('ocrText'),lastMode);candidateDirection($('ocrCompare'),oldMode);
+  $('compareOcr').hidden=rtl(lastMode);
+  $('otherName').textContent='对读稿 · '+langs[oldMode];original=prev;$('ocrMsg').textContent='当前候选 · '+langs[lastMode]+digitHint(prev,lastMode)
  };
  let lastMode;
  $('ocrText').readOnly=true;
@@ -114,14 +139,16 @@ function setupOCR($,ticket,show,record){
    if(ticket()!==page)return;
    failIf(!result||result.length>30000,'没有得到合适的转写，请检查扫描质量、语言或手动录入。');
    $('ocrCompareBox').hidden=!previous;
+   candidateDirection($('ocrText'),mode);candidateDirection($('ocrCompare'),lastMode);
+   $('compareOcr').hidden=rtl(mode);
    if(previous){$('ocrCompare').value=previous;oldMode=lastMode;$('otherName').textContent='对读稿 · '+langs[lastMode]}
-   candidate=page;original=result;lastMode=mode;$('ocrText').value=result;$('ocrResult').hidden=false;log(langs[mode]+' · 识别结果待核，原转写尚未改动。')
-  }catch(e){if(previous&&page===ticket()){$('ocrResult').hidden=false;$('lang').value=lastMode}log('识别失败。'+e.message);show('请检查语言包、图像质量和浏览器支持。原文未变。',true)}
+   candidate=page;original=result;lastMode=mode;$('ocrText').value=result;$('ocrResult').hidden=false;log(langs[mode]+' · 识别结果待核，原转写尚未改动。'+digitHint(result,mode))
+  }catch(e){if(previous&&page===ticket()){$('lang').value=lastMode;$('lang').dispatchEvent(new Event('change'));$('ocrResult').hidden=false}log('识别失败。'+e.message);show('请检查语言包、图像质量和浏览器支持。原文未变。',true)}
   finally{clearTimeout(timer);w?.terminate();if(url)URL.revokeObjectURL(url);busy=false;for(const k of ['layout','top','mid','suggest'])$(k).disabled=false;$('lang').disabled=false;$('ocr').disabled=!$('paper').querySelector('canvas')}
  };
  $('ocrApply').onclick=()=>{
   if(candidate!==ticket()||!safe($('ocrText').value))return show('请重新识别本页或核对候选文字。',true);
   if($('text').value.trim()&&!confirm('替换本页转写并撤回核对标记？请另行复查原译稿。'))return;
-  record(original);$('text').value=$('ocrText').value;$('text').dispatchEvent(new Event('input',{bubbles:true}));$('ocrResult').hidden=true;$('ocrMsg').textContent='已填入转写。请核对人名、数字与否定词。'
+  record(original);$('text').value=$('ocrText').value;$('text').dispatchEvent(new Event('input',{bubbles:true}));$('ocrResult').hidden=true;$('ocrMsg').textContent='已填入转写。请核对人名、数字与否定词。'+(rtl(lastMode)?digitHint(original,lastMode):'')
  }
 }

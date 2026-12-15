@@ -10,6 +10,7 @@
 | [Tesseract.js](https://github.com/naptha/tesseract.js) 与 [tesseract.js-core](https://github.com/naptha/tesseract.js-core) 7.0.0 | 离线拼装浏览器 worker 和 SIMD LSTM 核心。2026-12-14 修正 worker 在初始化内嵌语言时使用 code 字段获取语言名，避免把 data 字节串当路径 | [Apache 2.0 及随附声明](app/vendor/OCR-LICENSE.txt) |
 | [Tesseract 语言数据](https://github.com/tesseract-ocr/tessdata_fast) | 常规语言及 frk 使用 @tesseract.js-data 各语种包的 4.0.0_best_int。另有 tessdata_fast/script 下的 Fraktur、Cyrillic、Japanese 模型和 [tessdata_best 的 deu_latf](https://github.com/tesseract-ocr/tessdata_best/blob/main/deu_latf.traineddata)。只做 gzip 与 base64 封装，无再训练 | [Apache 2.0](app/vendor/OCR-LICENSE.txt) |
 | [UnifrakturMaguntia](https://fontsource.org/fonts/unifrakturmaguntia) | 开放字体用于示意字形，非原始史料图像 | [OFL 1.1](app/vendor/FONT-LICENSE.txt) |
+| [波斯语 fas · tessdata_fast](https://github.com/tesseract-ocr/tessdata_fast/blob/87416418657359cb625c412a48b6e1d6d41c29bd/fas.traineddata) | 另取官方 LSTM 模型，gzip 与 base64 封装为 app/vendor/lang/fas.js，未再训练。解压后 SHA-256 为 `db1c0a91208aff00d3cf1ed2c1d23f76419afd5f024688b4f71adc3f2ce4a505` | [Apache 2.0](app/vendor/OCR-LICENSE.txt) |
 | [Deutsche Biographie](https://data.deutsche-biographie.de/about/) | 2024-02-15 Ontology Model 0.3 人名索引。仅摘编人物元数据，不包含 ADB / NDB 文章 | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)（导出文件头） |
 
 人名数据署名为 Deutsche Biographie – Ontology Model 0.3，Historische Kommission München，贡献者 Ingo Frank。[RDF ZIP 原始导出](https://data.deutsche-biographie.de/beta/sparql/dump/rdf_v3_2024-02-15.zip) 的 SHA-256 为 `06babb4381e0801b6ec7d0f924edc5ed6bff0e7c33f29f6d05eb046d553565bb`。官网将基本元数据单列为 CC0。此处保留该批文件头的署名与许可。摘取有单一首选名的记录、记录号、唯一关联的 GND 编号（如有）、年代标签、职业及异名。去除重复字段，转为 JSON 并压缩封装至 `app/vendor/db-2024.js`。检索归一化、排序、年代提示和模型比对由本工具提供。官网文章另有许可，请循原页查阅。
@@ -17,6 +18,10 @@
 另据 [Deutsche Biographie 的 Eduard Meyen 条目](https://www.deutsche-biographie.de/gnd136929834.html) 在 2026-12-15 补录姓名、异名、生卒年、职业和 GND 136929834，单列于 app/biography.js。原快照和校验值不变。若以后快照含同号，则优先使用快照。官网检索与 GND Explorer 仅在点击外链时访问。
 
 维护者可在下载上述原始 ZIP 后执行 `python tools/build-biography.py rdf_v3_2024-02-15.zip` 重新构建。输入不同时脚本停止，更新批次前需复核许可、结构、人数统计和 `app/biography.js` 中解压数据指纹。
+
+《哈勒年鉴》影像由 Universitäts- und Stadtbibliothek Köln（University and City Library Cologne）提供。[Hallische Jahrbücher für deutsche Wissenschaft und Kunst, 2.1839](https://doi.org/10.58016/retro_2488087-5_023764)，馆藏号 AP4130-2.1839。[馆方 IIIF 清单](https://api-digital.ub.uni-koeln.de/iiif/presentation/retro_2488087-5_023764/manifest)标注 [Public Domain Mark 1.0](https://creativecommons.org/publicdomain/mark/1.0/)。收录第 III–IV 栏目录与 2081–2096 栏全图，另有馆方接口提供的八张缩略图。[逐图来源与 SHA-256](示例/halle-1839/sources.json)。网页在显示时定位局部，原图无标记。目录转写和试译供对照。评者全名核对见 Alfred Estermann 编《Die deutschen Literatur-Zeitschriften 1815–1850》第 11 卷（1991）[第 163 项](https://api.pageplace.de/preview/DT0400.9783110978483_A19622981/preview-9783110978483_A19622981.pdf#page=24)和上述人物条目。
+
+阿拉伯语和波斯语双栏练习为自编排印示例。字符与连写参考 [W3C 阿拉伯语及波斯语排版需求](https://www.w3.org/TR/alreq/)与 [Unicode 阿拉伯文字码表](https://www.unicode.org/charts/PDF/U0600.pdf)。字形用浏览器可用字体呈现。
 
 德文参考资料由 BBF / DIPF 和 OCR-D 提供。应用中的字母示意由开放字体实时排印。各语言资料、历史版本和背景条目旁保留相应机构或原文链接。示例汇编仅为查读线索。维基百科检索只在用户确认后发出，选用条目时应保留作者、版本和[适用许可](https://foundation.wikimedia.org/wiki/Policy:Terms_of_Use)信息。工具未预先捆绑百科正文。
 

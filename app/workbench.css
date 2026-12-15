@@ -1,4 +1,25 @@
 *{box-sizing:border-box}
+#m1-reference{white-space:pre-line;font:21px/1.6 Tahoma,Arial,sans-serif;overflow-wrap:anywhere}
+#m1-reference mark{background:#ffebc2;color:#783617}
+#module1.rtlPractice #m1-import,#module1.rtlPractice #m1-import+.row,#module1.rtlPractice #m1-currentbook+.row .choose,#module1.rtlPractice #m1-prev,#module1.rtlPractice #m1-next,#module1.rtlPractice #m1-page{display:none}
+#module1.rtlPractice #m1-text{height:15em;min-height:11em}
+#module1.rtlPractice #m1-ocr{background:#934324;color:white;border-color:#934324}
+#m1-text[dir=rtl],#m1-ocrText[dir=rtl],#m1-ocrCompare[dir=rtl]{font:20px/1.85 Tahoma,Arial,sans-serif;text-align:start}
+#m1-cross,#m1-first,#m1-raw{unicode-bidi:plaintext;text-align:start}
+#arabicBoard{color:#164540;margin-block:10px}
+#arabicBoard p{line-height:1.65;margin:5px 0 10px}
+#arabicBoard button{font-weight:normal;min-width:0;background:#fff;padding:4px 6px}
+#arabicBoard button:hover,#arabicBoard button:focus-visible{background:#e7f3ed;border-color:#307267}
+#arabicBoard bdi{font:24px/1.25 Tahoma,Arial,sans-serif}
+#arabicBoard b{font-size:14px}
+#arabicBoard .scriptKeys{display:grid;grid-template-columns:repeat(auto-fit,minmax(40px,1fr));gap:5px;margin:4px 0 12px}
+#arabicBoard .scriptPairs{display:grid;grid-template-columns:auto repeat(2,minmax(0,1fr));gap:5px;align-items:center;margin-bottom:12px}
+#arabicBoard .scriptPairs button{display:flex;flex-wrap:wrap;column-gap:8px;padding-inline:3px}
+#arabicBoard .scriptPairs small{font:12px/1.4 Consolas,monospace}
+#arabicBoard .joiningForms{flex-basis:100%;font-size:18px;line-height:1.5}
+#arabicBoard .scriptKeys[dir=ltr] button{flex-direction:column}
+#arabicBoard .scriptKeys small{color:#465d55;font:13px/1.3 Arial,sans-serif}
+#insertZwnj{border-style:dashed}
 #m1-bio{margin:.7em 0 1em;padding:14px;color:#213933;background:#f2f6f2;border:1px solid #becfc3;border-radius:8px;line-height:1.6;font-size:15px;scroll-margin-top:84px}
 #m1-bio :is(button,.bioCode,.bioCredit,#m1-nameState,.bioWhy,.bioConflict,.bioClue){font-size:14px}
 #m1-bio button{padding:.4em .78em;min-height:36px}

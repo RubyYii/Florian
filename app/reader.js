@@ -6,16 +6,32 @@ function setUpload(id,fn){$(id).onchange=guarded(async e=>{const files=Array.fro
 
 let sourceDocument,drawTicket=0;
 let book,index,sample=true,translations=[],summaries=[];
+let exercise=null;
 const names=window.Biography?.bind($,()=>book.pages[index]);
 if(!names)$('lookup').onclick=()=>notify('缺少人名查找程序。请重新下载完整项目。',true);
 $('text').addEventListener('input',()=>names?.reset());
+// The saved transcript stays in logical Unicode order, including embedded numbers and half-spaces.
+function scriptDirection(){
+ const field=$('text'),code=$('lang').value;
+ const language=code==='ara'?'ar':code==='fas'?'fa':'';
+ const first=field.value.match(/\p{L}/u)?.[0];
+ const arabicScript=first&&/\p{Script=Arabic}/u.test(first);
+ field.dir=arabicScript||(!first&&language)?'rtl':'auto';
+ field.lang=field.dir==='rtl'?language:'';
+}
+for(const k of ['raw','cross','first'])$(k).dir='auto';
+$('text').addEventListener('input',scriptDirection);
+$('lang').addEventListener('change',scriptDirection);
 const hints=[['5 月 3 日，北队离开石门。书记员记下，那座桥……〔下接第 13 页〕','记下离开石门的日期，桥的通行情况见下一页。'],['〔上接第 12 页〕……不允许马车通行。5 月 4 日黄昏，北队到达白榆渡。','行记将抵达时间记为 5 月 4 日黄昏。'],['5 月 6 日，北队在南驿。行记没有附路线图。','记录了当天所在地点。']];
 function start(b,isSample){
  document.querySelector('.readspread').classList.remove('dual');$('dual').textContent='原图与译文对照';$('dual').setAttribute('aria-pressed','false');$('paper').classList.remove('wide');book=clone(b);index=0;sample=isSample;
  if(sample)book.pages.forEach(p=>p.checked=false);
  translations=b.pages.map((p,i)=>sample?hints[i][0]:'');summaries=b.pages.map((p,i)=>sample?hints[i][1]:'');
  $('page').replaceChildren();book.pages.forEach(p=>opt($('page'),p.pdf-1,'PDF 第 '+p.pdf+' 页'));
- $('getsource').hidden=false;$('sourceLabel').textContent=sample?'虚构示例 · 自编译稿':'个人资料 · '+book.filename;$('reset').hidden=sample;render()
+ if(exercise?.sha256!==book.sha256)exercise=null;
+ if($('practice'))$('practice').hidden=!exercise;
+ rootEl('module1').classList.toggle('rtlPractice',!!exercise);
+ $('getsource').hidden=false;$('sourceLabel').textContent=sample?'虚构示例 · 自编译稿':exercise?'自编双栏练习 · 自编译稿':'个人资料 · '+book.filename;$('reset').hidden=sample;render()
 }
 function auditState(){
  const n=book.pages.filter(p=>p.checked).length;$('count').textContent='已对照 '+n+' / '+book.pages.length+' 页';
@@ -27,7 +43,7 @@ function render(){
  names?.showNotes();
  const p=book.pages[index];$('page').value=index;$('currentbook').textContent=book.key+'　《'+book.title+'》'+book.edition;
  $('printed').value=p.printed;$('text').value=p.text;$('raw').textContent=p.raw||'这一页没有可提取的文字。请对照原图转写，或先做 OCR。';
- $('tr').value=translations[index];$('sum').value=summaries[index];
+ scriptDirection();$('tr').value=translations[index];$('sum').value=summaries[index];
  $('prev').disabled=index===0;$('next').disabled=index===book.pages.length-1;
  $('cross').textContent=(index?'上一页末尾　'+book.pages[index-1].text.slice(-100)+'\n':'')+p.text+(index+1<book.pages.length?'\n下一页开头　'+book.pages[index+1].text.slice(0,100):'');
  $('variants').hidden=true;$('first').textContent=p.ocrSource||'本页未采用 OCR。';$('log').textContent=(p.corrections||[]).join('\n')||'暂无校勘记录。';$('contextwrap').open=false;$('ocrResult').hidden=true;$('ocrMsg').textContent='';pageHint();show();auditState();drawPage()
@@ -36,13 +52,21 @@ function pageHint(){
  const p=book.pages[index],next=book.pages[index+1]?.text||'',prev=book.pages[index-1]?.text||'';
  const test=(a,b)=>a && !/[.!?。！？]$/.test(a.trim())&&/^\s*(not\b|never\b|no\b|nicht\b|ne\b|pas\b|不|未|無|无)/i.test(b);
  const hint=!p.text.trim()?'没有提取到正文。请在原页上方选择识别语言，再点“识别本页 OCR”。':test(p.text,next)?'下一页以否定词开头。请连读两页，核对句意。':test(prev,p.text)?'本页开头可能否定上一页的内容，请连读。':'';
- $('warning').hidden=!hint;$('warning').textContent=hint
+ const tip=exercise&&!p.text.trim()?'已选好语言和栏序。点“识别本页 OCR”，再展开“核对练习原文”，逐行检查词形和年份。':hint;
+ $('warning').hidden=!tip;$('warning').textContent=tip
 }
 $('page').onchange=e=>{index=Number(e.target.value);render()};
 $('prev').onclick=()=>{if(index>0){index--;render()}};
 $('next').onclick=()=>{if(index+1<book.pages.length){index++;render()}};
 $('getsource').onclick=()=>original(book);
-$('reset').onclick=()=>{if(confirm('当前编辑不会自动保存。确定返回练习样本？')){sourceDocument=null;start(D.books[0],true);examplePaper()}};
+$('reset').onclick=()=>{
+ if(!confirm('当前编辑不会自动保存。确定返回练习样本？'))return;
+ if(exercise){
+  $('import').open=true;$('lang').value='eng';$('layout').value='auto';$('lang').dispatchEvent(new Event('change'));
+  history.replaceState(null,'',location.pathname+'#1')
+ }
+ sourceDocument=null;start(D.books[0],true);examplePaper()
+};
 for(const k of ['printed','text']) $(k).oninput=e=>{const p=book.pages[index];p[k]=e.target.value;p.checked=false;pageHint();auditState();$('cross').textContent=(index?'上一页末尾　'+book.pages[index-1].text.slice(-100)+'\n':'')+p.text+(index+1<book.pages.length?'\n下一页开头　'+book.pages[index+1].text.slice(0,100):'');show('原文或印页有变化，请重新核对。')};
 $('tr').oninput=e=>translations[index]=e.target.value;$('sum').oninput=e=>summaries[index]=e.target.value;
 $('approve').onclick=guarded(()=>{const p=book.pages[index];failIf(!p.checked&&p.text.includes('〔拟补'),'拟补未核实。请先核对原件，无法确认时标为〔缺〕。');failIf(!safe(p.text)||!safe(p.printed,40),'请填写转写和印页。无法确认印页时写“未标”，不要推算。');p.checked=!p.checked;auditState();show(p.checked?'已记录你的核对声明。系统没有判断文意。':'已撤回本页核对。')});
@@ -93,7 +117,7 @@ async function pdfData(buffer){
  read.onPassword=()=>read.destroy();
  return read.promise
 }
-setUpload('images',async files=>{
+async function imagesPDF(files){
  failIf(files.length>80||files.some(f=>!['image/jpeg','image/png'].includes(f.type))||files.reduce((n,f)=>n+f.size,0)>50*1024**2,'请一次选择 1–80 张 PNG / JPG，合计不超过 50 MiB。');
  const pdf=await PDFLib.PDFDocument.create();files.sort((a,b)=>a.name.localeCompare(b.name,undefined,{numeric:true}));
  pdf.setCreationDate(new Date(0));pdf.setModificationDate(new Date(0));
@@ -103,8 +127,9 @@ setUpload('images',async files=>{
   const page=pdf.addPage([image.width,image.height]);page.drawImage(image,{x:0,y:0,width:image.width,height:image.height})
  }
  const name=files[0].name.replace(/\.[^.]+$/,'')+(files.length>1?'等'+files.length+'页':'')+'.pdf';
- await openDirect([new File([await pdf.save()],name,{type:'application/pdf'})])
-});
+ return new File([await pdf.save()],name,{type:'application/pdf'})
+}
+setUpload('images',async files=>openDirect([await imagesPDF(files)]));
 setUpload('direct',openDirect);
 async function openDirect(files){
  const f=files[0];
@@ -138,9 +163,12 @@ $('dual').onclick=()=>{
 };
 $('wide').onclick=()=>$('paper').classList.toggle('wide')
 setupOCR($,()=>drawTicket,show,txt=>{const p=book.pages[index];p.ocrSource=txt;$('first').textContent=txt;p.corrections=(p.corrections||[]).filter(x=>x.startsWith('〔人名旁证'));$('log').textContent=p.corrections.join('\n');$('variants').hidden=true});
-function selection(){
+function selection(halfSpace=false){
  const t=$('text'),a=t.selectionStart,b=t.selectionEnd,src=t.value;
- failIf(a===b||b-a>90,'请先在原文转写中选中 1–90 个字符。看不清时可先输入〔缺〕。');
+ if(halfSpace){
+  const between=/(?=\p{L})\p{Script=Arabic}\p{M}*$/u.test(src.slice(0,a))&&/^(?=\p{L})\p{Script=Arabic}/u.test(src.slice(b));
+  failIf(!between||!/^[ \u00a0]?$/.test(src.slice(a,b)),'请在两个波斯语字母之间放置光标，或只选中它们之间的一个空格。');
+ }else failIf(a===b||b-a>90,'请先在原文转写中选中 1–90 个字符。看不清时可先输入〔缺〕。');
  return {a,b,src,fragment:src.slice(a,b),target:book.pages[index]}
 }
 function correct(s,after,why){
@@ -151,7 +179,7 @@ function correct(s,after,why){
  p.corrections.push('第 '+(s.a+1)+' 字起　'+s.fragment+' → '+after+'　'+why);
  $('log').textContent=p.corrections.join('\n');t.value=newText;t.dispatchEvent(new Event('input',{bubbles:true}));t.focus();t.setSelectionRange(s.a,s.a+after.length);$('variants').hidden=true
 }
-Alphabet.bind((text,mode)=>{try{correct(selection(),text,'人工对照 · '+mode)}catch(e){notify(e.message,true)}});
+Alphabet.bind((text,mode)=>{try{correct(selection(text==='\u200c'),text,'人工对照 · '+mode)}catch(e){notify(e.message,true)}});
 $('missing').onclick=guarded(()=>correct(selection(),'〔缺〕','人工标记缺字'));
 $('repair').onclick=guarded(()=>{
  const s=selection(),prev=book.pages[index-1]?.text||'',next=book.pages[index+1]?.text||'';
@@ -189,6 +217,57 @@ window.Reader={
   return ()=>{sourceDocument=doc;start(d.book,d.sample);book=clone(d.book);index=d.index;translations=d.translations;summaries=d.summaries;render()}
  },pdfData
 };
-examplePaper();
+// The practice links open a new reading desk. The reference is separate from the blank
+// transcript and the raster-only PDF. Only an explicit click can run the OCR engine.
+async function practice(code){
+ const current=book,initial=JSON.stringify(Reader.snapshot());
+ const fa=code==='fas',title=fa?'现代波斯语':'现代标准阿拉伯语';
+ const rows=fa
+  ?[['در کتابخانه','کتابی درباره تهران می‌خوانم','سال چاپ ۱۴۰۵'],['در موزه','نقشه ایران را می‌بینم','سال نقشه ۱۳۲۰']]
+  :[['في المكتبة','أقرأ كتابا عن القاهرة','سنة النشر ٢٠٢٦'],['في المتحف','أنظر إلى خريطة مصر','تاريخ الخريطة ١٩٣٥']];
+ const canvas=document.createElement('canvas');canvas.width=1440;canvas.height=610;
+ const ctx=canvas.getContext('2d');ctx.fillStyle='white';ctx.fillRect(0,0,1440,610);
+ ctx.direction='rtl';ctx.textAlign='right';ctx.fillStyle='#141414';ctx.font='54px Arial';
+ rows.forEach((col,i)=>col.forEach((line,j)=>ctx.fillText(line,1390-i*720,123+169*j,635)));
+ const blob=await new Promise(resolve=>canvas.toBlob(resolve));
+ failIf(!blob,'无法生成练习页。');
+ const file=await imagesPDF([new File([blob],code+'-practice.png',{type:'image/png'})]);
+ const data=await file.arrayBuffer(),sha256=await digest(data),doc=await pdfData(data);
+ if(book!==current||initial!==JSON.stringify(Reader.snapshot())){if(sample)await examplePaper();return}
+ const b={key:'DEMO-'+code.toUpperCase(),title,edition:'自编双栏练习',category:'自编练习',filename:file.name,sha256,
+   pages:[{pdf:1,printed:'未标',raw:'',text:'',checked:false}]};
+ checkBook(b,false);originals.set(sha256,file);sourceDocument=doc;exercise=b;
+ $('import').open=false;
+ $('layout').value='columns';$('top').value=0;$('mid').value=50;
+ $('lang').value=code;$('lang').dispatchEvent(new Event('change'));
+ $('reference').lang=fa?'fa':'ar';
+ const lines=rows.flat();
+ function compare(){
+  if(!exercise)return;
+  const value=$('text').value||(!$('ocrResult').hidden?$('ocrText').value:'');
+  const source=$('text').value?'转写':'识别候选';
+  const normalize=str=>str.replace(/[\u200e\u200f\u061c]/g,'').trim();
+  const actual=value.split('\n').map(normalize).filter(Boolean);
+  const note=$('practiceHint');
+  const aligned=actual.length===lines.length;
+  note.textContent=!value?'这是排印练习页用的原文，供识别后对照。':!aligned?'当前'+source+'的行数与原文不同，请核对分栏、断行和漏行。':lines.every((l,i)=>l===actual[i])?'当前'+source+'与六行练习原文相符。':'底色标出与当前'+source+'不同的原文行，请回看影像。';
+  $('reference').replaceChildren();
+  lines.forEach((line,i)=>{
+   if(i)$('reference').append(i===3?'\n\n':'\n');
+   $('reference').append(aligned&&actual[i]!==line?el('mark',line):line)
+  });
+ }
+ $('practice').ontoggle=compare;
+ $('text').addEventListener('input',compare);
+ const observer=new MutationObserver(()=>{if(!exercise)observer.disconnect();else if($('practice').open)compare()});
+ observer.observe($('ocrMsg'),{childList:true});
+ compare();
+ start(b,false);
+ $('tr').value=translations[0]=fa?'右栏　我在图书馆读一本关于德黑兰的书。出版年份为伊朗历 1405 年。\n左栏　我在博物馆看一幅伊朗地图。地图年份为伊朗历 1320 年。':'右栏　我在图书馆读一本关于开罗的书。出版年份为 2026 年。\n左栏　我在博物馆看一幅埃及地图。地图年份为 1935 年。';
+}
+const demo=new URLSearchParams(location.search).get('demo');
+if($('practice')&&['ara','fas'].includes(demo)&&(!location.hash||location.hash==='#1')){
+ practice(demo).catch(()=>{if(sample)examplePaper();notify('练习页载入失败，请重新打开。',true)})
+}else examplePaper();
 
 })();

@@ -1,0 +1,110 @@
+{
+  "provider": "University and City Library Cologne",
+  "shelfmark": "AP4130-2.1839",
+  "manifest": "https://api-digital.ub.uni-koeln.de/iiif/presentation/retro_2488087-5_023764/manifest",
+  "rights": "http://creativecommons.org/publicdomain/mark/1.0/",
+  "items": [
+    {
+      "file": "contents.jpg",
+      "label": "Spalte III-IV",
+      "url": "https://api-digital.ub.uni-koeln.de/iiif/image/retro_2488087-5_023764-00000001/full/full/0/default.jpg",
+      "sha256": "76fffb448149166ef1f1fbcd9b130fc81d0b88c79ba70899635a751286b1d29d"
+    },
+    {
+      "file": "2081.jpg",
+      "label": "Spalte 2081-2082",
+      "url": "https://api-digital.ub.uni-koeln.de/iiif/image/retro_2488087-5_023764-00001044/full/full/0/default.jpg",
+      "sha256": "19fe61447151930ee41db62ae14b287f2c8ff555787912fb550f3ce3ea2a7f6e"
+    },
+    {
+      "file": "s-2081.jpg",
+      "label": "Spalte 2081-2082",
+      "url": "https://api-digital.ub.uni-koeln.de/iiif/image/retro_2488087-5_023764-00001044/full/238,/0/default.jpg",
+      "sha256": "ca04644b05b2d1cc4a88bb5665d026be6c4cc022ea0dffa0aed112cc567fb084"
+    },
+    {
+      "file": "2083.jpg",
+      "label": "Spalte 2083-2084",
+      "url": "https://api-digital.ub.uni-koeln.de/iiif/image/retro_2488087-5_023764-00001045/full/full/0/default.jpg",
+      "sha256": "969feda9e3229bfb451aeba45232d54048303ddb3c2650cf64b4721605037bec"
+    },
+    {
+      "file": "s-2083.jpg",
+      "label": "Spalte 2083-2084",
+      "url": "https://api-digital.ub.uni-koeln.de/iiif/image/retro_2488087-5_023764-00001045/full/238,/0/default.jpg",
+      "sha256": "503b0ca255f296902dd5b2bcd9fcd16d56d90124ae258cdcb47279efcd498da8"
+    },
+    {
+      "file": "2085.jpg",
+      "label": "Spalte 2085-2086",
+      "url": "https://api-digital.ub.uni-koeln.de/iiif/image/retro_2488087-5_023764-00001046/full/full/0/default.jpg",
+      "sha256": "e78b08773b9d6ccf48fbe8e2957a33349b403de43d11947bfe2b80165a0a65c0"
+    },
+    {
+      "file": "s-2085.jpg",
+      "label": "Spalte 2085-2086",
+      "url": "https://api-digital.ub.uni-koeln.de/iiif/image/retro_2488087-5_023764-00001046/full/238,/0/default.jpg",
+      "sha256": "62eae8637b1539c762094306cfe8216de8be481a0ba122511c1e1fe51f51f125"
+    },
+    {
+      "file": "2087.jpg",
+      "label": "Spalte 2087-2088",
+      "url": "https://api-digital.ub.uni-koeln.de/iiif/image/retro_2488087-5_023764-00001047/full/full/0/default.jpg",
+      "sha256": "006bf10f7711949f4d70f6e4e59fde2fe40806bce44e518cfd3855cca82db5a5"
+    },
+    {
+      "file": "s-2087.jpg",
+      "label": "Spalte 2087-2088",
+      "url": "https://api-digital.ub.uni-koeln.de/iiif/image/retro_2488087-5_023764-00001047/full/238,/0/default.jpg",
+      "sha256": "341855f06640b02585a75743f9225b698e5a60b52c29d69cefc267da30b22eb4"
+    },
+    {
+      "file": "2089.jpg",
+      "label": "Spalte 2089-2090",
+      "url": "https://api-digital.ub.uni-koeln.de/iiif/image/retro_2488087-5_023764-00001048/full/full/0/default.jpg",
+      "sha256": "65a575b7ab1d5e337de2ccd6ebabf6e25ae0bcd77aacf8037f91f6d594cc103c"
+    },
+    {
+      "file": "s-2089.jpg",
+      "label": "Spalte 2089-2090",
+      "url": "https://api-digital.ub.uni-koeln.de/iiif/image/retro_2488087-5_023764-00001048/full/238,/0/default.jpg",
+      "sha256": "ca19277d308647a43e8d4a7c598502e0f20609d2ac6144fb4220cd6740fedd30"
+    },
+    {
+      "file": "2091.jpg",
+      "label": "Spalte 2091-2092",
+      "url": "https://api-digital.ub.uni-koeln.de/iiif/image/retro_2488087-5_023764-00001049/full/full/0/default.jpg",
+      "sha256": "c95ed4172c8d1172a786f1e48dd5847cb295dc458ef91282646d1efda1107026"
+    },
+    {
+      "file": "s-2091.jpg",
+      "label": "Spalte 2091-2092",
+      "url": "https://api-digital.ub.uni-koeln.de/iiif/image/retro_2488087-5_023764-00001049/full/238,/0/default.jpg",
+      "sha256": "6b11e862864af6e64153432339147d110c46b0bd9e9da9f909f559590a0aa2f6"
+    },
+    {
+      "file": "2093.jpg",
+      "label": "Spalte 2093-2094",
+      "url": "https://api-digital.ub.uni-koeln.de/iiif/image/retro_2488087-5_023764-00001050/full/full/0/default.jpg",
+      "sha256": "f3959feeed08472b2eb307c3aecc91abab09520deff1dd1df83c93839cfc900c"
+    },
+    {
+      "file": "s-2093.jpg",
+      "label": "Spalte 2093-2094",
+      "url": "https://api-digital.ub.uni-koeln.de/iiif/image/retro_2488087-5_023764-00001050/full/238,/0/default.jpg",
+      "sha256": "a3c8ca0a884a1004b5b1ed856e6f3389dcf0203575ab1c1e1f75931f1921980e"
+    },
+    {
+      "file": "2095.jpg",
+      "label": "Spalte 2095-2096",
+      "url": "https://api-digital.ub.uni-koeln.de/iiif/image/retro_2488087-5_023764-00001051/full/full/0/default.jpg",
+      "sha256": "92b760b174d73a46c5b2db0661b91e1577a8f3448d60b014a8b29420fa0efc46"
+    },
+    {
+      "file": "s-2095.jpg",
+      "label": "Spalte 2095-2096",
+      "url": "https://api-digital.ub.uni-koeln.de/iiif/image/retro_2488087-5_023764-00001051/full/238,/0/default.jpg",
+      "sha256": "5ad3368fe07d1a85eb1366ee785822a9e19a8faf7a995b4c6dd459cdba5aa5df"
+    }
+  ]
+}

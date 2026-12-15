@@ -24,7 +24,9 @@
 | [查证](https://rubyyii.github.io/Florian/打开工坊.html#2) | 原词与页码检索、不同版本对读、原 PDF 与相邻页 | 语义和上下文由读者判断，冲突不自动消解 |
 | [战阵与地图](https://rubyyii.github.io/Florian/打开工坊.html#3) | 四渡赤水三维跟拍、垓下相对阵位、多方对比、自选地图、Three.js 地形与假设 | 无位置依据只看文字，不计算没有来源的量，不把假设当作史料 |
 
-本机 OCR 包括德语、拉丁语、意大利语、俄语、法语、挪威语、荷兰语、波兰语、西班牙语、葡萄牙语、日语和英语等。提供 Fraktur 和部分字系对读，不能保证识别花体、连笔手稿和污损。参考资料按语言列出，区分机构字表、学术规范、历史字样和阅读教材。
+本机 OCR 包括德语、拉丁语、意大利语、俄语、法语、挪威语、荷兰语、波兰语、西班牙语、葡萄牙语、日语、英语、阿拉伯语和波斯语等。提供 Fraktur 和部分字系对读，不能保证识别花体、连笔手稿和污损。参考资料按语言列出，区分机构字表、学术规范、历史字样和阅读教材。
+
+双栏练习可选[现代标准阿拉伯语 · 埃及书面材料](https://rubyyii.github.io/Florian/打开工坊.html?demo=ara#1)或[现代波斯语 · 伊朗](https://rubyyii.github.io/Florian/打开工坊.html?demo=fas#1)。点 **识别本页 OCR**，展开 **核对练习原文** 检查文字和年份。自编样张用于演示，实际可能漏行或读错数字。校读自己的扫描页时，选对应语言和 **双栏 · 先右后左**。字形面板可逐字比对两套数字、Kaf 和 Yeh，并在波斯语词中插入半空格。
 
 ## 看一次渡河，核对两份记载
 
@@ -39,6 +41,8 @@
 每渡可比对四条材料。在土城、太平渡、茅台、二郎滩一带分别取景。人物与现代山地共用长度单位，人物模型高约 1.7 米。河谷里用箭头指示方向，比例尺对应画面中心。四个镜头独立切换，不连成路线。没有依据的具体渡口、编组、人数与轨迹均不作为史实。**继续制作** 可导出所选版本的 MapStage 分镜与地名，另有固定年表版的剪辑素材和 [图层使用说明](https://rubyyii.github.io/Florian/使用帮助.html#river-export)。
 
 ## 模糊人名怎么查
+
+打开[《哈勒年鉴》德中对读](https://rubyyii.github.io/Florian/halle.html)，点 [E. Meyen](https://rubyyii.github.io/Florian/halle.html#meyen) 查人物资料和署名，点 [2081–2096](https://rubyyii.github.io/Florian/halle.html#2081) 读八张原刊。可用方向键翻图，按 Esc 返回。离线版直接打开 `halle.html`，保留它旁边的 app 和示例目录。
 
 在[校读页](https://rubyyii.github.io/Florian/打开工坊.html#1)双击转写里的德文姓氏，或点 **查德国人名** 输入 `E. Meyen`。点候选旁的 **官网条目** 或 **GND** 核对身份。原索引之外单独补录了 [Eduard Meyen](https://www.deutsche-biographie.de/gnd136929834.html)。近似拼写如 `Meyer` 需要另查。没有命中时可按输入的拼写去官网搜。
 
