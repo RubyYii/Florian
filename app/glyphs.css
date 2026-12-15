@@ -1,0 +1,182 @@
+/* 字形对照。所有字体本地加载，外链由读者选择。 */
+.gx,.proof-desk{--ink:#153f37;--mid:#50655e;--rust:#933f24;--rule:#d6ddd4;--ivory:#fcfbf6;--sea:#eef4ef;--ser:Georgia,"Noto Serif CJK SC","Songti SC",SimSun,serif;color:var(--ink);font:15px/1.6 system-ui,"Microsoft YaHei",sans-serif;overflow-wrap:anywhere;text-align:left}
+.gx *,.proof-desk *{box-sizing:border-box}
+.gx :is(h2,h3,p),.proof-desk :is(h3,p){margin:0;color:inherit;letter-spacing:normal}
+.gx [hidden],.proof-desk [hidden]{display:none!important}
+.gx :is(button,select,input),.proof-desk :is(button,select,input){border:1px solid #b3c4b9;border-radius:5px;max-width:100%;min-width:0;background:#fff;color:var(--ink);font:inherit;font-size:14px;min-height:38px;padding:7px 10px;line-height:1.5;cursor:pointer;box-shadow:none}
+.gx :is(button,select,input,a,summary):focus-visible,.proof-desk :focus-visible{outline:3px solid #b46b1d;outline-offset:2px}
+.gx button:hover,.proof-desk button:hover{background-color:#edf4ee;border-color:#3c725e}
+.gx-title,.gx-name,.gx-fields,.gx-tabs,.gx-tools,.gx-nav,.pr-row{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.gx-title{justify-content:space-between;margin-bottom:12px}.gx-name{gap:14px}
+.gx-native{font:italic 22px/1.4 Georgia,serif;color:var(--mid)}
+.gx-tag,.gx-model,.gx-kind{font-size:13px;color:var(--mid)}
+.gx-tag{font-variant-numeric:tabular-nums;letter-spacing:.09em}
+.gx h2{font:600 28px/1.4 var(--ser)}
+.gx-nav{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:1px;background:#cfdbd2;border-block:1px solid #cfdbd2}
+.gx-nav button{border-radius:0;border:0;font-weight:500;padding:10px 3px;white-space:nowrap}
+.gx .gx-nav button[aria-pressed=true],.gx-tools .gx-action:first-child,.proof-desk .pr-go{background:var(--ink);color:#fff;border-color:var(--ink)}
+.gx-tools .gx-action:first-child:hover,.proof-desk .pr-go:hover{background:#245c4e}
+.gx-fields{padding-block:15px}.gx-fields input[type=search]{flex:1 1 13em;background:white;padding:8px 12px;border:1px solid #b3c4b9;font-size:15px;cursor:text}
+.gx:not(.gx-mini) #refLanguage{display:none}
+.gx-main{display:grid;grid-template-columns:minmax(0,1fr) 304px;gap:26px;align-items:start}
+.gx-aside,.gx-work{min-width:0}
+.gx-aside{padding:16px 20px 19px;background:var(--ivory);border:1px solid var(--rule);border-top:3px solid var(--ink)}
+.gx-tabs{gap:18px;border-bottom:1px solid var(--rule);padding:0;row-gap:3px;margin:0 0 12px}
+.gx-tabs button{background:none;border:0;border-bottom:3px solid transparent;border-radius:0;padding:3px 0 8px;font-size:15px;min-height:34px}
+.gx-tabs button[aria-pressed=true]{border-bottom-color:var(--rust);font-weight:bold;color:var(--rust);background:none}
+.gx-list{display:grid;grid-template-columns:minmax(0,1fr);align-items:stretch;gap:0 22px}
+.gx-list.gx-focus{grid-template-columns:repeat(2,minmax(0,1fr))}
+.gx-block{min-width:0;padding:10px 0 16px}
+.gx-focus .gx-block{border-bottom:1px solid var(--rule)}
+.gx h3,.proof-desk h3{font:650 15px/1.4 system-ui,"Microsoft YaHei",sans-serif;margin:0 0 9px}
+.gx-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(64px,1fr));gap:6px}
+.gx-focus .gx-grid{display:flex;flex-wrap:wrap}
+.gx-grid .gx-key{display:flex;flex-direction:column;place-content:center;align-items:center;position:relative;padding:3px;background:#fff;border-color:#cdd9d1;min-height:75px;overflow:visible;color:#112d27}
+.gx-focus .gx-key{min-width:46px;flex:1 1 45px;max-width:90px}
+.gx-key[aria-pressed=true]{background:#e6f0e8;border-color:#26614e;box-shadow:inset 0 0 0 1px #26614e}
+.gx-form{font:400 36px/1.3 serif;font-synthesis:none;letter-spacing:0;white-space:pre;display:inline-block;color:#162e29;overflow-wrap:normal}
+.gx-form.gx-long{font-size:24px}
+.gx-form[data-face=PenK],.gx-form[data-face=PenS]{line-height:1.42}
+.gx-out{font:16px/1.4 Georgia,Antiqua,"Yu Mincho",serif;color:#743e25;white-space:pre}
+.gx-star{position:absolute;right:4px;top:0;color:var(--rust);font-size:12px}
+.gx-jbase{font-size:12px;color:var(--mid)}
+.gx-kana .gx-key{min-width:65px}
+.gx p.gx-hint,.gx-legend,.gx p.gx-legend,.gx-live,.pr-small{font-size:13px;color:var(--mid);line-height:1.7;margin-top:8px}
+.gx-enlarge{display:flex;align-items:center;justify-content:center;gap:20px;min-height:100px}
+.gx-enlarge .gx-form{font-size:74px;line-height:1.45}
+.gx-enlarge .gx-form.gx-long{font-size:50px}
+.gx-enlarge .gx-value{font:36px/1.3 Georgia,Antiqua,serif;color:var(--rust)}
+.gx-arrow{color:#7c887d}
+.gx-more{text-align:center;display:grid;gap:5px;color:var(--mid);font-size:13px}
+.gx-uc{font:12px/1.6 Consolas,monospace}
+.gx-tools{margin:12px 0 6px;justify-content:center}
+.gx-tools .gx-action{min-width:76px;font:15px/1.4 system-ui,KanaJP,Antiqua,sans-serif}
+.gx-live:not(:empty){text-align:center;color:var(--ink)}
+.gx-examples,.gx-links{border:0;border-top:1px solid var(--rule);margin:15px 0 0;padding:14px 0 0}
+.gx-eg{display:grid;grid-template-columns:minmax(0,1fr) 18px minmax(0,1fr);align-items:center;column-gap:6px;padding:4px 0}
+.gx-eg .gx-form,.gx-eg .gx-form.gx-long{font-size:23px;line-height:1.5}
+.gx-eg small{grid-column:1/-1;font:12px/1.5 system-ui,"Microsoft YaHei",sans-serif;color:var(--mid)}
+.gx-read{color:#784632;font:17px/1.4 Georgia,Antiqua,serif}
+.gx-eg .gx-form[data-face=KanaJP]{font-size:28px}
+.gx-links summary{cursor:pointer;font-size:14px;font-weight:600}
+.gx .gx-ref{display:flex;flex-wrap:wrap;gap:2px 12px;align-items:baseline;padding:10px 0;color:#824324;font-size:14px;line-height:1.65;text-decoration-thickness:1px;text-underline-offset:3px;word-break:normal}
+.gx-ref+.gx-ref{border-top:1px solid var(--rule)}
+.gx-ref .gx-kind{min-width:58px;text-decoration:none}
+.gx-empty{padding:2em 0}
+.gx.gx-mini{font-size:14px;container-type:inline-size}
+.gx-mini .gx-main{display:flex;flex-direction:column-reverse;gap:8px;align-items:stretch}
+.gx-mini .gx-aside{padding:7px 10px;background:#fbfaf5;border-top-width:1px}
+.gx-mini .gx-enlarge{min-height:54px}
+.gx-mini .gx-enlarge .gx-form{font-size:42px}.gx-mini .gx-enlarge .gx-value{font-size:25px}
+.gx-mini .gx-more{display:flex;gap:4px 10px;flex-wrap:wrap;justify-content:center}
+.gx-mini .gx-aside .gx-examples,.gx-mini .gx-aside .gx-links{display:none}
+.gx-mini .gx-fields{gap:6px;padding:9px 0}
+.gx-mini .gx-fields :is(input,select){font-size:14px;min-height:36px;flex:1 1 106px;padding:6px}
+.gx-mini .gx-list{max-height:354px;overflow:auto;scrollbar-gutter:stable;overscroll-behavior:contain;padding:2px 3px}
+.gx-mini .gx-grid{grid-template-columns:repeat(auto-fill,minmax(53px,1fr))}
+.gx-mini .gx-key{min-height:67px}.gx-mini .gx-form{font-size:30px}
+.gx-mini .gx-form.gx-long{font-size:22px}
+.gx-mini .gx-focus{grid-template-columns:1fr}
+.gx-mini .gx-tools{margin:4px 0}
+.gx-mini .gx-tabs{column-gap:13px;margin:4px 0}
+.gx-mini .gx-tabs button{font-size:14px;padding:4px 0}
+.gx-mini .gx-detail .gx-hint{margin:3px 0;font-size:12px;text-align:center}
+.gx-mini .gx-block{padding:7px 0}
+.gx-mini .gx-kana .gx-key{min-width:50px}
+.gx-mini .gx-legend{font-size:12px}
+@media(min-width:851px){.gx:not(.gx-mini) .gx-detail{position:relative}.gx:not(.gx-mini) .gx-aside{position:sticky;top:12px}}
+@media(max-width:1030px){.gx-nav{grid-template-columns:repeat(6,minmax(0,1fr))}.gx-list.gx-focus{grid-template-columns:1fr}}
+@media(max-width:850px){
+ .gx-main{display:flex;flex-direction:column;gap:12px;align-items:stretch}
+ .gx-aside{display:contents}.gx-detail{order:-1;border:1px solid var(--rule);padding:6px 10px;background:var(--ivory)}
+ .gx-mini .gx-aside{display:block}.gx-mini .gx-detail{border:0;padding:0}
+ .gx-enlarge{min-height:62px}.gx-enlarge .gx-form,.gx-enlarge .gx-form.gx-long{font-size:44px}
+ .gx-more{display:flex;flex-wrap:wrap;justify-content:center;gap:4px 10px}
+ .gx-tools{margin:6px 0 3px}.gx-model{font-size:12px}
+ .gx-fields{padding:10px 0;gap:5px}.gx-fields select{flex:1 1 120px}
+ .gx-nav button{font-size:13px;min-height:38px;padding:6px 2px}
+ .gx h2{font-size:23px}.gx-native{font-size:19px}.gx-tabs{gap:4px 14px}
+ .gx-tabs button{font-size:14px}.gx-list{scrollbar-gutter:auto}
+ .gx-mini .gx-list{max-height:295px}
+}
+#alphabet{margin:10px 0;scroll-margin-top:76px}#alphabet>summary{font-weight:600}
+#chart:not([hidden]){display:block;max-width:100%;max-height:450px;object-fit:contain}
+.proof-desk{padding:12px 0;border-top:1px solid var(--rule);margin-top:12px;max-width:100%}
+.proof-desk .pr-panel{background:#f7f8f2;border:1px solid var(--rule);padding:12px;margin-top:10px;border-radius:6px}
+.proof-desk .pr-small{font-size:13px;margin:6px 0}
+.pr-panel>details{border-block:1px solid var(--rule);padding:9px 0;margin:10px 0}
+.pr-panel>details b{display:block;font-size:14px}.pr-panel textarea{width:100%;resize:vertical;display:block}
+.pr-panel>details button{margin:4px 0 12px}
+.pr-panel .pr-row{row-gap:6px;margin:6px 0}
+.pr-panel .pr-row select,.pr-panel .pr-row input[type=search]{flex:1 1 106px;font-size:14px;padding:6px}
+.pr-list{display:flex;flex-wrap:wrap;align-items:center;gap:5px}
+.pr-list button{font:15px/1.45 Georgia,Antiqua,serif;padding:5px 7px;overflow-wrap:anywhere;min-height:32px}
+.pr-list button[aria-pressed=true]{background:#dbeadf;border-color:#275948;box-shadow:inset 0 0 0 1px #275948}
+.pr-list .pr-row{gap:6px;margin:0}.pr-list .pr-row button{min-width:34px;font-size:18px;line-height:1}
+.pr-detail{background:white;padding:12px 14px;border-block:1px solid var(--rule);margin-block:12px}
+.pr-detail .pr-ink{display:block;width:auto;min-width:min(170px,100%);height:90px;max-width:100%;margin:6px auto;object-fit:contain;object-position:center}
+.pr-readings{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));text-align:center;gap:6px}
+.pr-readings>div{background:#f6f4ea;line-height:1.55;padding:6px}
+.pr-readings strong{display:block;font:500 20px/1.45 Georgia,Antiqua,serif}
+.pr-context{padding:10px 0;font:16px/1.5 Georgia,Antiqua,serif;white-space:pre-wrap}
+.pr-band{display:flex;gap:12px;flex-wrap:wrap;align-items:center;border-top:1px solid var(--rule);padding:7px 0}
+.pr-band>div{display:flex;flex-direction:column;text-align:center;min-width:32px}
+.pr-band>div span:last-child{color:var(--rust);font:16px/1.3 Georgia,Antiqua,serif}
+.pr-examples{font-size:13px;padding:4px 0 9px}
+.pr-samples{display:grid;grid-template-columns:repeat(auto-fill,minmax(115px,1fr));gap:8px;margin-top:8px}
+.pr-samples>div{display:grid;place-items:center;padding:3px;border:1px solid var(--rule);border-radius:4px}
+.pr-samples canvas{width:100%;height:48px;object-fit:contain}
+.pr-samples small{font:15px/1.5 Georgia,Antiqua,serif}
+.pr-edit{display:flex;align-items:center;gap:8px;margin-top:8px}
+.pr-edit input{min-width:0;width:1px;flex:1;font-family:Georgia,Antiqua,serif}
+.pr-edit button{white-space:nowrap}
+#m1-proof .pr-ink{height:96px;max-height:115px;width:100%;border:0;background:white;object-fit:contain}
+#m1-proof .pr-row :is(select,input){min-width:0}
+#m1-proof .pr-detail .pr-samples canvas{max-width:100%;object-fit:contain;min-width:0}
+#m1-proof .pr-detail .pr-samples>div{min-width:0}
+.proof-desk button:disabled{opacity:.6;cursor:default}
+.gx-mini .gx-more .gx-uc{font-size:12px}
+.gx-mini .gx-tools button{max-width:100%;min-height:32px}
+.gx-mini .gx-list.gx-focus{grid-template-columns:1fr}
+.gx-mini .gx-tabs button{border-radius:0}
+.gx .gx-key .gx-form,.proof-desk .pr-band .gx-form{letter-spacing:0}
+.gx-mini .gx-fields input[type=search]{min-width:110px}
+@media(max-width:550px){.pr-panel .pr-row select{max-width:100%}.proof-desk .pr-panel{padding:8px}.pr-detail{padding:10px}.pr-list button{padding:7px}.gx-mini .gx-tabs{column-gap:9px}.gx-mini .gx-grid{grid-template-columns:repeat(auto-fill,minmax(50px,1fr))}}
+#m1-text,#m1-raw,#m1-first,#m1-log,#m1-cross,#m1-ocrText,#m1-ocrCompare{font-family:KanaJP,Georgia,"Times New Roman",Antiqua,"Microsoft YaHei",sans-serif}
+.gx-inline-kana{vertical-align:middle;line-height:1}
+.gx-mini .gx-fields input[type=search]{flex-basis:100%}
+.gx .gx-key[aria-pressed=true]:hover{color:var(--ink);background:#e6f0e8}
+.gx-actions:hover,.gx .gx-nav button[aria-pressed=true]:hover{color:white;background:var(--ink)}
+
+
+
+/* 17 语种。只在字表内控制文字方向，按字符所属语种显示。 */
+.gx-nav{grid-template-columns:repeat(9,minmax(0,1fr));background:transparent;border:0;gap:2px}
+.gx .gx-nav button{background:#f0f4ef;line-height:1.3;padding:8px 3px}
+.gx .gx-nav button:hover{background:#d7e6dc}
+.gx .gx-nav button[aria-pressed=true]{background:var(--ink);color:white}
+.gx :is(.gx-out,.gx-value,.gx-insert,.gx-read,.gx-form,.gx-native){unicode-bidi:isolate}
+.gx :is(.gx-out,.gx-value,.gx-insert):lang(ar),.gx :is(.gx-out,.gx-value,.gx-insert):lang(fa){font-family:NaskhAR,serif}
+.gx :is(.gx-out,.gx-value,.gx-insert):lang(ko),.gx .gx-native:lang(ko){font-family:PrintKO,"Malgun Gothic",sans-serif}
+.gx :is(.gx-out,.gx-value,.gx-insert):lang(el){font-family:PrintEL,serif}
+.gx:is([data-gx-lang=chi]) :is(.gx-out,.gx-value,.gx-insert){font-family:KaiCN,serif}
+.gx :is(.gx-native:lang(ar),.gx-native:lang(fa)){font:26px/1.5 NaskhAR,serif}
+.gx-grid .gx-key .gx-form[data-face=NastaliqFA]{font-size:25px;line-height:2.15}
+.gx-grid .gx-key .gx-form[data-face=NaskhAR]{line-height:1.6}
+.gx-grid .gx-key .gx-form.gx-zwnj,.gx-enlarge .gx-form.gx-zwnj{font:15px/2 system-ui,sans-serif!important;letter-spacing:0}
+.gx .gx-has-zwnj .gx-value{font:16px/1.5 Consolas,monospace}
+.gx-eg .gx-form[data-face=NastaliqFA]{font-size:18px;line-height:2.5}
+.gx-enlarge .gx-form[data-face=NastaliqFA]{font-size:51px;line-height:2}
+.gx-joining{display:flex;justify-content:space-evenly;gap:3px;padding:5px 0 7px;border-block:1px solid var(--rule);margin-top:9px}
+.gx-joining>div{display:flex;gap:3px;align-items:center;flex-direction:column;min-width:0}
+.gx-joining .gx-form,.gx-joining .gx-form.gx-long,.gx-mini .gx-joining .gx-form.gx-long{font-size:27px;line-height:2}
+.gx-joining .gx-form[data-face=NastaliqFA]{font-size:22px;line-height:2.1}
+.gx-joining small{color:var(--mid);font-size:12px}
+.gx :is(.gx-out,.gx-insert):lang(ar),.gx :is(.gx-out,.gx-insert):lang(fa){font-size:21px}
+.gx .gx-value:lang(ar),.gx .gx-value:lang(fa){font-size:37px}
+.gx-grid .gx-key .gx-out{height:auto}
+.gx .gx-key .gx-out:lang(ko){line-height:1.65}
+.gx-grid .gx-key .gx-form.gx-long:lang(el){font-size:25px}
+@media(max-width:1030px){.gx-nav{grid-template-columns:repeat(6,minmax(0,1fr))}}
+@media(max-width:550px){.gx-nav{grid-template-columns:repeat(4,minmax(0,1fr))}.gx-joining .gx-form{font-size:23px}.gx .gx-nav button{font-size:13px;padding:6px 2px}}
+@media(max-width:370px){.gx-nav{grid-template-columns:repeat(3,minmax(0,1fr))}}

@@ -3,10 +3,10 @@
  const $=rootEl,enc=new TextEncoder(),max=320*1024**2;
  let dirty=false,rev=0,working=false;
  const status=(s,bad=false)=>{$('projectMsg').textContent=s;$('projectMsg').classList.toggle('error',bad)};
- window.changed=()=>{dirty=true;rev++;status('有未保存的更改，请保存项目后再关闭。')};
+ window.changed=()=>{dirty=true;rev++;window.ReviewLocal?.schedule();status('有未保存的更改，请保存项目后再关闭。')};
  addEventListener('beforeunload',e=>{if(dirty){e.preventDefault();e.returnValue=''}});
  document.addEventListener('input',e=>{
-  if(e.target.closest('main section')&&!e.target.closest('#designer,#m1-bio,#chishuiStory,#campaign')&&e.target.type!=='file'&&!['m2-q','m1-lang','m1-layout','m1-top','m1-mid'].includes(e.target.id))changed()
+  if(e.target.closest('main section')&&!e.target.closest('#transcriptBoard,#m1-notes,#m1-review,#rc-check,#rc-local,#m1-ink,#m1-proof,#designer,#m1-bio,#chishuiStory,#campaign,#m1-curveTools,#m1-batchCurve')&&e.target.type!=='file'&&!['m2-q','m1-lang','m1-layout','m1-top','m1-mid'].includes(e.target.id))changed()
  });
  document.addEventListener('click',e=>{if(e.target.closest('#m1-approve,#m1-send,#m1-reset,#m2-toMap,#m2-reset,#m3-reset,#m3-addEvent,#m3-popEvent,#m3-house,#m3-undoHouse,#m3-clear,#m3-whatif,#m3-baseMode'))changed()});
  function file(b){return originals.get(b.sha256)||((D.books.find(v=>v.sha256===b.sha256&&v.key===b.key))?new Blob([bytes(D.files[b.key])],{type:'application/pdf'}):null)}
@@ -14,12 +14,12 @@
   failIf(!d?.reader?.book||!Array.isArray(d?.shelf?.books)||!d.shelf.books.length||d.shelf.books.length>32||!d.atlas,'项目缺少书架、校读原件或地图。');
   const list=[d.reader.book,...d.shelf.books];list.forEach((b,i)=>checkBook(b,i!==0));return list
  }
- function validFile(f){return !!f&&Number.isInteger(f.size)&&f.size>0&&f.size<=50*1024**2}
+ function validFile(f){return !!f&&Number.isInteger(f.size)&&f.size>0&&f.size<=150*1024**2}
  async function bundle(){
-  const data={tab:+location.hash.slice(1)||1,reader:Reader.snapshot(),shelf:Shelf.snapshot(),atlas:Atlas.snapshot(),crossings:Crossings.snapshot(),campaign:Campaign.snapshot(),sources:Sources.snapshot(),formation:Formation.snapshot(),chart:Alphabet.snapshot(),hypothesis:['ifBasis','ifChange','ifUnknown'].map(k=>$(k).value),files:[]},pdfs=[];
+  const data={tab:+location.hash.slice(1)||1,reader:Reader.snapshot(),review:Reader.review(),shelf:Shelf.snapshot(),atlas:Atlas.snapshot(),crossings:Crossings.snapshot(),campaign:Campaign.snapshot(),sources:Sources.snapshot(),formation:Formation.snapshot(),chart:Alphabet.snapshot(),hypothesis:['ifBasis','ifChange','ifUnknown'].map(k=>$(k).value),files:[]},pdfs=[];
   for(const b of referenced(data)){
    if(data.files.some(r=>r.hash===b.sha256))continue;
-   const f=file(b);failIf(!validFile(f)||data.files.length>=33,'缺少原件或超出 33 份、单份 50 MiB 的限制。');pdfs.push(f);data.files.push({hash:b.sha256,size:f.size})
+   const f=file(b);failIf(!validFile(f)||data.files.length>=33,'缺少原件或超出 33 份、单份 150 MiB 的限制。');pdfs.push(f);data.files.push({hash:b.sha256,size:f.size})
   }
   const manifest=enc.encode(JSON.stringify({data,seal:await seal(data)})),head=new Uint8Array(12);
   head.set(enc.encode('FLORIAN2'));new DataView(head.buffer).setUint32(8,manifest.length,true);
@@ -46,7 +46,7 @@
   await CampaignFormat.decode(d.campaign?.custom);
   const shelf=Shelf.prepare(d.shelf),sources=Sources.prepare(d.sources||[]),formation=Formation.prepare(d.formation),alphabet=await Alphabet.prepare(d.chart);
   failIf(offset!==f.size||refs.some(b=>!map.has(b.sha256)),'原件不全。');
-  const atlas=await Atlas.prepare(d.atlas),reader=await Reader.prepare(d.reader,map.get(d.reader.book.sha256));
+  const atlas=await Atlas.prepare(d.atlas),reader=await Reader.prepare(d.reader,map.get(d.reader.book.sha256),d.review);
   failIf(rev!==version,'载入期间有新修改，请先保存再打开。');
   if(dirty&&!confirm('将用打开的项目替换当前内容。未保存的更改会丢失，确认继续吗？'))return;
   originals.clear();map.forEach((v,k)=>originals.set(k,v));reader();shelf();atlas();sources();formation();alphabet();restoreCrossings();restoreCampaign();['ifBasis','ifChange','ifUnknown'].forEach((k,i)=>$(k).value=notes[i]);go(d.tab);
@@ -57,11 +57,24 @@
   try{await op()}catch(e){const msg=e instanceof SyntaxError||e instanceof TypeError?'项目清单不完整，未更换当前项目。':e.message;notify(msg,true);status(msg,true)}
   finally{working=false;$('openAll').disabled=$('saveAll').disabled=false}
  }
+ ReviewLocal.bind({file,version:()=>rev,dirty:()=>dirty});
  $('saveAll').onclick=()=>act(async()=>{
   const at=rev;status('正在打包原件和项目…');const data=await bundle();
   const name='史料工坊-'+new Date().toISOString().slice(0,19).replace(/[T:]/g,'-')+'.florian';
   save(data,name,'application/octet-stream');
   if(at===rev){dirty=false;status('已请求下载，请在下载列表确认 .florian 文件。')}else status('打包期间有新编辑，请再次保存。')
+ });
+ // 使用与“打开项目”相同的完整性校验、并发与未保存保护。
+ $('m1-demo17').onclick=()=>act(async()=>{
+  const version=rev;
+  if(!window.florianScriptTrial)await new Promise((ok,no)=>{
+   const script=document.createElement('script');
+   script.src='app/vendor/script-trial.js';script.onload=ok;
+   script.onerror=()=>{script.remove();no(Error('未载入样张，请确认 app/vendor/script-trial.js 已完整解压。'))};
+   document.head.append(script)
+  });
+  const sample=new File([bytes(window.florianScriptTrial)],'十七语种试读.florian');
+  await open(sample,version)
  });
  $('openAll').onchange=e=>{const f=e.target.files[0];e.target.value='';if(f)act(async()=>{status('正在校验项目和原件…');await open(f,rev)})};
 })();

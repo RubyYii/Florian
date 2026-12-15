@@ -1,0 +1,33 @@
+.proof-desk .pr-tools{margin-block:10px 4px;align-items:stretch;gap:6px}
+.pr-tools select{flex:1 1 10.5em;min-width:0;max-width:100%;font-weight:650;color:var(--ink);background-color:white;border:1px solid #92aea4;padding:6px 8px;border-radius:5px}
+.pr-tools button{min-height:38px;overflow-wrap:anywhere}
+.pr-guide,.proof-desk .pr-note{display:block;font:13px/1.75 system-ui;color:#45605a;overflow-wrap:anywhere}
+.pr-guide b{color:#22483d}.pr-guide bdi{font-size:16px;color:#814324}
+.pr-tools select:focus-visible,.pr-panel select:focus-visible{outline:2px solid #306f5b;outline-offset:2px}
+.pr-panel .pr-row select,.pr-panel .pr-row input[type=search],#bq-model{min-width:0;max-width:100%}
+.pr-detail .pr-context,.pr-panel .pr-readings strong,.pr-list button,.pr-edit input,.pr-detail .pr-examples,.pr-band span{unicode-bidi:isolate;overflow-wrap:anywhere}
+.pr-panel .pr-readings strong{font-family:Georgia,Antiqua,"Segoe UI","Microsoft YaHei",sans-serif;font-size:clamp(1rem,2vw,1.45rem);line-height:1.65}
+.pr-readings small{display:block;overflow-wrap:anywhere}
+.pr-panel .pr-band{flex-wrap:wrap;max-width:100%;align-items:flex-start;gap:4px}
+.pr-panel .pr-band>div{max-width:100%;min-width:2.6em}
+.pr-panel .pr-band .gx-form{line-height:1.75;white-space:normal;overflow-wrap:anywhere}
+.pr-list bdi{unicode-bidi:isolate}
+.pr-panel .pr-list button,.pr-panel button{min-width:0;max-width:100%;overflow-wrap:anywhere;white-space:normal}
+#m1-text,#m1-ocrText,#m1-ocrCompare,.pr-panel textarea{font-variant-ligatures:normal;unicode-bidi:plaintext}
+#m1-text:dir(rtl),.pr-edit input:dir(rtl),.pr-panel textarea:dir(rtl),#m1-ocrText:dir(rtl){line-height:2.15;font-size:1.15rem}
+.pr-readings strong:dir(rtl){font-family:"Segoe UI",Tahoma,Arial,sans-serif;line-height:2.1}
+@media(max-width:480px){
+ .pr-tools select{flex-basis:100%}
+ .proof-desk .pr-panel{padding:8px}
+ .proof-desk .pr-detail{padding:8px}
+ .proof-desk .pr-panel .pr-row select,.proof-desk .pr-panel .pr-row input[type=search]{flex-basis:115px}
+ .proof-desk .pr-panel .pr-row input[type=search]{flex-basis:100%}
+ .pr-readings strong{font-size:1rem}
+}
+
+.pr-retry{margin-top:10px;border-top:1px solid #d7dfd8}
+.pr-retry .pr-note:empty{display:none}
+.pr-retry-text{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:4px;margin:8px 0}
+.pr-retry-text small{grid-column:1/-1;color:#476458}
+.pr-retry-text textarea{width:100%;min-width:0;font:1rem/1.6 "Segoe UI",sans-serif;resize:vertical;background:#fcfcf6}
+@media(max-width:450px){.pr-retry-text{grid-template-columns:minmax(0,1fr)}}

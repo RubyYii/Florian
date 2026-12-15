@@ -33,16 +33,16 @@ function pageItem(b,p){return {id:b.key+'#'+p.pdf,title:b.title,edition:b.editio
 const ref=r=>r.id+'　《'+r.title+'》'+r.edition+'，'+r.category+'，PDF 第 '+r.pdf+' 页，印页 '+r.printed;
 function checkBook(b,checked){
  failIf(!b||typeof b.key!=='string'||typeof b.sha256!=='string'||!/^[a-zA-Z0-9_-]{1,32}$/.test(b.key)||![b.title,b.category,b.edition].every(x=>safe(x,100))||!safe(b.filename,255)||!/^[0-9a-f]{64}$/.test(b.sha256),'版本信息有误。');
- failIf(!Array.isArray(b.pages)||b.pages.length<1||b.pages.length>80,'每册限 1 至 80 页。');
+ failIf(!Array.isArray(b.pages)||b.pages.length<1||b.pages.length>500,'每册限 1 至 500 页。');
  b.pages.forEach((p,i)=>{
   failIf(!p||typeof p.checked!=='boolean'||p.pdf!==i+1||typeof p.raw!=='string'||p.raw.length>30000||typeof p.text!=='string'||p.text.length>30000||typeof p.printed!=='string'||p.printed.length>40,'页序或页内字段有误。');
-  failIf(p.ocrSource!=null&&!safe(p.ocrSource)||p.corrections!=null&&(!Array.isArray(p.corrections)||p.corrections.length>120||p.corrections.some(v=>!safe(v,700))),'校勘记录格式异常。');
+  failIf(p.ocrSource!=null&&!safe(p.ocrSource)||p.corrections!=null&&(!Array.isArray(p.corrections)||p.corrections.length>1500||p.corrections.some(v=>!safe(v,700))),'校勘记录格式异常。');
   if(checked)failIf(p.text.includes('〔拟补'),'第 '+p.pdf+' 页仍有拟补。请对照原图后确认读数，无法确认时改成〔缺〕再加入书架。');
   if(checked)failIf(p.checked!==true||!safe(p.text)||!safe(p.printed,40),'第 '+p.pdf+' 页没有完整的核对记录。')
  })
 }
 async function jsonFile(f){
- failIf(f.size>24*1024**2,'JSON 超过 24 MiB，请缩小样本。');
+ failIf(f.size>110*1024**2,'JSON 超过 110 MiB，请缩小样本。');
  let data;
  try{data=JSON.parse((await f.text()).replace(/^\uFEFF/,''))}catch{throw Error('JSON 语法不正确。请检查双引号、逗号和 UTF-8 编码。')}
  return data
@@ -51,7 +51,7 @@ async function readBooks(list,mode){
  const files=Array.from(list),pdf=files.filter(f=>/\.pdf$/i.test(f.name)),js=files.filter(f=>/\.json$/i.test(f.name));
  failIf(!js.length||pdf.length!==js.length||files.length!==2*js.length||js.length>(mode==='raw-v1'?1:4),'请选择配对的 JSON 和 PDF。校读每次 1 对，书架一次可选 1 至 4 对。');
  const hashes=new Set(),keys=new Set(),result=[],verified=new Set();
- for(const f of pdf){failIf(f.size>50*1024**2,'单份 PDF 不超过 50 MiB。');const h=await digest(await f.arrayBuffer());hashes.add(h);originals.set(h,f)}
+ for(const f of pdf){failIf(f.size>150*1024**2,'单份 PDF 不超过 150 MiB。');const h=await digest(await f.arrayBuffer());hashes.add(h);originals.set(h,f)}
  for(const f of js){
    const o=await jsonFile(f),b=o?.book;
    failIf(o?.kind!==mode,mode==='raw-v1'?'请选 extract.py 的 raw.json 草稿。':'只读第一册导出的 checked.json 核对稿。');

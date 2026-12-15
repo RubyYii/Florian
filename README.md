@@ -2,6 +2,14 @@
 
 在个人电脑上校读扫描件、比较有出处的原文、整理历史资料和地图。默认先看材料，未知项留空。
 
+**01 校读与翻译**　[打开校读台](https://rubyyii.github.io/Florian/打开工坊.html#1) · [十七语种字表](https://rubyyii.github.io/Florian/字形对照.html) · [按书影分段校译](https://rubyyii.github.io/Florian/01_史料校译.html) · [使用说明](手册/校读与翻译.md)
+
+在 01 点“十七语种试读”，打开保存过的候选，逐字核对。对双栏弯页可先校正副本。自动分栏、脚注配对和年份提示都可能有误，采用前请回看书影。看不清的字留缺并记下依据。
+
+**02 查证与对读**　[打开书架](https://rubyyii.github.io/Florian/打开工坊.html#2)　导入 01 的核对稿和同一原件，按版本和页码并排查证。每册上限 500 页，单个 PDF 上限 150 MiB。译文、试读候选与复核清单不会作为书架证据。
+
+**03 史料与图版**　[战役空间对读](https://rubyyii.github.io/Florian/03_战役空间对读.html) · [文字对读](https://rubyyii.github.io/Florian/03_战役空间对读.html#read) · [载入原图、预填和制图](手册/战役空间对读.md)
+
 **03 战役讲解**　[从全局看四渡赤水](https://rubyyii.github.io/Florian/打开工坊.html#3)　[叙永为什么撤围](https://rubyyii.github.io/Florian/打开工坊.html?view=campaign&step=3#3)　[垓下之战](https://rubyyii.github.io/Florian/打开工坊.html?view=campaign&case=gaixia#3)　[换成自己的战役](手册/战役讲解换例.md)
 
 点「连播」，依次看双方当时的目标、行动和局势变化。序幕至四渡共 11 幕，另用两幕交代贵阳与金沙江。点「两次东渡对照」在相同的地图范围比较两次转向。地图上的实线与虚线分别表示记述的行动和计划或命令，箭头概括方向。点地名或「详解与出处」核对材料，从城景和渡口点「返回全局」回到刚才的一幕。
@@ -24,11 +32,11 @@
 
 ## 个人版 2.0 RC1
 
-解压下载包，在 Florian-main 中双击 **打开工坊.html**，用桌面 Chrome 或 Edge。无需安装编程工具。请使用有权处理的资料。**保存项目** 会下载包含原件的 .florian 文件，下一次通过 **打开项目** 恢复。没有自动保存、跨设备同步或内置加密。
+解压下载包，在 Florian-main 中双击 **打开工坊.html**，用桌面 Chrome 或 Edge。无需安装编程工具。请使用有权处理的资料。**保存项目** 会下载包含原件的 .florian 文件，下一次通过 **打开项目** 恢复。没有默认的整项目自动保存、跨设备同步或内置加密。可选的本机续读备份只覆盖当前校读，不包括整座书架和地图。独立校译页保存 .fedit，战役空间对读另存 JSON。请保管好各自的原件和工作稿。
 
 | 入口 | 可以直接做 | 何时需要停下核对 |
 | --- | --- | --- |
-| [校读](https://rubyyii.github.io/Florian/打开工坊.html#1) | PDF、扫描图片、多语种 OCR、双栏、原图与译文对照、HTML 和 TXT 导出 | 查字表和原版，拟补未核实不入架 |
+| [校读](https://rubyyii.github.io/Florian/打开工坊.html#1) | 多语种双读、分批识别、透印与曲面校正、脚注和逐词复核、HTML 和 TXT 导出 | 查字表和原版，拟补未核实不入架 |
 | [查证](https://rubyyii.github.io/Florian/打开工坊.html#2) | 原词与页码检索、不同版本对读、原 PDF 与相邻页 | 语义和上下文由读者判断，冲突不自动消解 |
 | [战阵与地图](https://rubyyii.github.io/Florian/打开工坊.html#3) | 四渡赤水三维跟拍、垓下相对阵位、多方对比、自选地图、Three.js 地形与假设 | 无位置依据只看文字，不计算没有来源的量，不把假设当作史料 |
 

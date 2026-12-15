@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' file: blob: 'wasm-unsafe-eval'; worker-src blob:; style-src 'self' file: 'unsafe-inline'; img-src data: blob:; font-src data: blob:; connect-src https://zh.wikipedia.org https://en.wikipedia.org https://de.wikipedia.org https://hu.wikipedia.org; object-src 'none'; base-uri 'none'; form-action 'none'">
-<title>史料工坊</title><link rel="stylesheet" href="app/workbench.css?v=rtl-1839"><link rel="stylesheet" href="app/vendor/fraktur.css"><style>#mapDesk[open]>summary{margin-bottom:12px}#mapDesk>summary{line-height:1.7}.historyIntro{margin-bottom:15px}.historyIntro p{font-size:15px}#m3-mapgate{padding:8px 12px;background:#f3f1e9}#m3-basis{display:block;width:100%}#ifNotes{margin-bottom:14px}#formation,#sources,#ifNotes,#mapDesk{padding:12px 16px;margin:0 0 12px;border:1px solid #c3d5c8;border-radius:6px}#board{background:#eff4ec;padding:16px;margin-top:10px}#ranks{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;padding:16px 0;background:repeating-linear-gradient(0deg,transparent 0 35px,#617f6614 35px 36px)}#ranks button{padding:7px;text-align:center;border:1px solid #b7cabd;border-radius:5px;background:#fffdf6;color:#1f4b41;transition:background .3s,color .3s}#ranks .emphasis{background:#315655;color:white;box-shadow:inset 0 -4px #d5ab58}#chart{display:block;width:100%;height:auto}#alphabet{padding:8px 12px;border-left:3px solid #bb813c;background:#faf6ec;margin-top:10px}#scriptSources{padding:8px 0;font-size:14px}#transcriptBoard .letters{display:grid;grid-template-columns:repeat(auto-fit,minmax(58px,1fr));gap:5px}#transcriptBoard button{padding:4px;display:block;width:100%}#transcriptBoard button span{display:block;font:30px Historical,serif;color:#28231d}#transcriptBoard .modes{margin:8px 0}#transcriptBoard small{font-size:14px}#transcriptBoard button:hover{background:#fae3c4}#ranks button:first-child{border:2px solid #a34021;color:#993724}#ranks button.emphasis:first-child{background:#993724;color:white}#ranks button:nth-child(1),#ranks button:nth-child(5),#ranks button:nth-child(6){grid-column:2}#ranks button:nth-child(2){grid-column:1}#ranks b{display:block}#ranks small{color:inherit;opacity:.95}#ranks button{display:block;width:100%;font-size:1rem;line-height:1.55}#ranks button:hover{outline:2px solid #998050}#people{display:grid;gap:5px;padding:12px;margin-bottom:9px;border:1px solid #b1c7ba;background:#fffdf6;font-size:14px}#people button{text-align:left;justify-content:flex-start}#people a{font-size:13px}#act{font-weight:bold}#background{margin-top:16px}#compare{max-height:55vh;overflow:auto}#compare h4{margin:12px 0}.bgGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(260px,100%),1fr));gap:10px}.bgGrid a{font-size:.88em;display:inline-block;margin:8px 0}#st-fields,#bg-fields{grid-template-columns:repeat(auto-fit,minmax(min(190px,100%),1fr))}#st-fields label label{display:inline-flex!important}#h-cards,#webHits{max-height:62vh;overflow:auto}#h-cards .sourcepaper{margin-top:12px}#h-filter{max-width:100%}#h-url{width:100%}#m1-variants{background:#fcf2db;padding:12px;margin-top:8px}#m1-log,#m1-first{white-space:pre-wrap;max-height:24em;overflow:auto}.readspread.dual .transcripts>div:first-child,.readspread.dual #m1-original>:not(#m1-paper){display:none!important}.readspread.dual #m1-tr{min-height:54vh;line-height:2}.readspread.dual #m1-original{padding:0}.dual .transcripts{position:sticky;top:86px}#sources .paramGrid{grid-template-columns:repeat(auto-fit,minmax(min(190px,100%),1fr))}#m3-atlas{scroll-margin-top:80px}</style></head>
+<title>史料工坊</title><link rel="stylesheet" href="app/workbench.css?v=integrated1"><link rel="stylesheet" href="app/review.css"><link rel="stylesheet" href="app/book-check.css"><link rel="stylesheet" href="app/book-queue.css"><link rel="stylesheet" href="app/vendor/glyph-faces.css"><link rel="stylesheet" href="app/glyphs.css"><link rel="stylesheet" href="app/ink.css"><link rel="stylesheet" href="app/notes.css"><link rel="stylesheet" href="app/script-proof.css"><style>#mapDesk[open]>summary{margin-bottom:12px}#mapDesk>summary{line-height:1.7}.historyIntro{margin-bottom:15px}.historyIntro p{font-size:15px}#m3-mapgate{padding:8px 12px;background:#f3f1e9}#m3-basis{display:block;width:100%}#ifNotes{margin-bottom:14px}#formation,#sources,#ifNotes,#mapDesk{padding:12px 16px;margin:0 0 12px;border:1px solid #c3d5c8;border-radius:6px}#board{background:#eff4ec;padding:16px;margin-top:10px}#ranks{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;padding:16px 0;background:repeating-linear-gradient(0deg,transparent 0 35px,#617f6614 35px 36px)}#ranks button{padding:7px;text-align:center;border:1px solid #b7cabd;border-radius:5px;background:#fffdf6;color:#1f4b41;transition:background .3s,color .3s}#ranks .emphasis{background:#315655;color:white;box-shadow:inset 0 -4px #d5ab58}#chart{display:block;width:100%;height:auto}#alphabet{padding:8px 12px;border-left:3px solid #bb813c;background:#faf6ec;margin-top:10px}#scriptSources{padding:8px 0;font-size:14px}#transcriptBoard .letters{display:grid;grid-template-columns:repeat(auto-fit,minmax(58px,1fr));gap:5px}#transcriptBoard button{padding:4px;display:block;width:100%}#transcriptBoard button span{display:block;font:30px Historical,serif;color:#28231d}#transcriptBoard .modes{margin:8px 0}#transcriptBoard small{font-size:14px}#transcriptBoard button:hover{background:#fae3c4}#ranks button:first-child{border:2px solid #a34021;color:#993724}#ranks button.emphasis:first-child{background:#993724;color:white}#ranks button:nth-child(1),#ranks button:nth-child(5),#ranks button:nth-child(6){grid-column:2}#ranks button:nth-child(2){grid-column:1}#ranks b{display:block}#ranks small{color:inherit;opacity:.95}#ranks button{display:block;width:100%;font-size:1rem;line-height:1.55}#ranks button:hover{outline:2px solid #998050}#people{display:grid;gap:5px;padding:12px;margin-bottom:9px;border:1px solid #b1c7ba;background:#fffdf6;font-size:14px}#people button{text-align:left;justify-content:flex-start}#people a{font-size:13px}#act{font-weight:bold}#background{margin-top:16px}#compare{max-height:55vh;overflow:auto}#compare h4{margin:12px 0}.bgGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(260px,100%),1fr));gap:10px}.bgGrid a{font-size:.88em;display:inline-block;margin:8px 0}#st-fields,#bg-fields{grid-template-columns:repeat(auto-fit,minmax(min(190px,100%),1fr))}#st-fields label label{display:inline-flex!important}#h-cards,#webHits{max-height:62vh;overflow:auto}#h-cards .sourcepaper{margin-top:12px}#h-filter{max-width:100%}#h-url{width:100%}#m1-variants{background:#fcf2db;padding:12px;margin-top:8px}#m1-log,#m1-first{white-space:pre-wrap;max-height:24em;overflow:auto}.readspread.dual .transcripts>div:first-child,.readspread.dual #m1-original>:not(#m1-paper){display:none!important}.readspread.dual #m1-tr{min-height:54vh;line-height:2}.readspread.dual #m1-original{padding:0}.dual .transcripts{position:sticky;top:86px}#sources .paramGrid{grid-template-columns:repeat(auto-fit,minmax(min(190px,100%),1fr))}#m3-atlas{scroll-margin-top:80px}</style></head>
 <body class="m1"><header class="top"><div class="bar"><b class="brand">史料工坊</b><div class="row"><button id="tab1">01　读 PDF</button><button id="tab2">02　查原文</button><button id="tab3">03　看地图</button></div><a id="guide" target="_blank" rel="noopener">使用帮助 ↗</a></div></header>
 <main>
 <div class="desk row spread"><div class="row"><button id="saveAll" class="strong">保存项目</button><label class="choose">打开项目<input id="openAll" type="file" accept=".florian"></label><small id="projectMsg" role="status">项目包含原件、笔记、书架和地图，请妥善保管。</small></div><button id="model" class="mode">本机处理 · 模型设置</button></div>
@@ -10,22 +10,85 @@
 <div id="aiHelp"></div><div id="aiSettings" hidden><label>本次服务 <select id="provider"><option value="codex">Codex · 使用本人 ChatGPT 登录</option><option value="deepseek">DeepSeek Flash · 单独计费</option></select></label>
 <p id="aiPolicy" class="small"></p><p class="small" id="aiState" role="status"></p>
 <div id="aiPreview" hidden><b>本次发送的任务与正文</b><pre id="toSend"></pre><button id="sendModel" class="strong">确认并发送一次</button></div></div>
-<div id="aiResult" hidden><div id="responseText"></div><button id="useResult" class="strong">采用草稿</button></div></dialog><section id="module1" hidden><h1>校读 PDF</h1><p>先核对原件再导出。译文和概述单独保存，不进入原文检索。　<a href="halle.html" target="_blank" rel="noopener noreferrer">《哈勒年鉴》示例 · 查人名与原刊 ↗</a></p><div class="lab" aria-label="逐页校勘练习">
+<div id="aiResult" hidden><div id="responseText"></div><button id="useResult" class="strong">采用草稿</button></div></dialog><section id="module1" hidden><h1>校读 PDF</h1><p>先核对原件再导出。译文和概述单独保存，不进入原文检索。</p><div class="row gap"><a href="01_史料校译.html" target="_blank" rel="noopener noreferrer">按书影分段校译 ↗</a>　<a href="字形对照.html" target="_blank" rel="noopener noreferrer">查十七语种字形 ↗</a>　<a href="halle.html" target="_blank" rel="noopener noreferrer">《哈勒年鉴》示例 · 查人名与原刊 ↗</a></div><div class="lab" aria-label="逐页校勘练习">
 <div class="labhead"><b>校勘台</b><small><span id="m1-sourceLabel">虚构示例</span></small></div>
-<details id="m1-import" open><summary>打开自己的 PDF</summary><p class="small">选择 PDF 即可。每份最多 80 页、50 MiB。扫描页可选 多种内置语言（含德文旧字形）或载入语言包。版本号用于区分书架中的不同资料。</p>
+<div class="row gap"><button type="button" id="m1-demo17">十七语种试读</button><small>自编样张，每页一种语言。打开后点原图下的“查看本页已存候选”。</small></div>
+<details id="m1-import" open><summary>打开自己的 PDF</summary><p class="small">选择 PDF 即可。每份 PDF 最多 500 页、150 MiB。图片每次最多 80 张，合计 50 MiB。扫描页可选 多种内置语言（含德文旧字形）或载入语言包。版本号用于区分书架中的不同资料。</p>
 <div class="row gap"><label>版本号 <input id="m1-code" size="9" value="MY-01" maxlength="32"></label><label>书名 <input id="m1-title" size="14" placeholder="默认文件名"></label><label>版本 <input size="10" id="m1-edition" placeholder="核对版本"></label><label>类型 <input size="10" id="m1-category" placeholder="例：日记"></label><label class="choose strong">选择 PDF<input id="m1-direct" type="file" accept=".pdf"></label></div></details>
 <div class="row gap"><label class="choose">导入扫描图片<input id="m1-images" multiple type="file" accept="image/png,image/jpeg"></label><small>PNG / JPG 可多选，按文件名排列。合并成 PDF 后保留原图文件。</small></div><div class="row spread"><strong id="m1-currentbook"></strong><div class="row"><button id="m1-getsource">下载原 PDF</button><button hidden id="m1-reset">返回示例</button><label class="choose">载入转写 JSON 和 PDF<input type="file" id="m1-load" accept=".pdf,.json" multiple></label></div></div>
 <div class="row gap"><button id="m1-dual" aria-pressed="false">原图与译文对照</button><button id="m1-prev">上一页</button><select id="m1-page" aria-label="PDF 页序"></select><button id="m1-next">下一页</button><label>印页 <input id="m1-printed" class="narrow" maxlength="40" placeholder="未标"></label></div>
+<div id="m1-review" class="rc-main">
+ <div class="rc-strip"><strong id="rc-count"></strong><button type="button" id="rc-next">下个存疑</button><button type="button" id="rc-undo">撤销上次改读</button><span id="rc-pagehint" role="status"></span></div>
+ <div class="rc-areas"><details id="rc-desk"><summary id="rc-summary">全书存疑与复核记录</summary><div class="rc-controls"><select id="rc-type" aria-label="复核记录类型"><option value="pending">仍存疑</option><option value="page">本页记录</option><option value="stale">译稿待复查</option><option value="all">全书记录</option></select><button type="button" id="rc-export">导出全书复核记录</button></div><div id="rc-list"></div></details><div id="rc-queue"></div></div>
+ <div id="rc-focus" hidden></div>
+</div>
 <p id="m1-warning" class="warning" hidden></p>
-<div class="readspread"><div id="m1-original" hidden><div class="row spread"><b>原件预览</b><div class="row"><select id="m1-lang" aria-label="识别语言"></select><label id="m1-extra" class="choose" hidden>选语言文件<input type="file" id="m1-langFile" accept=".traineddata,.gz"></label><button id="m1-ocr">识别本页 OCR</button><button id="m1-wide">放大或还原</button></div></div><div class="row gap"><select id="m1-layout" aria-label="版面"><option value="auto">自动排版</option><option value="columns">双栏 · 先左后右</option><option value="left">只读左栏</option><option value="right">只读右栏</option><option value="head">只读报头</option></select><button id="m1-suggest">寻找分栏线</button></div>
+<div class="readspread"><div id="m1-original" hidden><div class="row spread"><b>原件预览</b><div class="row"><select id="m1-lang" aria-label="识别语言"></select><label id="m1-extra" class="choose" hidden>选语言文件<input type="file" id="m1-langFile" accept=".traineddata,.gz"></label><button id="m1-ocr">识别本页 OCR</button><button id="m1-wide">放大或还原</button></div></div><div class="row gap"><select id="m1-layout" aria-label="版面"><option value="auto">自动排版</option><option value="columns">双栏 · 先左后右</option><option value="left">只读左栏</option><option value="right">只读右栏</option><option value="head">只读报头</option></select><button id="m1-suggest">寻找分栏线</button><button id="m1-correct" aria-pressed="false" aria-controls="m1-curveTools">校正拍摄畸变</button></div>
 <div id="m1-cuts" hidden><label>报头结束 <input type="range" id="m1-top" min="0" max="60" step=".1" value="0"></label><label>左右分栏 <input type="range" id="m1-mid" min="20" max="80" step=".1" value="50"></label><small id="m1-cutInfo"></small></div>
-<div id="m1-paper"></div><div class="small" id="m1-ocrMsg" role="status"></div><div id="m1-ocrResult" hidden><textarea id="m1-ocrText" aria-label="识别候选" rows="5"></textarea><button id="m1-compareOcr">换用旧字形或字系模型对读</button><div id="m1-ocrCompareBox" hidden><b id="m1-otherName"></b><textarea id="m1-ocrCompare" rows="5" readonly aria-label="另一份识别结果"></textarea><button id="m1-swapOcr">交换两稿</button></div><button id="m1-ocrApply">用识别结果替换本页转写，重新核对</button></div></div><div class="cols transcripts"><div>
-<label><b>原文转写</b><textarea id="m1-text" rows="5" maxlength="30000" spellcheck="false" lang="en"></textarea></label>
+<div id="m1-curveTools" hidden>
+ <div class="row spread"><div class="row"><button id="m1-viewOriginal" aria-pressed="false">原图与栏线</button><button id="m1-viewPreview" aria-pressed="true">校正预览</button></div><button id="m1-savePreview">另存校正图</button></div>
+ <div class="row"><label><input id="m1-flatten" type="checkbox">拉直弯行</label><label><input id="m1-widthFix" type="checkbox">补偿窄字</label></div>
+</div>
+<div id="m1-correctInfo" role="status" class="small" hidden></div>
+<details id="m1-batchCurve" hidden><summary>多页校正与识别</summary>
+ <p class="small">按当前语言逐页找双栏黑线，跳过不确定页。只生成候选，保留已有转写。换书或关闭窗口前请下载。</p>
+ <div class="row"><label><input id="m1-batchFlatten" type="checkbox" checked>自动拉直弯行</label><label><input id="m1-batchWidth" type="checkbox" checked>自动补偿窄字</label></div>
+ <div class="row"><label>从第 <input type="number" id="m1-beginCurve" min="1" value="1" aria-label="起始页"></label><label>到第 <input type="number" id="m1-endCurve" min="1" value="1" aria-label="结束页"> 页</label><button id="m1-runCurve">开始逐页识别</button><button id="m1-stopCurve" hidden>停止</button></div>
+ <div class="small" role="status" id="m1-batchStatus"></div>
+ <div class="row"><button id="m1-readBatch" hidden>查看本页候选</button><button id="m1-getBatch" hidden>下载候选与跳过清单</button></div>
+</details>
+<details id="m1-ink" class="ink-tools">
+ <summary>透印与识别范围 <span id="ink-state">原色 · 整页</span></summary>
+ <div class="ink-tools-body">
+  <div class="ink-line"><b>压淡透印</b><div id="ink-level" role="group" aria-label="透印处理强度">
+   <button type="button" data-ink="off" aria-pressed="true">关闭</button><button type="button" data-ink="light" aria-pressed="false">轻度</button><button type="button" data-ink="normal" aria-pressed="false">标准</button><button type="button" data-ink="strong" aria-pressed="false">加强</button>
+  </div></div>
+  <div class="ink-line"><b>识别范围</b><div class="ink-actions">
+   <button id="ink-auto" type="button">自动框选</button><button id="ink-draw" type="button" aria-pressed="false">手动框选</button><button type="button" id="ink-all">整页</button>
+  </div></div>
+  <details id="ink-fine"><summary>微调四边</summary>
+   <div class="ink-edges">
+    <label>左 (%)<input id="ink-l" type="number" min="0" max="99" step=".1" value="0"></label>
+    <label>上 (%)<input id="ink-t" type="number" min="0" max="99" step=".1" value="0"></label>
+    <label>右 (%)<input id="ink-r" type="number" min="1" max="100" step=".1" value="100"></label>
+    <label>下 (%)<input id="ink-b" type="number" min="1" max="100" step=".1" value="100"></label>
+   </div>
+   <div class="ink-actions"><small>从原图左上角起算</small><button id="ink-set" type="button">应用范围</button></div>
+  </details>
+  <p id="ink-hint" role="status">先试标准。手机截图可再点自动框选，检查页眉和脚注。</p>
+  <div class="ink-footer"><button id="ink-peek" type="button" aria-pressed="false">看原图</button><button id="ink-reset" type="button">全部还原</button><button id="ink-run" type="button">花体双读</button></div>
+  <small>只处理本页副本。浅笔画也可能变淡，翻页后恢复原图。</small>
+ </div>
+</details>
+<div id="m1-paper"></div><div id="m1-processed" hidden></div><div id="m1-proof"></div><div class="small" id="m1-ocrMsg" role="status"></div><div id="m1-ocrResult" hidden><textarea id="m1-ocrText" dir="auto" aria-label="识别候选" rows="5"></textarea><button id="m1-compareOcr">换用旧字形或字系模型对读</button><div id="m1-ocrCompareBox" hidden><b id="m1-otherName"></b><textarea id="m1-ocrCompare" dir="auto" rows="5" readonly aria-label="另一份识别结果"></textarea><button id="m1-swapOcr">交换两稿</button></div><button id="m1-ocrApply">用识别结果替换本页转写，重新核对</button></div></div><div class="cols transcripts"><div>
 <details id="m1-practice" hidden>
 <summary>核对练习原文 · 先右栏，后左栏</summary>
 <p class="small" id="m1-practiceHint"></p><div id="m1-reference" dir="rtl"></div>
 </details>
-<details id="alphabet"><summary>字形与转写对照 · 查原始规范</summary>
+<label><b>原文转写</b><textarea id="m1-text" dir="auto" rows="5" maxlength="30000" spellcheck="false" lang="en"></textarea></label>
+<div class="rc-inline"><button type="button" id="rc-mark">选区标存疑</button><small>没有选字时可记整页疑点</small></div>
+<section id="m1-notes" aria-label="文中注与全文复制">
+ <div class="fn-top"><b>文中注</b><span id="fn-count"></span></div>
+ <div class="fn-actions">
+  <button type="button" id="fn-copy">复制全文</button>
+  <button type="button" id="fn-txt">下载 TXT 文件</button>
+  <button type="button" id="fn-this">复制本页</button>
+ </div>
+ <p id="fn-status" role="status"></p>
+ <details id="fn-more"><summary>预览与核对注号</summary>
+  <div id="fn-preview" dir="auto" role="region" aria-label="本页文中注预览" tabindex="0"></div>
+  <div id="fn-list"></div>
+  <details id="fn-adjust"><summary>手动匹配漏读的注号</summary>
+   <p>在上方原文里选中误读的注号，或将光标放在缺号处。输入原编号，分别标出正文引用和注释开头。脚注须另起一行。仅改变阅读副本。</p>
+   <div class="fn-actions">
+    <label>编号 <input id="fn-id" placeholder="126" maxlength="4" autocomplete="off"></label>
+    <button type="button" id="fn-ref">标正文引用</button><button type="button" id="fn-def">标脚注开头</button>
+    <button type="button" id="fn-remove">撤销此处标记</button>
+   </div>
+  </details>
+ </details>
+</section>
+<details id="alphabet"><summary>字形与转写对照 · 17 语种</summary>
 <div id="scriptSources"></div>
 <div class="row gap"><label class="choose">载入自己的字表<input id="tableFile" type="file" accept="image/png,image/jpeg"></label><button id="clearTable" hidden>移除字表</button></div>
 <img id="chart" hidden alt="本项目附带的转写参考图">
@@ -46,13 +109,13 @@
  <div class="bioCredit">本机索引取自 <a href="https://data.deutsche-biographie.de/about/" target="_blank" rel="noopener noreferrer">Deutsche Biographie</a> · 2024-02-15。仅摘编人名等元数据，<a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer">CC BY 4.0</a>。点外链才打开网站。<a href="https://www.deutsche-biographie.de/extendedsearch" target="_blank" rel="noopener noreferrer">去官网补查</a></div>
 </div>
 <div id="m1-variants" hidden></div><details id="m1-bioSaved" hidden><summary id="m1-bioCount">本页人名旁证</summary><div id="m1-bioNotes"></div></details>
-<details><summary>原始 OCR 与校勘记录</summary><div class="quote" id="m1-first"></div><div class="quote" id="m1-log"></div></details>
+<details><summary>原始 OCR 与校勘记录</summary><div class="quote" id="m1-first" dir="auto"></div><div class="quote" id="m1-log"></div></details>
 <details id="m1-contextwrap"><summary>看相邻页，找跨页句</summary><div class="quote" id="m1-cross"></div></details>
-<details><summary>对比自动提取的底稿</summary><div class="quote" id="m1-raw"></div></details>
-</div><div><div class="row spread"><b>译文草稿</b><button id="m1-ai">翻译与概述…</button></div><label aria-label="译文草稿"><textarea id="m1-tr" rows="3" maxlength="30000"></textarea></label><label><b>概述草稿</b><textarea id="m1-sum" rows="2" maxlength="3000"></textarea></label></div></div>
-</div><div class="row spread gap"><button class="strong" id="m1-approve">核对</button><span id="m1-count" class="small"></span></div>
+<details><summary>对比自动提取的底稿</summary><div class="quote" id="m1-raw" dir="auto"></div></details>
+</div><div><div class="row spread"><b>译文草稿</b><button id="m1-ai">翻译与概述…</button></div><div id="rc-stale" class="rc-why" hidden><span id="rc-stale-msg"></span> <button type="button" id="rc-confirm">已按新原文复查译稿与概述</button></div><label aria-label="译文草稿"><textarea id="m1-tr" rows="3" maxlength="30000"></textarea></label><label><b>概述草稿</b><textarea id="m1-sum" rows="2" maxlength="3000"></textarea></label></div></div>
+</div><div id="rc-check"></div><div class="row spread gap"><button class="strong" id="m1-approve">核对</button><span id="m1-count" class="small"></span></div>
 <div class="row"><button id="m1-send" class="strong" disabled>加入书架</button><button id="m1-checked" disabled>导出核对稿 JSON</button><button id="m1-html">导出阅读版 HTML</button><button id="m1-txt">导出 TXT</button></div>
-<p class="small" id="m1-exportHint"></p><p role="status" class="feedback" id="m1-feedback"></p></div></section>
+<details id="rc-local" class="rc-local"><summary>本机自动备份 · 默认关闭</summary><p>只保留最近一本的校读内容和原 PDF，不含书架、地图或独立参考图。只在当前浏览器保留，未加密。共用电脑请关闭。清除浏览器数据会删除备份，请定期另存项目。</p><button type="button" id="rc-arm">为本书开启</button><button type="button" id="rc-recover">恢复本机校读</button><button type="button" id="rc-forget">删除本机备份</button><span role="status" id="rc-local-msg"></span></details><p class="small" id="m1-exportHint"></p><p role="status" class="feedback" id="m1-feedback"></p></div></section>
 <section id="module2" hidden><h1>查证与对读</h1><p>输入原文词或页码编号，也可以请模型从当前范围内选出相关原句。</p><div class="lab" aria-label="原文检索练习">
 <div class="labhead"><b>原文检索台</b><small id="m2-library"></small></div>
 <div class="row gap"><label class="choose strong">添加核对稿和 PDF<input id="m2-load" type="file" multiple accept=".json,.pdf"></label><button id="m2-reset" hidden>返回示例</button><button id="m2-pack">导出范围内原文</button></div>
@@ -147,18 +210,37 @@
 <p class="small">默认在本机处理。项目文件包含原文与地图，请勿公开上传。虚构示例仅供试用。<a href="使用帮助.html" target="_blank" rel="noopener">使用帮助</a></p></main>
 <script src="app/vendor/pdf-source.js"></script>
 <script src="app/samples.js"></script>
-<script src="app/common.js?v=campaign"></script>
+<script src="app/common.js?v=integrated1"></script>
 <script src="app/vendor/pdf-lib.min.js"></script>
-<script src="app/ocr.js?v=rtl-1839"></script>
-<script src="app/alphabet.js?v=rtl-1839"></script>
-<script src="app/biography.js"></script>
-<script src="app/reader.js?v=rtl-1839"></script>
+<script src="app/scan-curve.js?v=1"></script>
+<script src="app/ink-core.js"></script>
+<script src="app/ink-desk.js"></script>
+<script src="app/inline-notes.js"></script>
+<script src="app/folio-notes.js"></script>
+<script src="app/note-scan.js"></script>
+<script src="app/notes-ui.js"></script>
+<script src="app/script-proof.js"></script>
+<script src="app/ocr.js?v=integrated1"></script>
+<script src="app/vendor/glyph-index.js"></script>
+<script src="app/glyph-data.js"></script>
+<script src="app/glyph-view.js"></script>
+<script src="app/alphabet.js?v=integrated1"></script>
+<script src="app/ocr-engine.js"></script>
+<script src="app/book-check.js"></script>
+<script src="app/book-queue.js"></script>
+<script src="app/review-log.js"></script>
+<script src="app/proof-risk.js"></script>
+<script src="app/fraktur-proof.js"></script>
+<script src="app/review-panel.js"></script>
+<script src="app/review-local.js"></script>
+<script src="app/biography.js?v=integrated1"></script>
+<script src="app/reader.js?v=integrated1"></script>
 <script src="app/shelf.js"></script>
 <script src="app/vendor/three.local.js?v=follow"></script>
 <script src="app/relief-gl.js"></script>
 <script src="app/terrain.js"></script>
 <script src="app/atlas.js"></script>
-<script src="app/project.js?v=campaign"></script>
+<script src="app/project.js?v=integrated1"></script>
 <script src="app/assist.js"></script>
 <script src="app/designer.js"></script>
 <script src="app/formation.js"></script>
@@ -187,5 +269,5 @@
 <script src="app/campaign-format.js"></script>
 <script src="app/campaign-map.js"></script>
 <script src="app/campaign-sheet.js"></script>
-<script src="app/campaign.js"></script>
+<script src="app/campaign.js?v=integrated1"></script>
 <script src="app/start.js"></script></body></html>

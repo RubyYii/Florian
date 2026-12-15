@@ -1,0 +1,26 @@
+#m1-review,#rc-stale,#rc-focus,#rc-check,.pr-panel,#m1-text{scroll-margin-top:100px}
+#module1 :is(.rc-main,.rc-local,.rc-why,.rc-ref,.rc-cover,#rc-check,.rc-inline),#module1 .rc-main *{min-width:0;max-width:100%;box-sizing:border-box;overflow-wrap:anywhere}
+.rc-strip,.rc-controls,.rc-inline{display:flex;align-items:center;gap:6px 10px;flex-wrap:wrap}
+.rc-strip{border-top:1px solid #b7c9bc;padding:6px 0;color:#224537;font-size:14px}
+#module1 :is(.rc-strip,.rc-inline,.rc-controls,.rc-line,.rc-why,.rc-cover,.rc-local) button{min-height:30px;height:auto;padding:4px 10px;max-width:100%;font-size:14px;line-height:1.5}
+.rc-strip #rc-pagehint,.rc-tag{font-weight:600;color:#90461d}
+.rc-areas{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:5px 12px;align-items:start}
+#module1 .rc-areas:has(details[open]){grid-template-columns:minmax(0,1fr)}
+#module1 #rc-desk,#module1 details.rc-local{background:#faf9f4;color:#224537;border:1px solid #c7d4c9;margin:5px 0;padding:7px 12px;border-radius:6px;font-size:14px}
+#module1 #rc-summary{cursor:pointer;font-weight:600}
+#module1 #rc-summary.rc-active{color:#944318}
+.rc-line{display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:start;gap:8px;padding:9px 0;border-top:1px dotted #c0cbbf}
+.rc-line small{display:block;white-space:pre-wrap;color:#455d51}
+.rc-inline{margin:5px 0}.rc-controls{margin:9px 0}
+.rc-line .rc-tag{padding:.15em .5em;background:#fff2e2}
+.rc-why,.rc-ref,#rc-focus{display:block;border-left:3px solid #a34b1a;background:#fff5de;color:#773412;padding:.6em .8em;margin:6px 0;font-size:15px}
+.rc-ref{border-left:3px dotted #3c6d57;background:#eff5ed;color:#274b3e}
+#rc-focus canvas,.rc-cover canvas{display:block;max-width:100%;max-height:220px;width:auto;height:auto;object-fit:contain;min-height:54px;background:#fff;margin:10px auto}
+#rc-focus p{font:17px/1.6 Georgia,system-ui,serif}
+#module1 .rc-cover details{border-color:#cdac83;background:#fff9ed}
+#module1 .rc-cover summary{color:#7e451b}
+#module1 .rc-main select,.rc-cover select{max-width:100%;min-width:0}
+#rc-local-msg{display:block;margin-top:5px}
+#module1 #rc-stale[hidden],#module1 #rc-focus[hidden]{display:none}
+#module1 #rc-stale:not([hidden]) ~ label textarea{background:#faf9ef;border-style:dashed}
+@media(max-width:780px){.rc-areas{grid-template-columns:minmax(0,1fr)}.rc-line{grid-template-columns:minmax(0,1fr) auto}.rc-line>span:first-child{grid-column:1/-1}.rc-strip{gap:4px}.rc-strip>strong{flex:1 0 100%}}

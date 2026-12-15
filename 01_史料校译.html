@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' file: blob: 'wasm-unsafe-eval'; style-src 'self' file: 'unsafe-inline'; font-src data:; img-src data: blob:; worker-src blob:; connect-src 'none'; base-uri 'none'; object-src 'none'; form-action 'none'">
+<title>史料校译 · Florian</title>
+<link rel="stylesheet" href="app/vendor/fraktur.css"><link rel="stylesheet" href="app/edition.css">
+</head><body>
+<header><div class="logo"><svg width="30" height="30" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M3 6q7-2 13 2 6-4 13-2v19q-7-2-13 2-6-4-13-2zM16 8v19M7 11l5 1M7 16l5 1M20 12l5-1M20 17l5-1"/></svg><strong>Florian</strong><b>史料校译</b></div><span id="mode">本机离线</span>
+<div class="spacer"></div><button id="guide">使用说明</button><button id="open">打开资料</button><button id="save">保存项目</button><button class="solid" id="export">导出</button></header>
+<div id="context"><button class="flat" id="meta" title="书名、版次和术语"><span id="name"></span>　✎</button><span id="ver"></span><div class="spacer"></div><span id="dirty"></span><button id="log" class="flat">校读记录</button></div>
+<main>
+<aside><div class="meter"><strong>全书进度</strong><b id="count"></b><progress max="1" value="0" id="progress"></progress><small id="total"></small></div>
+<div class="filters"><select aria-label="筛选页面" id="filter"><option>全部页面</option><option>有存疑</option><option>未复核</option><option>要重核</option></select>
+<input id="find" type="search" placeholder="查页码或原文" aria-label="查页码或原文"></div>
+<nav id="pages" aria-label="书页"></nav><div class="batch"><button id="pagesAudit">检查页序与注号</button><button id="queue">批量识别</button><button id="batch">批量试译</button></div></aside>
+<section id="stage"><div class="bar"><strong>原件</strong><button id="prev" title="上一张">‹</button><span id="pageNum"></span><button id="next" title="下一张">›</button><div class="spacer"></div><button id="focusBox">聚焦本段</button><button id="down" aria-label="缩小">−</button><button id="fit" title="恢复适屏"></button><button id="up" aria-label="放大">＋</button></div>
+<div id="viewer"><div id="paper"><canvas id="leaf"></canvas><div id="boxes"></div><div id="selection" hidden></div></div></div>
+<div class="bar tools"><button id="crop">框选新段</button><select id="cropKind" aria-label="框选类型"></select><button id="reframe">重画本段</button><div class="spacer"></div><button id="recognize">双读本段</button></div></section>
+<section id="desk">
+ <div class="bar"><strong>校译</strong><label>印页 <input id="label" maxlength="80" size="5" placeholder="未标"></label><div class="spacer"></div><span id="state"></span><button id="skip">下一待核 →</button></div>
+ <div id="segments"></div>
+ <div id="body">
+ <div class="meta"><select id="kind" aria-label="段落类型"></select><label>原行 <input id="line" maxlength="45" placeholder="例 1–8" size="6"></label><button id="arrange" class="flat">顺序与移除</button></div>
+ <div id="notes"><label>注号或异文符号<input id="mark" maxlength="80" placeholder="照原印，含异号"></label><label>关联到<select id="parent"></select></label><button id="jump" title="转到关联段">↗</button></div>
+ <div id="relations"></div>
+ <details id="reads"><summary id="candidateTitle">原始读数</summary><div id="candidates"></div></details>
+ <div class="line"><strong>德文校读稿</strong><span class="spacer"></span><button class="flat" id="flag">插入缺字</button><button class="flat" id="audit">AI 复校</button></div>
+ <textarea id="text" maxlength="60000" aria-label="原文校读稿" rows="6" spellcheck="false" placeholder="看图录入，或展开上方的读数选择一稿。"></textarea>
+ <div id="alerts"></div>
+ <details id="crit"><summary>存疑与校记<span id="badge"></span></summary>
+ <label>存疑处<input id="doubt" maxlength="60000" placeholder="例：星号数与正文不符"></label>
+ <label>核查结论<input id="decision" maxlength="1500" placeholder="说明依据，或登记保留缺字"></label>
+ <label>校记或出处<textarea id="memo" maxlength="9000" rows="2" placeholder="参校本、页行、改读理由及未决项"></textarea></label>
+ </details>
+ <div class="line"><strong>中文译稿</strong><span id="via"></span><div class="spacer"></div><button id="translate">AI 试译</button></div>
+ <textarea id="zh" maxlength="60000" aria-label="中文译稿" rows="5" placeholder="译文与原文分开保存，AI 初稿须核对后采用。"></textarea>
+ <div id="gloss"></div>
+ </div>
+ <div class="bar check"><button id="confirmSource">核过原文</button><button id="approve" class="solid">完成译文复核</button></div>
+</section>
+</main>
+<footer><span id="msg" role="status"></span><button id="stop" hidden>停止识别</button><span class="spacer"></span><span id="stamp"></span></footer>
+<dialog id="panel"><div class="bar"><h2 id="title"></h2><div class="spacer"></div><button id="close" aria-label="关闭">×</button></div><div id="modal"></div><p id="err" role="status"></p></dialog>
+<script src="app/vendor/pdf-source.js"></script><script src="app/script-proof.js"></script><script src="app/ocr-engine.js"></script><script src="app/edition-core.js"></script><script src="app/edition.js"></script>
+</body></html>

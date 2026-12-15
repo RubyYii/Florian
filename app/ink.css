@@ -1,0 +1,52 @@
+/* 预处理台独立于原图、双色分栏线及校勘标记。 */
+#m1-ink {margin:10px 0 8px;background:#f6f8f4;color:#24493f;border:1px solid #c7d5ce;border-radius:7px;line-height:1.5;font-size:14px;container-type:inline-size;--a:#205749;--pale:#e8f1eb}
+#m1-ink>summary {margin-bottom:0;padding:11px 12px;font-size:15px;font-weight:700;cursor:pointer;color:#19473b}
+#ink-state {display:inline-block;float:right;font-size:13px;font-weight:500;line-height:1.75;color:#376356}
+#m1-ink>summary::after {display:block;clear:both;content:""}
+.ink-tools-body {border-top:1px solid #d7dfd8;padding:11px 12px;display:grid;gap:10px}
+.ink-line,.ink-actions,.ink-footer,#ink-level {display:flex;align-items:center;flex-wrap:wrap;gap:6px}
+.ink-line>b {font-size:14px;font-weight:600;min-width:5em}
+#m1-ink button {min-height:36px;font-size:14px;padding:6px 10px;line-height:1.4;font-weight:500}
+#m1-ink button:disabled {background:#f0f3ef;color:#65756f;border-color:#c8d1cc}
+#ink-level {gap:0}
+#ink-level button:not(:first-child) {border-top-left-radius:0;border-bottom-left-radius:0;margin-left:-1px}
+#ink-level button:not(:last-child) {border-top-right-radius:0;border-bottom-right-radius:0}
+#ink-level [aria-pressed=true] {position:relative;z-index:1}
+#ink-fine {margin:0;padding:0;border:none;background:none}
+#ink-fine summary {font-size:14px;min-height:36px;padding:7px 0;margin:0;cursor:pointer;color:#345f53;font-weight:500}
+.ink-edges {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:8px 0}
+.ink-edges label {font-size:13px}
+.ink-edges input {width:100%;padding:5px;line-height:1.4;font-size:15px;margin-top:3px;background:white}
+#ink-set,#ink-run {margin-left:auto}
+#ink-hint {font-size:14px;margin:0;line-height:1.65;padding:6px 10px;background:#e6efe9;color:#25493e;border-left:3px solid #4d7e6c}
+#ink-hint.ink-error {background:#fff2dc;color:#743c18;border-color:#a44b1e}
+#m1-ink small {font-size:13px;color:#455d54;line-height:1.55}
+#m1-ink #ink-run:not(:disabled) {background:#205749;border-color:#205749;color:white;font-weight:600}
+#m1-ink #ink-run:hover:not(:disabled) {background:#113f35}
+#m1-ink :focus-visible {outline:3px solid #b55832;outline-offset:3px}
+#m1-paper.ink-drawing {touch-action:none;user-select:none;cursor:crosshair}
+.ink-frame {position:absolute;pointer-events:none;overflow:hidden;z-index:1;inset:0}
+.ink-region {position:absolute;pointer-events:none}
+.ink-region.crop {outline:2px solid #087b64;box-shadow:0 0 0 100vw #152e2b70}
+.ink-region.crop::after {content:"";position:absolute;inset:0;border:1px dashed #ecfff2}
+#m1-paper .ink-region>canvas {position:absolute;width:100%;height:100%;inset:0}
+#m1-paper i {z-index:2}
+#m1-proof,#m1-paper,#m1-ink {scroll-margin-top:92px}
+.ink-stale {padding:7px 9px;background:#fff2dc;color:#723916;font-size:14px;line-height:1.6}
+@container (max-width:390px){
+ .ink-line {display:grid;gap:5px}
+ #ink-level {display:grid;grid-template-columns:repeat(4,1fr)}
+ #m1-ink button {min-height:44px;font-size:14px;padding:6px 7px}
+ #ink-fine summary {min-height:44px;padding:11px 0}
+ #ink-fine input {min-height:44px;font-size:16px}
+ .ink-actions button {flex:1 1 auto}
+ .ink-tools-body {padding:10px;gap:8px}
+ .ink-edges {grid-template-columns:repeat(2,minmax(0,1fr))}
+ #ink-run {flex:1 1 auto}
+}
+@container (max-width:300px){
+ #ink-state {display:block;float:none;padding-left:17px}
+ #m1-ink button {padding-inline:5px}
+ .ink-footer button {flex:1}
+ #ink-run {flex:1 1 100%}
+}

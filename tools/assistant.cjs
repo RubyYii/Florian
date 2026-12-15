@@ -43,11 +43,20 @@ async function deepseek(prompt,key,request=fetch){
 }
 const allowed=new Set(['打开工坊.html','使用帮助.html','app/workbench.css','app/vendor/fraktur.css','app/vendor/pdf-lib.min.js','app/vendor/pdf-source.js','app/vendor/three.local.js','app/vendor/ocr.local.js',...['common','reader','samples','shelf','atlas','terrain','relief-gl','project','start','assist','designer','ocr','history','formation','alphabet'].map(x=>'app/'+x+'.js')]);
 allowed.add('app/biography.js');
+allowed.add('app/scan-curve.js');
+allowed.add('03_战役空间对读.html');
+for(const file of ['script-proof.js','script-proof.css'])allowed.add('app/'+file);
+for(const f of ['book-check.js','book-check.css','book-queue.js','book-queue.css','review-log.js','review-panel.js','review-local.js','proof-risk.js','review.css'])allowed.add('app/'+f);
+for(const part of ['ink.css','ink-core.js','ink-desk.js','inline-notes.js','folio-notes.js','note-scan.js','notes-ui.js','notes.css'])allowed.add('app/'+part);
+for (const file of ['glyphs.css','vendor/glyph-faces.css','vendor/glyph-index.js','glyph-data.js','glyph-view.js','ocr-engine.js','fraktur-proof.js'])allowed.add('app/'+file);
+allowed.add('字形对照.html');
+for (const f of ['01_史料校译.html','app/edition.js','app/edition-core.js','app/edition.css']) allowed.add(f);
 allowed.add('app/vendor/db-2024.js');
 for(const file of ['halle.html','app/halle.css','app/halle.js'])allowed.add(file);
 for(const file of ['campaign.css','campaign.js','campaign-format.js','campaign-map.js','campaign-data.js','campaign-rivers.js',
                    'crossings.css','crossings.js','crossings-data.js','chishui-data.js','crossing-export.js',
                    'town-dem.js','river-town.js','river-west.js','river-network.js','river-detail.js','river-sides.js','river-sides.css','river-relief.js','river-context.js','river-weather.js','procession.js','river-focus.js','river-windows.js','vendor/mapstage-story-core.js'])allowed.add('app/'+file);
+allowed.add('app/vendor/script-trial.js');
 const media=new Map([['示例/四渡赤水_双方态势.mp4','video/mp4'],['示例/四渡赤水_分段示意.mp4','video/mp4'],['示例/四渡赤水_剪辑与地图素材.zip','application/zip']]);
 for(const file of ['app/campaign-relief.js','app/campaign-sheet.js','03_战役讲解.html'])allowed.add(file);
 media.set('示例/叙永城景.mp4','video/mp4');
@@ -86,6 +95,7 @@ function create(key='',runner=codex,probe=loggedIn,other=deepseek){
    }
    let data=fs.readFileSync(p);
    if(file==='halle.html')data=data.toString('utf8').replace('href="index.html"','href="打开工坊.html#1"');
+   if(file==='01_史料校译.html')data=data.toString('utf8').replace("connect-src 'none'","connect-src 'self'").replace('<head>','<head><meta name="local-assistant" content="yes">');
    if(file==='使用帮助.html')data=data.toString('utf8').replaceAll('href="手册/','href="https://rubyyii.github.io/Florian/手册/');
    if(file==='打开工坊.html')data=data.toString('utf8').replace("connect-src https:","connect-src 'self' https:").replace('<head>','<head><meta name="local-assistant" content="yes">');
    return reply(200,data,file.endsWith('.css')?'text/css':file.endsWith('.js')?'text/javascript; charset=utf-8':'text/html; charset=utf-8')
@@ -123,7 +133,7 @@ function readSecret(){
 }
 if(require.main===module)(async()=>{
  const key=process.argv.includes('--deepseek')?await readSecret():'';
- const url=await create(key).listen();
+ const url=(await create(key).listen())+(process.argv.includes('--edition')?encodeURIComponent('01_史料校译.html'):'');
  console.log('史料工坊已在本机启动。只在你逐次确认后发送文字。关闭这个窗口可停止服务。请勿分享本机地址。\n'+url);
  if(win&&!process.argv.includes('--no-open'))cp.execFile('rundll32.exe',['url.dll,FileProtocolHandler',url],{windowsHide:true},()=>{})
 })();

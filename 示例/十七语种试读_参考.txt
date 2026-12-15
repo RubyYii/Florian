@@ -1,0 +1,71 @@
+十七语种试读　排版前的自编原句
+
+每页两行，每行单独列出。参考文字没有填入项目转写。可先对照原图和两份候选，再来检查。第 11 页注意第二行漏读，第 14 页留心点数与半空格，第 15 页看形近字，第 17 页比较长 ſ 与 f。
+
+01　法语　fra / latin
+La lettre de Noël.
+Cœur et lumière.
+
+02　拉丁语　lat / latin
+Liber et memoria.
+Vita brevis est.
+
+03　意大利语　ita / latin
+La città e il mare.
+Una lettera per Lucia.
+
+04　俄语　rus / cyrillic
+Книга на столе.
+Письмо из Москвы.
+
+05　挪威语　nor / fraktur
+Et brev fra Norge.
+En gammel bok.
+
+06　荷兰语　nld / latin
+Het huis bij de dijk.
+Mijn oude boek.
+
+07　波兰语　pol / latin
+Łódź i Kraków.
+Zima nad rzeką.
+
+08　西班牙语　spa / latin
+Carta de España.
+Año de la música.
+
+09　葡萄牙语　por / latin
+Uma carta de São Paulo.
+Livro e memória.
+
+10　日语　jpn / japanese
+春の花と秋の月
+日本の古い手紙
+
+11　英语　eng / latin
+The old library.
+A letter to my sister.
+
+12　希腊语　grc / ell
+Λόγος καὶ χρόνος.
+Ἀρχὴ καὶ τέλος.
+
+13　阿拉伯语　ara / arabic
+كتاب المدينة
+رسالة من القاهرة
+
+14　波斯语　fas / arabic
+کتاب و دفتر
+نامه‌ای از تهران
+
+15　中文　chi_tra / hant
+書中有日月
+未末己已巳
+
+16　韩语　kor / hangul
+한글과 편지
+한글 강 길 김
+
+17　德语　deu_latf / fraktur
+Ein Brief von Anna.
+Zu tröſten beſtimmt.

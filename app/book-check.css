@@ -1,0 +1,60 @@
+/* 01 校读。限制在全书检查内，沿用工作区字号和底色。 */
+.bc-panel,.bc-panel *{box-sizing:border-box;min-width:0;overflow-wrap:anywhere}
+.bc-panel{grid-column:1/-1;display:block;width:100%;max-width:100%;margin:.72rem 0;line-height:1.55;color:#1a4034;background:#f3f6ef;border:1px solid #bdcfc1;border-radius:7px;scroll-margin-top:100px;font:14px/1.55 var(--sans,system-ui)}
+.bc-panel [hidden],.bc-panel[hidden]{display:none!important}
+.bc-panel>summary,.bc-panel[open]>summary{min-height:36px;line-height:20px;padding:8px 12px;margin:0;cursor:pointer;color:#1d4737;font-size:15px}
+.bc-panel>summary::marker{color:#346851;font-size:12px}
+.bc-panel[open]>summary{border-bottom:1px solid #ccdbd0}
+.bc-panel .bc-meta{float:right;font-size:13px;color:#40584f;font-weight:400;font-variant-numeric:tabular-nums}
+.bc-panel .bc-body{padding:10px 12px 12px}
+.bc-panel :is(.bc-bar,.bc-tabs,.bc-actions,.bc-links,.bc-desc){display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+.bc-panel .bc-bar{justify-content:space-between;gap:8px}
+.bc-panel :is(button,input,select){box-sizing:border-box;max-width:100%;min-height:34px;padding:5px 10px;line-height:1.4;font:inherit;color:#214737;background:#fffefa;border:1px solid #a9bcad;border-radius:5px;white-space:normal;scroll-margin-top:100px}
+.bc-panel :is(button,select){cursor:pointer}
+.bc-panel button[aria-pressed=true],.bc-panel .bc-add{color:white;background:#20543f;border-color:#20543f}
+.bc-panel button:hover:not(:disabled){background:#e1eade;border-color:#617d69;color:#173d2e}
+.bc-panel :focus-visible{outline:2px solid #965421;outline-offset:2px}
+.bc-panel button:disabled{color:#596762;background:#efefea;border-style:dashed}
+.bc-panel .bc-note,.bc-panel .bc-empty,.bc-panel .bc-status{font:inherit;margin:8px 0;color:#465c4f}
+.bc-panel .bc-status:empty{margin:0}
+.bc-panel .bc-status{color:#854018}
+.bc-panel .bc-empty{text-align:center;background:#fffefa;padding:12px;margin:0}
+.bc-panel .bc-list{max-height:min(44vh,26rem);overflow:auto;scroll-padding:4px}
+.bc-panel .bc-record{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px 12px;background:#fffdfa;padding:8px 10px;border-left:3px solid #9b5526}
+.bc-panel .bc-record+.bc-record{margin-top:4px}
+.bc-panel .bc-ref{border-left:3px dashed #376d52}
+.bc-panel .bc-stale{background:#e7ebe5;color:#42504a;border-left:3px double #5e6f63}
+.bc-panel .bc-desc{flex:1 1 20em;gap:8px}
+.bc-panel .bc-desc b{color:#854018}
+.bc-panel .bc-desc span{flex:1 1 12em}
+.bc-panel .bc-ref .bc-desc b{color:#28553f}
+.bc-panel .bc-stale .bc-desc b{font-style:italic;color:#414f47}
+.bc-panel .bc-desc em{font-style:normal;color:#854018}
+.bc-panel .bc-pair{font:600 17px/1.5 Georgia,"Times New Roman",serif}
+.bc-panel .bc-pair mark{color:#762e10;background:#f9e6c3;text-decoration:underline;text-underline-offset:3px}
+.bc-panel .bc-links{max-width:100%;color:#42584d;font-size:13px;gap:4px}
+.bc-panel .bc-jump{padding:4px 8px;min-height:32px;font-weight:600;border-color:#c2d0c5;background:#f3f7f1}
+.bc-panel .bc-jump[aria-current=page]{text-decoration:underline;text-underline-offset:3px}
+.bc-panel .bc-remove{padding:4px 8px;min-height:32px;font-size:13px;background:transparent;border-color:#ddc7b6;color:#844421}
+.bc-panel .bc-form{display:grid;grid-template-columns:6em repeat(2,minmax(0,1fr)) auto;align-items:end;gap:8px;margin:0 0 10px}
+.bc-panel .bc-form label{display:block;margin:0;font:inherit;color:#385542}
+.bc-panel .bc-form :is(input,select){display:block;margin-top:3px;width:100%;font-size:15px;min-height:36px;padding:5px 7px}
+.bc-panel .bc-form button{min-height:36px}
+.bc-panel .bc-pager{justify-content:center;margin-top:8px}
+@media(max-width:720px){
+ .bc-panel .bc-form{grid-template-columns:1fr 1fr}
+ .bc-panel .bc-form label:first-child{grid-column:1/2;grid-row:2}
+ .bc-panel .bc-desc{flex-basis:100%}
+ .bc-panel .bc-form :is(input,select){font-size:16px}
+ .bc-panel .bc-links{max-height:9rem;overflow:auto;padding:2px}
+}
+@media(max-width:475px){
+ .bc-panel .bc-body{padding:8px}
+ .bc-panel .bc-tabs,.bc-panel .bc-actions{width:100%;gap:4px}
+ .bc-panel .bc-tabs button,.bc-panel .bc-actions button{flex:1 1 auto;padding:5px;font-size:13px}
+ .bc-panel .bc-record{padding:8px}
+ .bc-panel .bc-desc span{flex:1 1 100%}
+ .bc-panel .bc-meta{font-size:12px}
+ .bc-panel>summary,.bc-panel[open]>summary{padding-inline:8px}
+}
+@media(max-width:345px){.bc-panel .bc-form{grid-template-columns:1fr}.bc-panel .bc-form label:first-child{grid-row:auto}}

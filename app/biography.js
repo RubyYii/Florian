@@ -248,7 +248,7 @@ function bind($,page){
   if(!safe(note,700))return status('旁证文本过长或包含异常字符，请缩短选区。',true);
   const notes=p.corrections||[];
   if(!notes.includes(note)){
-   if(notes.length>=120)return status('已达本页校勘记录上限，请先导出。',true);
+   if(notes.length>=1500)return status('已达本页校勘记录上限，请先导出。',true);
    p.corrections=notes.concat(note);$('log').textContent=p.corrections.join('\n');showNotes();window.changed?.();
   }
   button.textContent='已记为未核旁证';button.disabled=true;

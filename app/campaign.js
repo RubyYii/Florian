@@ -41,7 +41,7 @@
  </div>
  <div class="cmUnder">
   <span id="cmTip"></span>
-  <div><button id="cmCompare"></button><button id="cmOverview">全程目录</button><button id="cmBasis">读图说明</button></div>
+  <div><button id="cmCompare"></button><button id="cmOverview">全程目录</button><button id="cmBasis">读图说明</button><a href="03_战役空间对读.html" target="_blank" rel="noopener noreferrer">战役空间对读 ↗</a></div>
  </div>
  <dialog id="cmModal" aria-labelledby="cmHeading"><div class="cmDialogHead"><h2 id="cmHeading"></h2><button id="cmClose" aria-label="关闭，返回当前幕">✕</button></div><div id="cmBody"></div></dialog>
  <input type="file" accept=".json,application/json" hidden id="cmFile">

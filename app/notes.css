@@ -1,0 +1,27 @@
+#m1-notes{margin:12px 0;padding:13px 14px 10px;background:#f6f9f7;border:1px solid #c6d8d0;border-radius:7px;color:#21443e;font-size:14px;line-height:1.6;container-type:inline-size;--a:#15574d;--pale:#e7f1ed}
+.fn-top,.fn-actions,.fn-item{display:flex;align-items:center;flex-wrap:wrap;gap:7px}
+.fn-top{justify-content:space-between;margin-bottom:10px}
+.fn-top b{font:700 17px var(--serif);letter-spacing:.04em}
+#fn-count,#fn-status{font-size:13px;color:#3c5d54}
+#m1-notes button{font-size:14px;padding:6px 12px;line-height:1.4;min-height:38px;border:1px solid #a8beb6;background:#fff}
+#m1-notes button:hover{background:#e7f2ec}
+#m1-notes button:disabled{background:#efefec;color:#69736f}
+#m1-notes #fn-copy:not(:disabled){color:#fff;background:#175648;border-color:#175648}
+#m1-notes #fn-copy:not(:disabled):hover{background:#103e35}
+#fn-status{margin:8px 0 6px}
+#fn-status.fn-warn,.fn-missed{color:#814110}
+#m1-notes details{background:none;padding:0;border:0;margin:0}
+#m1-notes summary{font-size:14px;line-height:1.6;margin:0;padding:7px 0;font-weight:600;color:#1f5149}
+#fn-more{border-top:1px solid #d5e0db!important}
+#fn-preview{max-height:25em;overflow:auto;scrollbar-gutter:stable;background:#fffefa;color:#282b2a;white-space:pre-wrap;overflow-wrap:anywhere;padding:14px;border:1px solid #d6dbd7;border-radius:4px;font:16px/1.85 Georgia,"Noto Serif SC",SimSun,serif}
+#fn-preview [data-note]{word-break:keep-all;background:#ebf4ee;box-decoration-break:clone;-webkit-box-decoration-break:clone}
+#fn-list{max-height:18em;overflow:auto;margin-top:8px;font-size:13px}
+.fn-item{border-bottom:1px solid #dae4de;padding:5px 2px}
+.fn-item span{flex:1 1 110px;overflow-wrap:anywhere;min-width:0}
+.fn-excerpt{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;color:#435b55;font:14px/1.5 Georgia,SimSun,serif}
+#m1-notes :is(button,input,summary,#fn-preview):focus-visible{outline:2px solid #15574d;outline-offset:2px}
+#m1-notes button:active{box-shadow:inset 0 0 0 2px #61958a}
+#m1-notes .fn-item button{font-size:13px;min-height:36px;padding:4px 9px}
+#fn-adjust p{font-size:13px;margin:6px 0}
+#fn-id{max-width:5.2em;font-size:16px;min-height:38px}
+@container(max-width:365px){#m1-notes button,#m1-notes .fn-item button{min-height:44px;font-size:14px;padding:6px 8px}#m1-notes summary{min-height:44px;padding:10px 0}.fn-actions button{flex:1 1 auto}.fn-top{gap:3px}.fn-item span{flex-basis:95px}#fn-preview{padding:10px;font-size:16px}}
