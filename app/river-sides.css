@@ -63,7 +63,8 @@
  #cfControls{padding:5px;gap:3px}
  #cfTicks{gap:2px}
  #chishuiStory #cfTicks button{padding:5px 1px}
- #cfKey{letter-spacing:-.25px}
+ #cfKey{letter-spacing:-.25px;word-spacing:-1px;word-break:keep-all;text-wrap:balance}
+ #cfKey i,#cfKey b,#cfKey span{padding-inline:2px}
  #chishuiStory.cfOn #csMapMode{display:none}
  #cfStamp{font-size:12px;left:7px;top:5px;transform:none;padding:3px 7px}
  #chishuiStory.cfOn #csPhoto{font-size:11px;right:5px;bottom:4px;padding:3px}
