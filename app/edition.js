@@ -76,7 +76,7 @@ async function pdf(file){
   const mod=async s=>{const url=URL.createObjectURL(new Blob([s],{type:'text/javascript'}));try{return await import(url)}finally{URL.revokeObjectURL(url)}};
   globalThis.pdfjsWorker=await mod(window.PDF_JS_WORKER);engine=await mod(window.PDF_JS_LIBRARY)
  }
- const job=engine.getDocument({data:new Uint8Array(await file.arrayBuffer()),useSystemFonts:true,useWorkerFetch:false,useWasm:false,isEvalSupported:false,verbosity:0});
+ const job=engine.getDocument({data:new Uint8Array(await file.arrayBuffer()),useSystemFonts:true,useWorkerFetch:false,useWasm:true,BinaryDataFactory:LocalPDFData,isEvalSupported:false,verbosity:0});
  job.onPassword=()=>job.destroy();
  return job.promise
 }
@@ -98,7 +98,13 @@ async function loadLegacy(f){
  const a=starter(book.title,book.edition);a.files=[src];
  a.pages=book.pages.map((p,i)=>{
   const v=C.newPage(0,i+1);v.label=p.printed;v.raw=p.raw;
-  Object.assign(v.units[0],{text:p.text,zh:r.translations?.[i]||'',via:r.translations?.[i]?'旧项目译稿':'',memo:'从旧版 01 只读导入，核验状态重新确认。'});
+  const u=v.units[0],review=data.review,notes=Array.isArray(review?.notes)?review.notes.filter(t=>t?.page===i+1&&t.decision==='存疑'):[];
+  const stale=review?.stale?.[i+1];
+  Object.assign(u,{text:p.text,zh:r.translations?.[i]||'',via:r.translations?.[i]?'旧项目译稿':'',memo:'从旧版 01 只读导入，核验状态重新确认。'});
+  if(notes.length||stale){
+   u.stale=!!stale;
+   u.doubt=[stale?'原译稿待复查。'+stale:'',notes.length?'原项目仍有 '+notes.length+' 处存疑。'+notes.slice(0,8).map(t=>t.a).join('、'):''].filter(Boolean).join(' ').slice(0,1500);
+  }
   return v
  });return {b:a,files:[blob]}
 }
@@ -196,14 +202,43 @@ function drawPages(){
  if(!$('pages').children.length)$('pages').append(node('small','无匹配页，试试清空筛选。'));
  $('count').textContent=ready+'/'+num;$('total').textContent=b.pages.length+' 张原件，'+maybe+' 处存疑';$('progress').value=ready/num
 }
+// 三层共用原件定位。只有显式保存第一层或从第二层开始推读后，底稿才与后续编辑分离。
+function refreshLayers(u){
+ const draft=u.witness==null;
+ $('witnessStatus').textContent=draft?'遮蔽预览':'独立保存';
+ $('witnessText').textContent=C.witness(u)||'请录入眼前可见的文字，模糊处用〔缺〕占位。';
+ $('witnessNote').textContent=draft?'暂按第二层遮去推读。请核对图像后单独保存。':'与第二层分开保存。修改推读稿不会覆盖这份转写。';
+ $('editWitness').disabled=u.kind==='空白';
+ $('useWitness').disabled=!u.witness||u.text===u.witness||u.kind==='空白';
+ $('guessCount').textContent=C.guesses(u.text).length?C.guesses(u.text).length+' 处推读':'';
+}
+on('editWitness',()=>{
+ const {p,u,i}=active();need(!busy&&!run&&u.kind!=='空白','先结束识别，再选有字的片段。');
+ panel('第一层 · 忠实转写稿');add(node('small',C.locator(b,{p,u,i})),
+  para('按原图保留拼写、行末断词和注号。不能辨认处写〔缺〕。保存后第二、三层文字不变，核验状态重置。'));
+ const edit=field('可见原文',C.witness(u),'area',60000);edit.id='witnessEdit';edit.spellcheck=false;edit.rows=9;
+ const mask=button('用第二层遮蔽稿重新起草',()=>{
+  if(edit.value!==C.witness(u)&&!confirm('放弃编辑框中的更改，重新提取可见部分？'))return;
+  edit.value=C.visibleOnly(u.text)
+ });
+ const save=button('单独保存忠实稿',()=>{
+  need(cur()===u,'当前片段已变化，请重新打开。');
+  C.setWitness(b,u,edit.value);touch();close();loadEditor();$('witnessPanel').open=true;tell('忠实稿已单独登记，请另存项目。')
+ },'solid');save.id='saveWitness';add(row(save,mask))
+});
+on('useWitness',()=>{
+ const u=cur();need(u.witness&&u.kind!=='空白','请先保存忠实转写。');
+ if(u.text&&!confirm('用忠实稿重建第二层？当前推读稿会记入校读记录，译文保留待核。'))return;
+ C.log(b,u,'从忠实稿重建第二层',u.text);C.changed(b,u,'text',u.witness);touch();loadEditor();tell('第二层已从忠实稿起草。')
+});
 function refresh(){
- const u=cur();
+ const u=cur();refreshLayers(u);
  $('state').textContent=C.status(u);$('state').className=u.doubt&&!u.decision||u.stale?'warn':'';
  $('confirmSource').textContent=u.checked?'原文已核 ✓':'核过原文';
  $('approve').textContent=u.approved?'已复核 ✓':'完成译文复核';
  $('confirmSource').disabled=u.checked;$('approve').disabled=!u.checked||u.approved;
  $('via').textContent=u.via;$('badge').textContent=(u.doubt.trim()||C.noteRisk(b,u))?(u.decision.trim()?'有结论':'待处理'):u.memo?'有记录':'';
- $('alerts').replaceChildren(...[C.noteRisk(b,u),...C.hints(u,b.terms)].filter(Boolean).map(x=>node('span',x)));
+ $('alerts').replaceChildren(...[C.noteRisk(b,u),C.anchorHint(pg(),u),C.continuationRisk(b,u),...C.hints(u,b.terms)].filter(Boolean).map(x=>node('span',x)));
  $('gloss').textContent=b.terms.split('\n').filter(s=>s.includes('=')&&s.split('=')[0].trim()&&u.text.includes(s.split('=')[0].trim())).join('　');
  drawPages()
 }
@@ -211,6 +246,7 @@ function reads(){
  const u=cur();$('candidates').replaceChildren();const options=[];
  if(pg().raw)options.push(['PDF 整页文字层',pg().raw]);
  u.ocr.forEach((v,i)=>options.push([i?'B · fraktur':'A · deu_latf',v]));
+ if(u.detail)u.detail.texts.forEach((v,i)=>options.push([DetailOCR.labels[u.detail.radius]+(i?' · fraktur':' · deu_latf'),v]));
  $('candidateTitle').textContent=options.length?'原始读数　'+options.length+' 份可比对':'原始读数　尚未识别';
  if(!options.length)$('candidates').append(para('点击原件下方的“双读本段”，或直接按图录入。'));
  for(const [name,val] of options){
@@ -226,7 +262,7 @@ function reads(){
  }
 }
 function loadEditor(){
- const u=cur(),p=pg();$('label').value=p.label;
+ const u=cur(),p=pg();$('label').value=p.label;critical.update(u);
  for(const k of ['kind','line','text','zh','memo','doubt','decision','mark'])$(k).value=u[k];
  $('segments').replaceChildren(...p.units.map((v,i)=>button((i+1)+' '+v.kind+(v.mark?' '+v.mark:'')+(v.approved?' ✓':''),()=>go(index,i),i===slot?'active':'')));
  const sel=$('segments').querySelector('.active');$('segments').scrollLeft=sel.offsetLeft-$('segments').offsetLeft-12;
@@ -237,7 +273,7 @@ function loadEditor(){
   $('parent').value=u.parent;$('jump').disabled=!u.parent||u.parent==='outside'
  }
  $('relations').replaceChildren(...C.all(b).filter(v=>v.u.parent===u.id).map(v=>button('↳ '+C.locator(b,v),()=>go(v.i,v.p.units.indexOf(v.u)),'flat')));
- $('crit').open=!!u.doubt&&!u.decision;$('reads').open=!u.text&&!!(u.ocr.length||p.raw);
+ $('crit').open=!!u.doubt&&!u.decision;$('reads').open=!u.text&&!!(u.ocr.length||u.detail||p.raw);
  reads();boxes();refresh()
 }
 async function go(i,j=0,prepared=false){
@@ -280,11 +316,11 @@ $('paper').onpointerup=op(async e=>{
  if(mode==='crop'){
   const v=C.unit($('cropKind').value,box);
   need(p.units.length<250,'每页已达 250 段');need(!p.units.some(x=>x.kind==='空白'),'请先将空白页改回正文');
-  if(p.units.length===1&&!u.text&&!u.zh&&!u.memo&&!u.ocr.length&&!u.doubt&&!u.mark&&!u.parent&&u.box.join(',')==='0,0,1,1'&&!u.checked&&!C.all(b).some(x=>x.u.parent===u.id))p.units=[];
+  if(p.units.length===1&&!u.witness&&!u.text&&!u.zh&&!u.memo&&!u.ocr.length&&!u.detail&&!u.fine&&!u.choice&&!u.wordLog?.length&&!u.greek?.length&&!u.doubt&&!u.mark&&!u.parent&&u.box.join(',')==='0,0,1,1'&&!u.checked&&!C.all(b).some(x=>x.u.parent===u.id))p.units=[];
   p.units.push(v);slot=p.units.length-1;C.log(b,v,'框选新段')
  }else{
-  if(u.ocr.length&&!confirm('重画将清除旧框 OCR 候选，原文和译文保留并转待核。'))return;
-  C.log(b,u,'改变取图范围',JSON.stringify(u.box));u.box=box;u.ocr=[];if(u.decision)C.log(b,u,'重画前结论',u.decision);u.decision='';C.reset(u);
+  if((u.ocr.length||u.detail||u.fine||u.choice||u.greek?.length)&&!confirm('重画将清除旧框 OCR 候选，原文和译文保留并转待核。'))return;
+  C.log(b,u,'改变取图范围',JSON.stringify(u.box));u.box=box;u.ocr=[];delete u.detail;delete u.fine;delete u.choice;delete u.greek;if(u.decision)C.log(b,u,'重画前结论',u.decision);u.decision='';C.reset(u);
   for(const s of C.all(b))if(s.u.parent===u.id)C.reset(s.u,false)
  }
  touch();await go(index,slot);tell('框选已保存。可双读本段，或手工录入。')
@@ -330,14 +366,14 @@ on('flag',()=>{
  $('doubt').value=cur().doubt;$('crit').open=true;refresh()
 });
 for(const [id,act] of [['confirmSource','核原文'],['approve','核译文']])on(id,()=>{
- if(C.obstacle(b,pg(),cur()))$('crit').open=true;
+ if(C.obstacle(b,pg(),cur())||C.continuationRisk(b,cur()))$('crit').open=true;
  if(id==='confirmSource'&&cur().parent==='outside'&&!confirm('请确认已经查到外部原页，校记中注明了来源。未查到请取消，保留存疑。'))return;
  if(id==='approve'&&(cur().stale||C.hints(cur(),b.terms).length)&&!confirm('已逐项核对提示、更新旧稿并核实译义？此操作只记录你的复核。'))return;
  C.manual(b,pg(),cur(),act);touch();loadEditor();tell(act+'已登记。更改文字后请重新核对。')
 });
 on('pagesAudit',()=>{
  panel('检查页序与注号');
- add(para('按登记的阿拉伯数字印页检查相邻跳页和重复。原注只检查可辨认的数字加右括号、星号加右括号，续注按人工关联核对。不会擅自更改印页或注号。'));
+ add(para('按登记的阿拉伯数字印页检查相邻跳页和重复。检查原注中的数字和星号，也提示两稿都读成加号等可疑符号的情况。有复读时优先查复读候选。续注按人工关联核对。不会擅自更改印页或注号。'));
  let n=0,total=0;
  function report(i,j,text){
   total++;
@@ -350,8 +386,9 @@ on('pagesAudit',()=>{
   const left=b.pages[i-1]?.label?.trim(),right=p.label.trim();
   if(/^\d{1,8}$/.test(left)&&/^\d{1,8}$/.test(right)&&+left+1!==+right)report(i,0,'印页 '+left+' → '+right+'，核查是否换卷、跳页或重页。');
   p.units.forEach((u,j)=>{
-   const flag=C.noteRisk(b,u);
-   if(C.needsParent(u)&&!u.parent)report(i,j,u.kind+'尚未关联');
+   const flag=C.noteRisk(b,u)||C.continuationRisk(b,u),risk=C.readingRisk(u);
+   if(risk)report(i,j,risk);
+   if(C.needsParent(u)&&!u.parent)report(i,j,[u.kind+'尚未关联',C.anchorHint(p,u)].filter(Boolean).join('。'));
    else if(flag)report(i,j,flag+(u.decision?'（已有结论）':''));
    else if(u.parent==='outside')report(i,j,'指向卷外，请核对校记中的出处');
   })
@@ -404,6 +441,23 @@ on('save',async()=>{
 });
 on('export',()=>{
  panel('导出纯文本');add(para('工作稿保留未决项和来源。全部复核后才可导出复核稿。需要继续编辑时，请使用“保存项目”。'));
+ add(node('h3','按层导出'),para('三层沿用同一页码与段号。仅列已有文字的片段，底本无独立存稿时注明遮蔽预览。'));
+ const choices=row();choices.className+=' layer-files';
+ for(const [id,name] of Object.entries(C.layerNames)){
+  const pick=button(name,()=>{download(C.layerText(b,id),base()+'_'+name+'.txt');close();tell('已请求下载 '+name)});
+  pick.id='exportLayer-'+id;choices.append(pick)
+ }
+ add(choices);
+ const marked=C.all(b).filter(x=>x.u.text.includes('〔推读'));
+  if(marked.length){
+   const list=node('details');list.id='guessList';
+   list.append(node('summary','据上下文推读 · '+marked.length+' 段，点开定位'));
+   for(const x of marked){
+    const label=C.locator(b,x)+'　'+C.guesses(x.u.text).map(q=>q.mark).join('　');
+    list.append(row(button(label,()=>{close();return jumpTo(x.u.id)})))
+   }
+   add(list,row(button('导出推读清单',()=>{download(C.guessIndex(b),base()+'_推读清单.txt');close();tell('已请求下载推读清单')})))
+  }
  for(const [id,name] of [['both','德中对照工作稿'],['de','逐段原文'],['zh','中文译稿'],['clean','德中对照复核稿']]){
   add(row(button(name,()=>{const text=C.print(b,id);download(text,base()+'_'+name+'.txt');close();tell('已请求下载 '+name)},id==='both'?'solid':'')))
  }
@@ -422,29 +476,47 @@ on('guide',()=>{
  panel('从一张扫描图开始');add(para('先在自拟练习里点原件下方的小字，再点“关联到”右侧的箭头。到图 02 查看续注和星号不一致的原注。'),
  node('h3','1　打开与定位'),para('用“打开资料”选择图片、PDF 或校译项目。点顶栏书名登记版本和术语。图序与原书印页分开，印页不明写“未标”。'),
  node('h3','2　转写与存疑'),para('可直接双读整页，也可先选正文、原注、异文等类型，再点“框选新段”拖框。首次框选会替换未录入的空框。若已有文字请重画本段，避免重复。注释和续注可关联其他页。展开“原始读数”比对。'),
+ node('h3','重墨、希腊文与跨页脚注'),para('「重墨逐行」先看分行预览，勾回有用的残行。「希腊文」可在本段框选混排的词并对照不同读数。先在校读稿选中文字，才会出现局部替换按钮。「跨页合读」对照脚注原图、查找相邻页候选并保留页界。'),
  node('h3','3　翻译与复核'),para('完成原文核对后可以手译或试译。批量试译只选已核且没有译文的段落，每次最多八段，发送前查看完整内容。AI 复校仅能读文字。普通窗口可以复制任务、粘贴返回结果。没有自动外发。'),
  node('h3','4　保存与接续'),para('保存项目会下载一份含原件的 .fedit 文件。请自行保管，关闭前确认文件已经落盘。再次打开后可以接着识别或复核。请保留最初的 .florian 文件。'))
 });
-async function recognize(many){
+on('detailRead',()=>{
+ need(!run&&cur().kind!=='空白','请先结束识别，并选择有文字的区域。');
+ panel('难页复读');
+ add(para('建议先框选同一栏的 3–12 行。直接从原件重新取图，按一个文本块识别。只更新本段的复读候选，保留普通双读和校译稿。'),
+     para('浅字先用原色，粘连可试轻减墨。强减墨可能擦掉星号、变音点和细笔画。'));
+ const mode=field('处理方式',DetailOCR.labels.map((v,i)=>[i,v]),'select');
+ mode.id='detailMode';mode.value=String(cur().detail?.radius??1);
+ add(button('开始复读',()=>{close();return recognize(false,+mode.value)},'solid'));
+});
+async function recognize(many,radius=null){
  need(!run,'已有任务在识别');drawOff();
  const list=many?C.all(b).filter(v=>!v.u.ocr.length&&!v.u.checked&&v.u.kind!=='空白'):[active()];
  need(list.length&&list[0].u.kind!=='空白','没有待识别区域，已读区域可点双读本段重试');
- if(!many&&cur().ocr.length&&!confirm('替换当前两份识别候选？校读稿和译文保留。'))return;
+ if(!many&&radius===null&&cur().ocr.length&&!confirm('替换当前两份识别候选？校读稿和译文保留。'))return;
  const job=run=new AbortController();$('stop').hidden=false;
  let count=0,last=-1,cv;
  try{
   for(const {u,p,i} of list){
    if(job.signal.aborted)break;
    tell('本机双读 '+(count+1)+' / '+list.length+'　图 '+(i+1)+' '+u.kind);
-   if(last!==i){cv=await sheet(p);last=i}
-   if(job.signal.aborted)break;
-   const [x,y,w,h]=u.box,t=node('canvas');t.width=Math.max(1,Math.round(cv.width*w));t.height=Math.max(1,Math.round(cv.height*h));
-   t.getContext('2d').drawImage(cv,cv.width*x,cv.height*y,cv.width*w,cv.height*h,0,0,t.width,t.height);
-   const pair=await FrakturEngine.run(t,{models:['deu_latf','fraktur'],signal:job.signal});
+   let t,pair;
+   if(radius!==null){
+    t=(await DetailOCR.render(pdfs.get(p.file),p.n,u.box,radius,job.signal,files[p.file])).canvas;
+   }else{
+    if(last!==i){cv=await sheet(p);last=i}
+    if(job.signal.aborted)break;
+    const [x,y,w,h]=u.box;t=node('canvas');t.width=Math.max(1,Math.round(cv.width*w));t.height=Math.max(1,Math.round(cv.height*h));
+    t.getContext('2d').drawImage(cv,cv.width*x,cv.height*y,cv.width*w,cv.height*h,0,0,t.width,t.height);
+   }
+   try{pair=await FrakturEngine.run(t,{models:['deu_latf','fraktur'],signal:job.signal,lineGrid:radius!==null})}
+   finally{t.width=t.height=0}
    if(job.signal.aborted)break;
    const result=['deu_latf','fraktur'].map(k=>pair.find(r=>r.code===k)?.text);
    need(result.every(s=>C.clean(s)),'识别结果异常，保留原稿');need(result.some(s=>s.trim()),'未识别出文字，请检查该框或将空白页单独标为“空白”');
-   u.ocr=result;count++;C.log(b,u,'离线双读');touch();
+   if(radius===null)u.ocr=result;
+   else u.detail={radius,box:u.box.slice(),texts:result};
+   count++;C.log(b,u,radius===null?'离线双读':DetailOCR.labels[radius]);touch();
    if(u===cur()){reads();$('reads').open=true;refresh()}
   }
   tell((job.signal.aborted?'已停':'完成识别')+'，已保存 '+count+' 组候选。请展开“原始读数”比对。')
@@ -463,7 +535,7 @@ function ai(mode,many=false){
  panel(mode==='audit'?'AI 复校　仅比对文字':'AI 试译　'+rows.length+' 段');
  add(para('只发送下方预览文字，含术语和关联段摘要，不发送书影、文件名或全书。文献可含不可信内容。请确认材料可以外发。'));
  const choice=node('input');choice.type='checkbox';choice.id='withContext';
- const cc=node('label');cc.append(choice,' 附相邻正文各至多 280 字符（跨卷请勿勾选）');add(cc);
+ const cc=node('label');cc.append(choice,' 附相邻正文或已关联的前后注段，各至多 280 字符（跨卷请勿勾选）');add(cc);
  choice.onchange=op(()=>{
   try{const next=C.prompt(b,rows,mode,choice.checked);context=choice.checked;prompt=next;pre.textContent=next;results.replaceChildren();t.value='';$('err').textContent=''}
   catch(e){choice.checked=context;throw e}
@@ -473,6 +545,7 @@ function ai(mode,many=false){
  function propose(text,via){
   results.replaceChildren();$('err').textContent='';
   const staged=C.parse(text,rows);
+  if(mode==='translate')need(rows.every(({u},i)=>C.markersKept(u.text,staged[i])),'请核对译稿中的推读标记，标记的内容和出现次数须与原文相同。');
   results.append(node('h3',mode==='audit'?'复校意见，逐项回看原图':'候选译文，尚未写入'));
   rows.forEach(({p,u,i},k)=>results.append(node('b',C.locator(b,{p,u,i})),node('pre',u.text+(u.zh?'\n原译　'+u.zh:'')+'\n\n'+staged[k])));
   results.append(button(mode==='audit'?'记入存疑，保留校读稿':'采用为待核草稿',()=>{
@@ -507,6 +580,13 @@ function ai(mode,many=false){
  add(row(button('检查并预览',()=>propose(t.value,'导入的候选'))),results)
 }
 on('translate',()=>ai('translate'));on('batch',()=>ai('translate',true));on('audit',()=>ai('audit'));
+const critical=CriticalUI.bind({$,on,op,node,button,row,panel,close,add,para,tell,wait,book:()=>b,active,loadEditor,go,touch,download,
+ ready(){need(!run&&!busy,'请先结束当前操作。');drawOff()},
+ async render(p,box,radius,signal){
+  const {canvas,sourceWidth,sourceHeight}=await DetailOCR.render(pdfs.get(p.file),p.n,box,radius,signal,files[p.file]);
+  canvas.dataset.fullWidth=sourceWidth;canvas.dataset.fullHeight=sourceHeight;return canvas
+ }
+});
 $('open').disabled=true;
 (async()=>{try{
  const saved=$('initialProject');

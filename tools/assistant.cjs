@@ -43,6 +43,9 @@ async function deepseek(prompt,key,request=fetch){
 }
 const allowed=new Set(['打开工坊.html','使用帮助.html','app/workbench.css','app/vendor/fraktur.css','app/vendor/pdf-lib.min.js','app/vendor/pdf-source.js','app/vendor/three.local.js','app/vendor/ocr.local.js',...['common','reader','samples','shelf','atlas','terrain','relief-gl','project','start','assist','designer','ocr','history','formation','alphabet'].map(x=>'app/'+x+'.js')]);
 allowed.add('app/biography.js');
+allowed.add('app/vendor/pdf-codecs.js');
+for(const file of ['vendor/dta19','vendor/dta19-forms','german-lm','german-context'])allowed.add('app/'+file+'.js');
+for(const part of ['detail-ocr','critical-read','reading-choice','german-forms','german-sentence','word-choice','book-glyph','critical-ui'])allowed.add('app/'+part+'.js');
 allowed.add('app/scan-curve.js');
 allowed.add('03_战役空间对读.html');
 for(const file of ['script-proof.js','script-proof.css'])allowed.add('app/'+file);

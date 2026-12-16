@@ -15,7 +15,7 @@
 <nav id="pages" aria-label="书页"></nav><div class="batch"><button id="pagesAudit">检查页序与注号</button><button id="queue">批量识别</button><button id="batch">批量试译</button></div></aside>
 <section id="stage"><div class="bar"><strong>原件</strong><button id="prev" title="上一张">‹</button><span id="pageNum"></span><button id="next" title="下一张">›</button><div class="spacer"></div><button id="focusBox">聚焦本段</button><button id="down" aria-label="缩小">−</button><button id="fit" title="恢复适屏"></button><button id="up" aria-label="放大">＋</button></div>
 <div id="viewer"><div id="paper"><canvas id="leaf"></canvas><div id="boxes"></div><div id="selection" hidden></div></div></div>
-<div class="bar tools"><button id="crop">框选新段</button><select id="cropKind" aria-label="框选类型"></select><button id="reframe">重画本段</button><div class="spacer"></div><button id="recognize">双读本段</button></div></section>
+<div class="bar tools"><button id="crop">框选新段</button><select id="cropKind" aria-label="框选类型"></select><button id="reframe">重画本段</button><div class="spacer"></div><button id="detailRead">难页复读…</button><button id="recognize">双读本段</button></div></section>
 <section id="desk">
  <div class="bar"><strong>校译</strong><label>印页 <input id="label" maxlength="80" size="5" placeholder="未标"></label><div class="spacer"></div><span id="state"></span><button id="skip">下一待核 →</button></div>
  <div id="segments"></div>
@@ -23,8 +23,13 @@
  <div class="meta"><select id="kind" aria-label="段落类型"></select><label>原行 <input id="line" maxlength="45" placeholder="例 1–8" size="6"></label><button id="arrange" class="flat">顺序与移除</button></div>
  <div id="notes"><label>注号或异文符号<input id="mark" maxlength="80" placeholder="照原印，含异号"></label><label>关联到<select id="parent"></select></label><button id="jump" title="转到关联段">↗</button></div>
  <div id="relations"></div>
+ <div class="row" id="criticalActions"><button id="choiceRead" title="同框双模型多路比较，定位分歧">多路择读</button><button id="fineRead" title="核对行带后按行识别重墨小字">重墨逐行</button><button id="greekRead" title="框选德文中的希腊字词，保留读数">希腊文</button><button id="crossRead" title="查看相邻页注释、原图和续接关系">跨页合读</button></div>
  <details id="reads"><summary id="candidateTitle">原始读数</summary><div id="candidates"></div></details>
- <div class="line"><strong>德文校读稿</strong><span class="spacer"></span><button class="flat" id="flag">插入缺字</button><button class="flat" id="audit">AI 复校</button></div>
+ <details id="witnessPanel" class="witness"><summary>一　忠实转写稿 <small id="witnessStatus"></small></summary>
+  <div id="witnessText" lang="de"></div><small id="witnessNote"></small>
+  <div class="row"><button id="editWitness">核对转写</button><button id="useWitness">据此起草第二层</button></div>
+ </details>
+ <div class="line" style="flex-wrap:wrap"><strong>二　标注推读稿</strong><small id="guessCount"></small><span class="spacer"></span><button class="flat" id="flag">插入缺字</button><button class="flat" id="infer">语境推读</button><button class="flat" id="audit">AI 复校</button></div>
  <textarea id="text" maxlength="60000" aria-label="原文校读稿" rows="6" spellcheck="false" placeholder="看图录入，或展开上方的读数选择一稿。"></textarea>
  <div id="alerts"></div>
  <details id="crit"><summary>存疑与校记<span id="badge"></span></summary>
@@ -32,7 +37,7 @@
  <label>核查结论<input id="decision" maxlength="1500" placeholder="说明依据，或登记保留缺字"></label>
  <label>校记或出处<textarea id="memo" maxlength="9000" rows="2" placeholder="参校本、页行、改读理由及未决项"></textarea></label>
  </details>
- <div class="line"><strong>中文译稿</strong><span id="via"></span><div class="spacer"></div><button id="translate">AI 试译</button></div>
+ <div class="line"><strong>三　中文研究译稿</strong><span id="via"></span><div class="spacer"></div><button id="translate">AI 试译</button></div>
  <textarea id="zh" maxlength="60000" aria-label="中文译稿" rows="5" placeholder="译文与原文分开保存，AI 初稿须核对后采用。"></textarea>
  <div id="gloss"></div>
  </div>
@@ -41,5 +46,5 @@
 </main>
 <footer><span id="msg" role="status"></span><button id="stop" hidden>停止识别</button><span class="spacer"></span><span id="stamp"></span></footer>
 <dialog id="panel"><div class="bar"><h2 id="title"></h2><div class="spacer"></div><button id="close" aria-label="关闭">×</button></div><div id="modal"></div><p id="err" role="status"></p></dialog>
-<script src="app/vendor/pdf-source.js"></script><script src="app/script-proof.js"></script><script src="app/ocr-engine.js"></script><script src="app/edition-core.js"></script><script src="app/edition.js"></script>
+<script src="app/vendor/pdf-source.js"></script><script src="app/vendor/pdf-codecs.js"></script><script src="app/script-proof.js"></script><script src="app/ocr-engine.js"></script><script src="app/detail-ocr.js"></script><script src="app/edition-core.js"></script><script src="app/critical-read.js"></script><script src="app/reading-choice.js"></script><script src="app/german-forms.js"></script><script src="app/german-sentence.js"></script><script src="app/word-choice.js"></script><script src="app/book-glyph.js"></script><script src="app/german-context.js"></script><script src="app/critical-ui.js"></script><script src="app/edition.js"></script>
 </body></html>

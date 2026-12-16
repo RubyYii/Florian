@@ -150,6 +150,13 @@
     out.text += section;
     // TSV 的第 5 级为词。按行顺序校验，避免前一行少字时错绑到下一行的同名词。
     const groups = new Map();
+    // 原生符号框与词框共用裁边和缩放。字串或边界不合时只保留原有词框。
+    const symbols=new Map();
+    for(const block of data.blocks||[])for(const par of block.paragraphs||[])
+     for(const ln of par.lines||[])for(const token of ln.words||[]){
+      const r=token.bbox;
+      if(r&&token.symbols?.length)symbols.set([r.x0,r.y0,r.x1,r.y1,token.text].join('/'),token.symbols)
+     }
     for (const row of (data.tsv || '').split(/\r?\n/)) {
       if (!row.startsWith('5\t')) continue;
       const t = row.split('\t'), word = t.slice(11).join('\t').trim();
@@ -178,7 +185,19 @@
         at += word.length;
         const [a,b,c,d] = pos;
         const box = [Math.floor(X(a)),Math.floor(Y(b)),Math.ceil(X(a+c)),Math.ceil(Y(b+d))];
-        if (box[2] > box[0] && box[3] > box[1]) out.words.push({text:word,start,end,box,score});
+        if (box[2] > box[0] && box[3] > box[1]) {
+          const raw=symbols.get([a,b,a+c,b+d,word].join('/'));
+          const result={text:word,start,end,box,score};
+          if(raw&&raw.every(t=>t.bbox&&t.text)&&raw.map(t=>t.text).join('')===word){
+            let offset=start;
+            const glyphs=raw.map(t=>{
+              const i=offset,r=t.bbox;offset+=t.text.length;
+              return [i,offset,Math.floor(X(r.x0)),Math.floor(Y(r.y0)),Math.ceil(X(r.x1)),Math.ceil(Y(r.y1))]
+            });
+            if(glyphs.every(([i,j,x,y,r,b])=>j>i&&r>x&&b>y&&x>=box[0]&&y>=box[1]&&r<=box[2]&&b<=box[3]))result.glyphs=glyphs
+          }
+          out.words.push(result)
+        }
       }
     }
   }
@@ -212,7 +231,7 @@
             report(0);
             await engine.send('setParameters', {params:{tessedit_pageseg_mode:psm,user_defined_dpi:'300'}});
             current(job);
-            return engine.send('recognize', {image:img.image,options:{},output:{text:true,tsv:true}}, report);
+            return engine.send('recognize', {image:img.image,options:{},output:{text:true,tsv:true,blocks:job.glyphBoxes}}, report);
           }
           let data = await read(rect.psm);
           if (!data.text?.trim() && ['3','5'].includes(rect.psm)) data = await read('6');
@@ -225,7 +244,7 @@
     }
     return results;
   }
-  async function run(canvas, {layout='auto',oneLine=false,lineGrid=false,top=0,mid=50,progress=()=>{},models=['deu_latf','fraktur'],signal}={}) {
+  async function run(canvas, {layout='auto',oneLine=false,lineGrid=false,glyphBoxes=false,top=0,mid=50,progress=()=>{},models=['deu_latf','fraktur'],signal}={}) {
     if (signal?.aborted) throw stopped();
     if (active) throw Error('已有识别任务。请先停止或等待结束。');
     if (!Array.isArray(models) || !models.length || new Set(models).size !== models.length ||
@@ -234,7 +253,7 @@
     if(lineGrid&&layout==='auto')regions[0].psm='6';
     if(oneLine&&layout==='auto'&&!ScriptProof.vertical(models[0]))regions[0].psm='7';
     clearTimeout(idle);
-    const job = active = {};
+    const job = active = {glyphBoxes:!!glyphBoxes};
     let timeout;
     const abort = () => { if (active === job) stop(); };
     const interrupt = new Promise((_, reject) => {

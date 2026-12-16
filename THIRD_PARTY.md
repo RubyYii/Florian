@@ -5,6 +5,7 @@
 | 组件 | 用途与改动 | 许可 |
 | --- | --- | --- |
 | [Mozilla PDF.js 5.6.205](https://mozilla.github.io/pdf.js/) | 文字层和页面渲染，两个模块按字符串离线加载 | [Apache 2.0](app/vendor/PDFJS-LICENSE.txt) |
+| PDF.js 5.6.205 内附的 OpenJPEG、JBIG2 及其接口 | 从匹配版本 pdfjs-dist 读取两个原始 WebAssembly 文件，由 tools/build-pdf-codecs.cjs 封装为本地数据，离线读取扫描图层 | [随附的四份许可](app/vendor/PDF-CODECS-LICENSE.txt) |
 | [pdf-lib 1.17.1](https://pdf-lib.js.org/) | 将扫描图按顺序装入 PDF，使用发行版 | [MIT](app/vendor/PDF-LIB-LICENSE.md) |
 | [Three.js r187](https://threejs.org/) | 本地打包 WebGL 2 网格、实例化人物、相机和光照模块。使用 tools/build-three.cjs 复建 | [MIT](app/vendor/THREE-LICENSE.txt) |
 | [Tesseract.js](https://github.com/naptha/tesseract.js) 与 [tesseract.js-core](https://github.com/naptha/tesseract.js-core) 7.0.0 | 离线拼装浏览器 worker 和 SIMD LSTM 核心。2026-12-14 修正 worker 在初始化内嵌语言时使用 code 字段获取语言名，避免把 data 字节串当路径 | [Apache 2.0 及随附声明](app/vendor/OCR-LICENSE.txt) |
@@ -73,6 +74,15 @@ app/river-sides.js 列出四渡赤水纪念馆、人民网党史频道、中国�
 新增 Amiri、Noto Nastaliq Urdu、GFS Didot、GFS Neohellenic Italic 和五份经裁剪及改名的中韩文字体，来自 Ma Shan Zheng、Zhi Mang Xing、LXGW WenKai TC、Nanum Pen Script、Gowun Batang。子集仅面向字表中的示范字符。原名、修改、来源和 SIL OFL 声明见[字体许可](app/vendor/glyph-licenses.txt)。独立字表内也保留许可与字形资料出处。字体仅为比形示意。
 
 试读样册的短句和版面为自编练习。样册和脚本封装是相同的 .florian 数据，均不包含用于另行核验的历史行图和参考转写。
+
+
+## 19 世纪德语词序模型
+
+[Berlin-Brandenburgische Akademie der Wissenschaften，Deutsches Textarchiv](https://www.bbaw.de/forschung/deutsches-textarchiv) 的 [Kernkorpus 2020-07-20](https://www.deutschestextarchiv.de/media/download/dta_kernkorpus_2020-07-20.zip)。随包的 app/vendor/dta19.js 是本项目从上述 TEI 文本提取的词序统计，按 [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) 提供，许可与程序代码分开。来源文件标识见数据中 docs 数组，每项可在 https://www.deutschestextarchiv.de/ 后接对应标识查阅。
+
+按 tools/dta19-docs.txt 收录的 682 个公开文献标识取 1800 至 1899 年的文本，核对许可字段和原始顺序，不含工作项目资料。tools/build-dta19.py 提供归档校验、过滤、转小写、长 s 归一、断行处理和计数步骤。保留 32,767 个高频词，二词搭配至少 10 次，三词搭配限前 4,095 词且至少 8 次。程序按截断后的频数插值回退。断行与注释清理可能残留噪声，数据统计不代表校勘结论。
+
+另附 app/vendor/dta19-forms.js，使用同一批 DTA 文件生成，许可同为 CC BY-SA 4.0。文件标识、来源和授权与上述模型相同。使用 tools/build-dta19-forms.py 和已校验的原归档可重建，共增加 334,995 个至少四个字母、在至少两份文本出现过且不在高频表中的词形。每份文本中重复出现只计一次，未附原文。此表仅表明历史用例，不提供句法或正误标注。
 
 ## 04 兵棋推演 · 索姆河战役
 
