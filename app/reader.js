@@ -104,12 +104,19 @@ function auditState(){
  $('partial').hidden=!n||!$('send').disabled;
  $('exportHint').textContent=n!==book.pages.length?'可先将已核页加入书架。全册核完后可导出核对稿。':'已核齐，可以导出。';
 }
+const currentReading=()=>({uid:book.key,sha:book.sha256,page:index+1,text:book.pages[index].text,zh:translations[index]});
+const consult=KnowledgePanel.bind({id:'kb-reader',source:$('text'),translation:$('tr'),current:currentReading,
+ apply(a){
+  failIf(!safe(a.draft),'译稿为空或过长。');
+  $('tr').value=a.draft;$('tr').dispatchEvent(new Event('input',{bubbles:true}));
+  data.stale[index+1]='已按跨书线索统一译名。请核实原文与概述。';panel?.refresh();changed()
+ }});
 function render(){
  names?.reset();
  names?.showNotes();
  const p=book.pages[index];$('page').value=index;$('currentbook').textContent=book.key+'　《'+book.title+'》'+book.edition;
  $('printed').value=p.printed;$('text').value=p.text;$('raw').textContent=p.raw||'这一页没有可提取的文字。请对照原图转写，或先做 OCR。';
- scriptDirection();$('tr').value=translations[index];$('sum').value=summaries[index];
+ scriptDirection();$('tr').value=translations[index];$('sum').value=summaries[index];consult.refresh();
  $('prev').disabled=index===0;$('next').disabled=index===book.pages.length-1;
  $('cross').textContent=(index?'上一页末尾　'+book.pages[index-1].text.slice(-100)+'\n':'')+p.text+(index+1<book.pages.length?'\n下一页开头　'+book.pages[index+1].text.slice(0,100):'');
  $('variants').hidden=true;$('first').textContent=p.ocrSource||'本页未采用 OCR。';$('log').textContent=(p.corrections||[]).join('\n')||'暂无校勘记录。';$('contextwrap').open=false;$('ocrResult').hidden=true;$('ocrMsg').textContent='';pageHint();show();auditState();panel?.refresh();drawPage();noteReader.refresh()
@@ -273,6 +280,7 @@ setupOCR($,()=>drawTicket,show,(txt,info,hints)=>{const p=book.pages[index];stag
  ()=>({doc:sourceDocument,page:index+1,sha:book?.sha256,key:book?.key,render:displayCanvas}));
 window.GermanProof=FrakturProof.bind($,()=>drawTicket, {
  page:()=>book.pages[index],hash:()=>book.sha256,
+ detail:(box,radius,signal)=>DetailOCR.render(sourceDocument,index+1,box,radius,signal),
  learned,scan:()=>data.scans[index+1],notes:()=>ReviewLog.proofRows(data,index+1),pending,
  async previous(item){
   const r=data.notes.findLast(v=>v.page===item.page&&v.editKey===item.key&&v.box);
@@ -341,7 +349,7 @@ $('repair').onclick=guarded(()=>{
    const b=el('button','保留括注　〔拟补：'+v.text+'〕');b.onclick=guarded(()=>correct(s,'〔拟补：'+v.text+'〕','模型建议，人工选择。'+v.reason));area.append(el('p',v.reason),b)
   }
   const keep=el('button','保留原状');keep.onclick=()=>area.hidden=true;area.append(keep)
- })
+ },consult.task([{...currentReading(),text:s.src.slice(0,s.a)+'〔缺〕'+s.src.slice(s.b)}]))
 });
 $('ai').onclick=guarded(()=>{
  const old=book,i=index,src=book.pages[i].text,previous=[translations[i],summaries[i]];
@@ -351,8 +359,8 @@ $('ai').onclick=guarded(()=>{
    failIf(old!==book||i!==index||src!==book.pages[i].text||input.previous!==(book.pages[i-1]?.text.slice(-150)||'')||input.next!==(book.pages[i+1]?.text.slice(0,150)||'')||previous[0]!==translations[i]||previous[1]!==summaries[i],'本页已变更。请重新核对再生成。');
    failIf(!safe(res.translation)||!safe(res.summary,3000),'译稿或概述无效。');
    if((previous[0]||previous[1])&&!confirm('用所见草稿替换本页译文和概述？原文保持不变。'))return false;
-   $('tr').value=translations[i]=res.translation;$('sum').value=summaries[i]=res.summary;delete data.stale[i+1];panel?.refresh();changed();notify('已写入草稿。请对照原页复核。')
- })
+   $('tr').value=translations[i]=res.translation;$('sum').value=summaries[i]=res.summary;delete data.stale[i+1];panel?.refresh();changed();consult.refresh();notify('已写入草稿。请对照原页复核。')
+ },consult.task([currentReading()]))
 });
 async function pageCanvas(n){
  const doc=sourceDocument,curr=book;

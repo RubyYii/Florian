@@ -144,7 +144,12 @@ function bind($,ticket,api){
  }
  const link=btn('查易混字',()=>reopenChart(S.lang(S.pairs[pair.value]?.[0]||$('lang').value)));
  link.id='pr-lookup';run.id='pr-run';stop.id='pr-stop';stop.hidden=panel.hidden=true;
- top.append(pair,run,stop,link);root.append(top,caption,status,panel);
+ const mode=mk('select'),tip=mk('div','难页建议框选 3–12 行。减墨会削弱细笔画，须另核星号和变音点。','pr-small');
+ mode.id='pr-mode';mode.setAttribute('aria-label','双读取图方式');
+ mode.add(new Option('常规双读',''));DetailOCR.labels.forEach((label,i)=>mode.add(new Option(label,String(i))));
+ mode.onchange=()=>{tip.hidden=mode.value===''};
+ const describe=s=>s.radius==null?PageInk.describe(s.ink):DetailOCR.labels[s.radius]+(s.ink?.cropped?' · 选区':' · 整页');
+ top.append(pair,mode,run,stop,link);root.append(top,caption,tip,status,panel);
  const bidi=text=>{const b=mk('bdi',text);b.dir='auto';return b};
  function guide(){
    const codes=S.pairs[pair.value],ink=document.getElementById('ink-run');
@@ -199,7 +204,7 @@ function bind($,ticket,api){
  stale.hidden=true;
  const digits=btn('核对数字',()=>{filter.value='number';sort.value=find.value='';selected=null;paint()});
  digits.id='pr-digits';
- const back=btn('调回识别时的设置',async()=>{try{if(fresh()){if(activePair)choose(activePair,true);await PageInk.restore(results.settings);sync()}}catch(e){warn(e.message)}});
+ const back=btn('调回识别时的设置',async()=>{try{if(fresh()){if(activePair)choose(activePair,true);mode.value=String(results.settings.radius??'');mode.onchange();await PageInk.restore(results.settings);sync()}}catch(e){warn(e.message)}});
  const coverage=mk('div',null,'rc-cover');
  const lookup=btn('查本稿字表',()=>reopenChart(language));lookup.id='pr-viewchart';
  const scoreHint=mk('small','分数只用于安排复核顺序。手写和残损字请回看原件。','pr-note');
@@ -217,7 +222,7 @@ function bind($,ticket,api){
   retryJob?.abort();retryJob=null;live?.abort();live=null;panel.inert=false;scan=null;coverage.replaceChildren();
   source=results=selected=adopted=null;seen.clear();mapped.clear();rows=[];list.replaceChildren();detail.replaceChildren();choice.replaceChildren();
   raw.forEach(r=>r.value='');run.disabled=false;panel.hidden=reopen.hidden=stop.hidden=true;review.open=false;
-  activePair='';pair.disabled=$('lang').disabled=false;status.textContent='在本机对读两稿。先查易混处，核实后逐处采用。'
+  mode.value='';mode.onchange();activePair='';mode.disabled=pair.disabled=$('lang').disabled=false;status.textContent='在本机对读两稿。先查易混处，核实后逐处采用。'
  }
  function fresh(){return source&&source.canvas===$('paper').querySelector('canvas')&&ticket()===source.ticket&&source.page===api.page()}
  function warn(msg){status.textContent=msg;notify(msg,true)}
@@ -247,7 +252,7 @@ function bind($,ticket,api){
    if(partial||p.text.trim()||p.checked||p.ocrSource||p.corrections?.length){
     if(!confirm((partial?'本次只识别了部分原页，会替换全页转写。':'')+'确实用 '+(i?'B':'A')+' 替换本页转写和当前 OCR 底稿？原 PDF 保留，旧校记和译稿需重新核对。建议先保存原项目。'))return
    }
-   try{api.adopt(s.text,[(results.length===1?'分批单稿 · ':'花体双读 · ')+PageInk.describe(results.settings.ink)+' · 采用 '+s.code+' 作待核底稿。旧校记与译稿须回看原页。'],s.noteHints)}catch(e){return warn(e.message)}
+   try{api.adopt(s.text,[(results.length===1?'分批单稿 · ':'花体双读 · ')+describe(results.settings)+' · 采用 '+s.code+' 作待核底稿。旧校记与译稿须回看原页。'],s.noteHints)}catch(e){return warn(e.message)}
   }
   mapDraft();review.open=false;
   status.textContent='正在校读底稿 '+(i?'B':'A')+'。每次只改选中的这一处，译稿请另行复核。';paint()
@@ -480,7 +485,7 @@ function bind($,ticket,api){
    digits.textContent='核对数字（'+rows.filter(hasNumber).length+'）';
    const diff=rows.filter(r=>r.diff),core=rows.filter(r=>r.priority===0).length;
    const same=rows.filter(r=>!r.diff&&r.alerts?.length).length;
-   stats.textContent=(single?'':S.pairTitle(activePair)+'　')+(s.settings.noteScanFailed?'注号复读失败，请手动核对。':'')+PageInk.describe(s.settings.ink)+'。'+(single?'单模型候选，未作双读。':'共 '+diff.length+' 处分歧，其中'+(language==='deu'?'六组重点':'本语种易混')+' '+core+' 处。同读有疑点 '+same+' 处。')+'存疑随项目保存。';
+   stats.textContent=(single?'':S.pairTitle(activePair)+'　')+(s.settings.noteScanFailed?'注号复读失败，请手动核对。':'')+describe(s.settings)+'。'+(single?'单模型候选，未作双读。':'共 '+diff.length+' 处分歧，其中'+(language==='deu'?'六组重点':'本语种易混')+' '+core+' 处。同读有疑点 '+same+' 处。')+'存疑随项目保存。';
    selected=focus&&rows.find(r=>r.id===focus);
    filter.value=selected?'all':single?'all':rows.some(r=>r.rank===0||r.priority===0)?'urgent':diff.length?'diff':same?'same':'all';
    sort.value=find.value='';panel.hidden=false;mapDraft();paint();
@@ -517,10 +522,23 @@ function bind($,ticket,api){
   const key=pair.value,models=S.pairs[key];
   if(!models){live=null;return warn('请先选择内置双读语言。')}
   const settings={layout:$('layout').value,top:+$('top').value,mid:+$('mid').value,ink:input.settings};
-  panel.inert=true;pair.disabled=$('lang').disabled=true;PageInk.lock(true);run.disabled=$('ocr').disabled=true;stop.hidden=false;
+  if(mode.value!==''&&input.settings?.level&&input.settings.level!=='off'){
+   live=null;return warn('难页复读从原件取图。请将透印强度调回原色，保留框选范围。');
+  }
+  panel.inert=true;mode.disabled=pair.disabled=$('lang').disabled=true;PageInk.lock(true);run.disabled=$('ocr').disabled=true;stop.hidden=false;
   const start=performance.now();
   try{
-   const out=await FrakturEngine.run(input.canvas,{...settings,models,signal:control.signal,progress:s=>{if(live===control&&target.ticket===ticket())status.textContent=s}});
+   if(mode.value!==''){
+    settings.radius=+mode.value;
+    const region=PageInk.bounds().slice(),[l,t,r,b]=region;
+    status.textContent='正在从原件读取高分辨率图像…';
+    const hi=await api.detail([l/1000,t/1000,(r-l)/1000,(b-t)/1000],settings.radius,control.signal);
+    if(control!==live||target.ticket!==ticket()||target.page!==api.page())return;
+    input.canvas=hi.canvas;
+    input.settings=settings.ink={...input.settings,version:1,level:'off',region,cropped:region.some((v,i)=>v!==InkCore.full[i]),sourceWidth:hi.sourceWidth,sourceHeight:hi.sourceHeight};
+   }
+   const lineGrid=settings.radius!=null&&settings.ink.cropped&&!S.vertical(models[0]);
+   const out=await FrakturEngine.run(input.canvas,{...settings,lineGrid,models,signal:control.signal,progress:s=>{if(live===control&&target.ticket===ticket())status.textContent=s}});
    if(control!==live||target.ticket!==ticket()||target.page!==api.page()||target.signature!==PageInk.signature())return;
    if(settings.layout==='auto'){
      try{await NoteScan.detect(input.canvas,out,{signal:control.signal,progress:s=>{if(live===control)status.textContent=s}})}
@@ -536,7 +554,7 @@ function bind($,ticket,api){
    display(saved,target,out,next);
    status.textContent='双读完成 · '+((performance.now()-start)/1000).toFixed(1)+' 秒。未改转写。';
   }catch(e){if(live===control){if(e.name==='AbortError')status.textContent='已停止，转写未改。';else warn(e.message)}}
-  finally{if(live===control){live=null;panel.inert=false;pair.disabled=$('lang').disabled=false;stop.hidden=true;PageInk.lock(false)}}
+  finally{if(live===control){live=null;panel.inert=false;mode.disabled=pair.disabled=$('lang').disabled=false;stop.hidden=true;PageInk.lock(false)}}
  }
  reset();return {reset,resume,ready,busy:()=>!!live||!!retryJob,update(){if(fresh()&&scan)resume(selected?.id)}}
 }

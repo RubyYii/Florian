@@ -9,7 +9,8 @@ const codes=new Set(Object.keys(ScriptProof.names));
 function fresh(hash){return {version:1,hash,seq:0,scans:{},notes:[],learned:[],terms:[],stale:{},undo:[],queue:{}}}
 function validScan(s){
  if(!s||!validPage(s.width,1800)||!validPage(s.height,1800)||!validPage(s.serial,1e9))return false;
- const {layout,top,mid,ink}=s.settings||{};
+ const {layout,top,mid,ink,radius}=s.settings||{};
+ if(radius!==undefined&&(![0,1,2].includes(radius)||!ink||ink.level!=='off'))return false;
  if(!['columns','head','left','right','auto'].includes(layout)||!Number.isFinite(top)||!Number.isFinite(mid)||top<0||top>60||mid<20||mid>80)return false;
  if(ink){
   const a=ink.region;

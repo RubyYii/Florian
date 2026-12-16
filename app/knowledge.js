@@ -21,7 +21,8 @@ function checkRows(rows){
  failIf(!Array.isArray(rows)||!rows.length,'没有可收录的原文或资料卡。内置练习不入库，请先核对自己的原文或保存资料卡。');
  const groups=new Map();
  for(const r of rows){
-  failIf(!r||!safe(r.text,60000)||!safe(r.title,320)||!safe(r.loc,2200)||!['01','02','01+02','03'].includes(r.origin),'知识库的摘录或出处有误。');
+  failIf(!r||!safe(r.text,60000)||!safe(r.title,320)||!safe(r.loc,2200)||!['01','02','01+02','03','参照'].includes(r.origin),'知识库的摘录或出处有误。');
+  if(r.origin==='参照'){KnowledgeAid.validate(r);continue}
   if(r.origin==='03'){
    failIf(!allowed(r,['origin','title','loc','kind','text','url'])||!['手录摘文','整理摘要','读者已核','已对电子文本'].includes(r.kind)||
     !Edition.clean(r.url,2048)||!validURL(r.url),'资料卡的类型或链接有误。');
@@ -111,9 +112,12 @@ async function checkedStudies(d){
  return rows
 }
 async function fromFile(file){
- const name=file.name.replace(/\.(?:florian|fedit|json)$/i,'').slice(0,96);
+ const name=file.name.replace(/\.(?:florian|fedit|json|tsv)$/i,'').slice(0,96);
  let rows,format;
- if(/\.florian$/i.test(file.name)){
+ if(/\.tsv$/i.test(file.name)){
+  failIf(file.size>32*1024**2,'参照表超过 32 MiB，请分开收录。');
+  rows=KnowledgeAid.parseTable(await file.text());format='参照表'
+ }else if(/\.florian$/i.test(file.name)){
   const {d,map}=await ProjectArchive.inspect(file);
   const doc=await Reader.pdfData(await map.get(d.reader.book.sha256).arrayBuffer());
   try{failIf(doc.numPages!==d.reader.book.pages.length,'01 原件页数与项目不一致。')}finally{await doc.destroy()}
@@ -125,7 +129,10 @@ async function fromFile(file){
   await out.addBook(book,'01');rows=out.rows;format='分段校译'
  }else if(/\.json$/i.test(file.name)){
   const data=await jsonFile(file),out=builder();
-  if(data?.kind==='sources-v1'){
+  if(data?.kind==='florian-concordance-v1'){
+   failIf(!Array.isArray(data.rows)||!data.rows.length,'参照表没有条目。');
+   rows=data.rows.map(KnowledgeAid.validate);format='参照表'
+  }else if(data?.kind==='sources-v1'){
    failIf(!Array.isArray(data.rows)||data.seal!==await seal(data.rows),'资料卡校验未通过。');
    out.cards(data.rows);rows=out.rows;format='资料卡'
   }else if(data?.kind==='evidence-v1'){
@@ -154,34 +161,10 @@ async function fromFile(file){
    }
    return items
   }else throw Error('不支持此 JSON。可用核对稿、书架导出、资料卡、03 对读工作稿或跨项目库备份。')
- }else throw Error('请选择 .florian、.fedit 或支持的 JSON。');
+ }else throw Error('请选择 .florian、.fedit、参照表 TSV 或支持的 JSON。');
  return [await project(rows,format,name)]
 }
-// 每个项目一条记录。预览之后如果另一窗口已有更新，整批撤销。
-const store='projects';
-async function database(){
- return new Promise((resolve,reject)=>{
-  const r=indexedDB.open('florian-library-v1',1);
-  r.onupgradeneeded=()=>r.result.createObjectStore(store,{keyPath:'key'});
-  r.onerror=()=>reject(r.error);r.onsuccess=()=>resolve(r.result)
- })
-}
-async function tx(mode,fn){
- const db=await database();
- try{
-  return await new Promise((resolve,reject)=>{
-   const t=db.transaction(store,mode),s=t.objectStore(store);
-   let result,reason;
-   const attempt=f=>{try{f()}catch(e){reason=e;t.abort()}};
-   t.oncomplete=()=>resolve(result);
-   t.onabort=()=>reject(reason||t.error||Error('没有写入，请重试。'));
-   attempt(()=>fn(s,r=>{result=r},attempt))
-  })
- }finally{db.close()}
-}
-const list=()=>tx('readonly',(s,done)=>{
- const r=s.getAll();r.onsuccess=()=>done(r.result.sort((a,b)=>b.time-a.time||a.name.localeCompare(b.name)))
-});
+const {tx,list}=KnowledgeStore;
 function plan(existing,items){
  const names=new Set(),at=Date.now();
  return items.map(item=>{
@@ -204,7 +187,7 @@ async function commit(plan){
    })
   }
   done(plan.filter(c=>c.action!=='无变化').length)
- })
+ }).then(count=>{if(count)KnowledgeStore.notify();return count})
 }
 const remove=project=>commit([{key:project.key,was:project.version}]);
 async function backup(list){
@@ -226,13 +209,13 @@ function pairs(rows){
  return joined
 }
 function description(r){
- return title([r.origin,r.kind,r.title,r.loc,r.id,r.reading&&'校读稿 '+r.reading.slice(0,12)])
+ return title([r.origin,r.kind,r.title,r.loc,r.sense,r.aliases,r.variants,r.cues,r.zh,r.id,r.reading&&'校读稿 '+r.reading.slice(0,12)])
 }
 function search(list,scope,type,q,mode){
  q=q.trim();const find=SourceSearch.query(q,mode),meta=SourceSearch.compile(q,mode),all=[];
  for(const p of list){
   if(scope&&scope!==p.key)continue;
-  const rows=p.rows.filter(r=>!type||(type==='docs'?r.origin!=='03':type==='cards'?r.origin==='03':r.origin.split('+').includes(type)));
+  const rows=p.rows.filter(r=>!type||(type==='docs'?!['03','参照'].includes(r.origin):type==='cards'?r.origin==='03':type==='待核'?r.kind==='待核旁证':r.origin.split('+').includes(type)));
   for(const r of rows){
    const hit=q?find({id:r.id,printed:r.printed||'',text:r.text}):{};
    if(hit||(!/^(?:印页\s*)?(?:\d+|[ivxlcdm]+)$/i.test(q)&&meta(description(r))))all.push({p,r,hit:hit||{why:'出处'}})

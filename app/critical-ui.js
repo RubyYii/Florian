@@ -2,7 +2,7 @@
 ((g)=>{
 'use strict';
 function bind(api){
- const {$,on,op,node,button,row,panel,close,add,para,tell,wait,ready,book,active,loadEditor,go,render,touch,download}=api;
+ const {$,on,op,library,contextRow,node,button,row,panel,close,add,para,tell,wait,ready,book,active,loadEditor,go,render,touch,download}=api;
  const C=Edition,R=CriticalRead,{need}=C;
  function enter(title){
   ready();
@@ -101,29 +101,38 @@ function bind(api){
   const trace=entry('尚可辨认的字母（可空）','guessTrace','例如 Z??t，每个 ? 对应一个不清楚的字母',36);
   const ask=button('查本机历史德语语料',async()=>{
    hits.replaceChildren();
+   const pattern=trace.value;
    const result=await work(async signal=>{
     tell('正在本机查询历史词序…');await loadModel();
     if(signal.aborted)return [];
-    return GermanLM.completions(original,start,end,trace.value)
+    return GermanLM.completions(original,start,end,pattern)
    });
-   if(!result.length){hits.append(para('没有足够的德语搭配。请保留缺字，或查证后填写推读理由。'));return}
+   if(pattern!==trace.value)return;
+   const ranked=KnowledgeAid.rankGuesses(result,library.valid(lookupVersion)?parallels:[],pattern);
+   if(!ranked.length){hits.append(para('没有足够的德语搭配。请保留缺字，或查证后填写推读理由。'));return}
    hits.append(para('以下均为推测。请自行核对大小写、拼法及否定词。次数来自语料，不能证明原书用字。'));
-   for(const t of result){
+   for(const t of ranked){
+    if(t.reference){
+     hits.append(button('优先核对「'+t.word+'」',()=>selectReference(t.reference)),
+      para(t.reference.alignment?KnowledgeAid.explainGap(t.reference):'两种模型在同一位置读出。下列出处有相同搭配，请对照图像。原有语料候选列在后面。'));
+     KnowledgePanel.cite(hits,t.reference.ref);continue
+    }
     const line=node('div',null,'row');
     const windowText=[...t.left,'〔'+t.word+'〕',...t.right].join(' ');
     const reason='据 '+windowText+' 推测'+(t.echo?'，本段另见同样的相邻搭配':'')+
      '。语料中相关词对 '+t.pairs+' 次，三词组合 '+t.triples+' 次'+(trace.value.trim()?'，残字 '+trace.value.trim():'');
-    const candidate=button(t.word,()=>{value.value=t.word;why.value=reason;preview()});
+    const candidate=button(t.word,()=>{referenceVersion=null;value.value=t.word;why.value=reason;preview()});
     line.append(candidate,node('small',reason));hits.append(line)
    }
   });ask.id='lookupGuess';
-  trace.oninput=()=>hits.replaceChildren();
+  trace.oninput=()=>{hits.replaceChildren();if(referenceVersion!=null){referenceVersion=null;value.value=why.value='';preview()}};
   add(row(ask,image),thumb,hits);
   const value=entry('推读文字','guessValue','选择候选或自行填写，不确定时留空',120);
   const why=entry('推读依据','guessWhy','写明相邻句、残存笔画或同书用例',360);
   const sample=tile(null,'cr-advice');sample.id='guessPreview';
   const save=button('带推读标记写入',()=>{
    need(active().u===u&&u.text===original,'原文已变动，请重新选择。');
+   need(referenceVersion==null||library.valid(referenceVersion),'参照已变动，请重新打开。');
    const mark=C.conjecture(book(),u,start,end,value.value,why.value);
    touch();close();loadEditor();$('text').focus();$('text').setSelectionRange(start,start+mark.length);
    tell('已注明推读，原录与理由见校记。可在「导出」汇总。')
@@ -133,7 +142,28 @@ function bind(api){
    sample.textContent=word?'登记为 〔推读·'+word+'〕。原读与理由存入校记，译文需重核。':'所选文字没有改动。推读不会成为后续推测的依据。';
    save.disabled=!word||!why.value.trim()
   };
-  value.oninput=()=>{why.value='';preview()};why.oninput=preview;
+  let referenceVersion=null;
+  value.oninput=()=>{referenceVersion=null;why.value='';preview()};why.oninput=preview;
+  const lookupVersion=library.version(),parallels=library.lookup(contextRow(s),start,end);
+  function selectReference(h){
+   need(library.valid(lookupVersion),'参照已变动，请重新打开。');
+   const pattern=trace.value.trim().toLowerCase().replaceAll('ſ','s'),word=h.value.toLowerCase().replaceAll('ſ','s');
+   need(!pattern||pattern.length===word.length&&[...pattern].every((k,i)=>k==='?'||k===word[i]),'该读法与残字不符。');
+   referenceVersion=lookupVersion;value.value=h.value;
+   why.value=((h.alignment?KnowledgeAid.explainGap(h)+'　':'')+KnowledgeAid.summary(h.ref)+(h.routes?' · 双模型同位 '+h.routes.length+' 路':'')+'　对应文字「'+h.ref.quote.replace(/\s+/g,' ').slice(0,112)+'」').slice(0,360);preview()
+  }
+  if(parallels.length){
+   const d=tile(null,'cr-card');d.id='libraryGuesses';d.append(node('strong','跨书参校 · 只作推读'));
+   for(const h of parallels){
+    if(h.value)d.append(button('拟读「'+h.value+'」',()=>selectReference(h)));
+    else d.append(para('参照此处无对应文字。不可据此删除本书原字。'));
+    if(h.alignment)d.append(para(KnowledgeAid.explainGap(h)));
+    KnowledgePanel.cite(d,h.ref);
+    if(h.alignment?.separate){d.append(para('同一页另有长词组对应，分开核对。'));KnowledgePanel.cite(d,h.alignment.separate)}
+    for(const f of h.also||[])KnowledgePanel.cite(d,f)
+   }
+   add(d)
+  }
   add(sample,row(save));preview()
  });
  function wordSource(s){return {sha:book().files[s.p.file].sha,page:s.p.n}}
@@ -315,6 +345,33 @@ function bind(api){
   const count=changes.reduce((n,c)=>n+W.deltas(c).length,0);
   area.append(node('strong','逐词择优 · '+changes.length+' 处建议，涉及 '+count+' 个字位'));
   reviewPanel(area,review,choice,image);
+  const compared=library.words({...source,box:u.choice.box,text:choice.original},items,choice);
+  if(compared?.notes.length){
+   const v=library.version(),panel=node('details'),selected=compared.notes.filter(x=>x.selected);
+   panel.id='libraryWords';panel.open=true;
+   panel.append(node('summary','跨书参校 · '+selected.length+' 处建议，另 '+(compared.notes.length-selected.length)+' 处待查'),
+    para('下图按底稿和异读分别标框。旁证不能证明原字。参校建议不改变忠实稿和下方逐词勾选。'));
+   for(const n of compared.notes){
+    const item=tile(null,'cr-card'),delta={before:{route:n.baseRoute,box:n.originalBox,text:n.raw,chars:n.originalChars},after:{route:n.route,box:n.box,text:n.after,chars:n.chars}};
+    item.append(node('strong',(n.selected?'建议核改':'只提示')+'　'+n.before+' → '+n.after),
+     para(n.anchor?'相邻 '+n.anchor+' 词一致。':'词表命中。'+(n.echo?'本段另见相同拼法。':'')));
+    wordImages(item,delta,image,true);KnowledgePanel.cite(item,n.ref);
+    if(n.selected&&s.original===choice.text){
+     const offset=n.start+choice.changes.filter(x=>x.before.start<n.start).reduce((t,c)=>t+c.after.text.length-c.before.text.length,0);
+     const take=button('在第二层标注此推读',()=>{
+      need(library.valid(v)&&active().u===u&&u.text===s.original&&u.text.slice(offset,offset+n.before.length)===n.before,'参照或底稿已变动，请重查。');
+      C.conjecture(book(),u,offset,offset+n.before.length,n.after,(KnowledgeAid.summary(n.ref)+'　核图位置 '+n.originalBox.join(',')+'　多路读数 '+n.routes.join(',')).slice(0,360));
+      touch();close();loadEditor();tell('已注明推读。出处及原始位置见校记，原始字框保留在多路读数中。')
+     });item.append(take)
+    }
+    panel.append(item)
+   }
+   panel.append(button('导出参校建议与原字框',()=>{
+    need(library.valid(v),'参照已变动，请重查。');
+    download(JSON.stringify({kind:'florian-word-review',notes:compared.notes},null,2),'跨书参校_原字框.json')
+   }));
+   area.append(panel)
+  }
   if(review){
    const count=changes.filter(c=>['restore','discover'].includes(c.basis.print?.decision)).length;
    const note=tile(null,'cr-advice');note.id='bookGlyphs';
@@ -507,6 +564,69 @@ function bind(api){
    return render(s.p,u.box,0,signal)
   });
   image.setAttribute('aria-label','多路择读原始选框');preview.append(image);chosenView(result,s,image)
+ });
+ // 整行复读和原多路择读分库存证，只导出建议。已编辑的德文不进入候选生成。
+ if($('lineCompare'))on('lineCompare',async()=>{
+  const s=enter('整行图像校读'),{u,p}=s,choice=u.choice;
+  if(!choice){
+   add(para('先在本段用「多路择读」保存原框和识别读数，再回到这里核对整行。'));
+   return
+  }
+  const sha=wordSource(s).sha,doc=book(),still=()=>doc===book()&&u===active().u&&u.choice===choice&&u.text===s.original;
+  const target=tile();target.id='lineEvidence';
+  const run=button('按原图复读整段',async()=>{
+   need(still(),'当前段或原稿已变，请重新打开。');
+   const result=await work(async signal=>{
+    await loadModel();
+    const image=await render(p,choice.box,0,signal);
+    try{
+     const pack=await g.LineRead.collect(image,signal,tell);
+     const bank=await sameBook(s,signal);
+     if(signal.aborted)throw new DOMException('已停止','AbortError');
+     const view=bank?BookGlyph.target(bank,wordSource(s),image):null;
+     const data=g.LineRead.decide(g.LineRead.build(choice,pack,view));
+     const previews=data.notes.map(q=>{
+      const [,a,,b]=pack.lines.find(v=>v.n===q.line).rect;
+      const cut=R.cut(image,a,b,1),ctx=cut.getContext('2d');
+      const left=q.box[0]*cut.width/1e6,right=q.box[2]*cut.width/1e6;
+      ctx.fillStyle='#f4b33538';ctx.fillRect(left,0,right-left,cut.height);
+      ctx.strokeStyle='#b3510b';ctx.lineWidth=3;ctx.strokeRect(left,2,right-left,cut.height-4);
+      cut.setAttribute('aria-label','第 '+q.line+' 行 · '+q.before+' 原框');return cut
+     });
+     return {pack,data,previews,bank:!!bank}
+    }finally{image.width=image.height=0}
+   });
+   need(still(),'段落改变，本次结果未写入。');
+   const {pack,data,previews,bank}=result;
+   const strong=data.notes.filter(v=>v.grade==='复核建议').length;
+   target.replaceChildren(node('h3',pack.lines.length+' 行 · '+strong+' 处复核建议 · '+(data.notes.length-strong)+' 处语境推读'));
+   if(!bank)target.append(para('同一原件可用的异页字样不足，本次未用同书比对。'));
+   if(!data.notes.length)target.append(para('没有达到提示条件的候选，仍可展开逐行读数。'));
+   const show=button('导出本段校读证据',()=>{
+    need(still(),'段落改变，请重新复读。');
+    download(JSON.stringify({kind:'florian-lines-review',version:1,id:u.id,sha,location:C.locator(doc,s),pack,data},null,2),'整行复核_图'+p.n+'.json')
+   });show.id='lineSave';target.append(row(show));
+   for(const [i,z]of data.notes.entries()){
+    const q=z.pick,card=tile(null,'cr-card'),weak=z.grade==='语境推读';
+    card.append(node('strong','第 '+z.line+' 行　'+z.before+' → '+q.word+'　'+z.grade),
+     node('p',weak?'〔推读〕本行证据偏弱，保留原读。':'仅供核原图与上下文。原稿未改。',weak?'ka-risk':''),
+     previews[i],tile('旧框读法　'+z.prior.join('、')),tile('整行复读　'+z.reads.map(v=>v.key).join('、')));
+    card.append(tile('候选来自'+q.origin+'。'+(q.n?'复读中出现 '+q.n+' 次，来自 '+q.models+' 个识别模型。':'此处各路均未直接读出该词。')));
+    if(q.whole?.matches?.length)card.append(tile('同书近例　'+q.whole.matches.map(v=>'图 '+v.page+' '+v.word).join('、')));
+    if(q.shape?.side)card.append(tile(q.shape.side>0?'异页字形支持候选。':'异页字形支持底稿。'));
+    if(q.reason)card.append(tile('保留疑问　'+q.reason));
+    target.append(card)
+   }
+   const all=node('details');all.append(node('summary','对照每行的原始复读结果（共 '+pack.lines.length+' 行，向下滚动查看）'));
+   for(const line of pack.lines){
+    all.append(node('h4','第 '+line.n+' 行'));
+    for(const v of line.reads)all.append(tile(v.model+' · '+['保留细笔','横向减墨','双向减墨'][v.pass]+'　'+v.text,'cr-original'))
+   }
+   target.append(all)
+  },'solid');
+  run.id='lineRun';
+  add(para('按原选区重新分行，以两种本地模型比较三种墨量处理。只列出旧词框中未见的新候选。已有译文和人工改字不参与识别。'),
+   para('橙框标出对照位置。语境推读可能全部读错，核对前请勿当作原文。关闭后不保留本次建议，可先导出证据。'),row(run),target)
  });
  function fineView(target,s,source){
   const f=s.u.fine;target.replaceChildren();if(!f)return;
@@ -816,14 +936,84 @@ function bind(api){
    }
   })
  });
+ // 按同一个项目、原页和段号取图。导出清单只保留数值、原生字框和可追溯的页号。
+ function inkPreview(image,rect,label){
+  const [x,y,r,b]=rect.map((v,i)=>Math.round(v*(i%2?image.height:image.width)/1e6));
+  const l=Math.max(0,x-4),t=Math.max(0,y-4),w=Math.min(image.width,r+4)-l,h=Math.min(image.height,b+4)-t;
+  const c=node('canvas');c.width=w;c.height=h;
+  c.setAttribute('role','img');c.setAttribute('aria-label',label);
+  c.getContext('2d').drawImage(image,l,t,w,h,0,0,w,h);
+  return c
+ }
+ async function variantInk(s,variants,signal,show=false){
+  const b=book(),hit=C.all(b).find(z=>z.u.id===s.uid&&z.p.n===s.page&&b.files[z.p.file].sha===s.sha);
+  need(hit&&hit.u.text===s.text,'当前原文或原件已变，请重新参校。');
+  const {u,p}=hit,choice=u.choice,pictures=[];
+  const list=variants.flatMap(x=>[x,...BookGlyph.repeats(s.text,x)]);
+  const empty=decision=>({records:list.map(({before,after,start,end})=>({before,after,start,end,decision,side:0,recommend:''})),pictures});
+  if(!choice||choice.items!==s.readings)return empty('请先在本段保存多路择读');
+  await loadModel();
+  let bank;
+  try{bank=await sameBook(hit,signal)}finally{tell('')}
+  if(!bank)return empty('请先在同一原件另外两页保存多路择读');
+  if(signal.aborted||b!==book())throw Error('本次核对已停止。');
+  const image=await render(p,choice.box,0,signal);
+  try{
+   const view=BookGlyph.target(bank,wordSource(hit),image),records=[];
+   for(const x of list){
+    const z=BookGlyph.inspectVariant(view,s,choice,x);
+    records.push({before:x.before,after:x.after,start:x.start,end:x.end,...z});
+    if(!show||!z.wordRect)continue;
+    const samples=[{text:'本书词框',image:inkPreview(image,z.wordRect,x.before+' 原图')}];
+    pictures[records.length-1]=samples;
+    if(z.split){
+     const [x,y,w,h]=z.split.bounds,c=node('canvas'),label='分字路径 · 橙线穿过较多墨迹';
+     c.width=w;c.height=h;c.setAttribute('role','img');c.setAttribute('aria-label',label);
+     const ctx=c.getContext('2d');ctx.drawImage(image,x,y,w,h,0,0,w,h);
+     for(const cut of z.split.cuts){
+      ctx.beginPath();cut.path.forEach((col,row)=>row?ctx.lineTo(col,row):ctx.moveTo(col,row));
+      ctx.lineWidth=3;ctx.strokeStyle='#ffffffb0';ctx.stroke();
+      ctx.lineWidth=1.6;ctx.strokeStyle=cut.cross>=32?'#cc4b05':'#007e7e';ctx.stroke()
+     }
+     samples.push({text:label,image:c,span:true})
+    }
+    if(z.whole)for(const side of [z.whole.before,z.whole.after]){
+     const match=side.matches[0];if(!match)continue;
+     const ref=b.pages.find(y=>y.file===p.file&&y.n===match.page);
+     if(!ref)continue;
+     const c=await render(ref,match.box,0,signal);
+     try{
+      const text='整词近例 · 图 '+match.page+' '+match.word;
+      samples.push({text,image:inkPreview(c,match.rect,text),span:true})
+     }finally{c.width=c.height=0}
+    }
+    for(const part of z.letters){
+     if(!part.rect)continue;
+     const label='第 '+(part.index+1)+' 字';
+     samples.push({text:label,image:inkPreview(image,part.rect,label)});
+     for(const side of [part.before,part.after])if(side){
+      const match=side.matches[0],ref=b.pages.find(y=>y.file===p.file&&y.n===match.page);
+      if(!ref)continue;
+      const c=await render(ref,match.box,0,signal);
+      try{
+       const text=side.key+' · 图 '+match.page+' '+match.word;
+       samples.push({text,image:inkPreview(c,match.rect,text)})
+      }finally{c.width=c.height=0}
+     }
+    }
+   }
+   return {records,pictures}
+  }finally{image.width=image.height=0}
+ }
  function update(u){
+  if($('lineCompare'))$('lineCompare').disabled=u.kind==='空白';
   $('fineRead').textContent=u.fine?'逐行对照 · '+u.fine.rows.length:'重墨逐行';
   $('greekRead').textContent='希腊文'+(u.greek?.length?' · '+u.greek.length:'');
   $('crossRead').disabled=!['正文','原注','续注'].includes(u.kind);
   $('choiceRead').textContent=u.choice?'多路择读 · '+u.choice.items.length:u.wordLog?.length?'多路择读 · 存证':'多路择读';
   $('infer').disabled=$('choiceRead').disabled=$('fineRead').disabled=$('greekRead').disabled=u.kind==='空白'
  }
- return {update}
+ return {update,variantInk}
 }
 g.CriticalUI={bind};
 })(globalThis);

@@ -58,7 +58,7 @@ function distance(a,b){
 }
 function create(sha){
  check(typeof sha==='string'&&/^[a-f0-9]{64}$/.test(sha));
- return {sha,entries:new Map(),seen:new Set(),pages:new Set(),count:0}
+ return {sha,entries:new Map(),words:new Map(),seen:new Set(),pages:new Set(),count:0}
 }
 function add(bank,choice,canvas){
  const {source,box,items}=choice;
@@ -67,7 +67,7 @@ function add(bank,choice,canvas){
  if(bank.seen.has(id))return;
  const im=pixels(canvas);
  if(choice.review)check(im.w===choice.review.width&&im.h===choice.review.height);
- const next=[];
+ const next=[],whole=[];
  for(const row of g.WordChoice.groups(items).rows){
   const a=row[0];
   if(!strictLatin(a.text)||a.text.length!==a.glyphs.length||a.text.length<2)continue;
@@ -80,6 +80,10 @@ function add(bank,choice,canvas){
   const cost=v=>v.glyphs.reduce((s,b,i)=>s+centers[i].reduce((d,q,j)=>d+Math.abs(b[j+2]-q),0),0);
   const pick=strong.sort((u,v)=>cost(u)-cost(v)||v.conf-u.conf||u.route-v.route)[0];
   const word=pick.text;
+  if(word.length<=24){
+   const area=rect(pick,0,word.length),p=patch(im,area);
+   if(p)whole.push({key:fold(word),f:descriptor(p),ref:{page:source.page,box,rect:area,word,route:pick.route,votes:same.length}})
+  }
   for(let i=0;i<word.length;i++)for(let len=1;len<=Math.min(3,word.length-i);len++){
    const b=rect(pick,i,i+len),f=feature(im,b);
    if(f)next.push({key:fold(word.slice(i,i+len)),f,ref:{page:source.page,box,rect:b,word,index:i,route:pick.route,votes:same.length}})
@@ -89,6 +93,10 @@ function add(bank,choice,canvas){
   const {key}=entry;
   if(!bank.entries.has(key))bank.entries.set(key,[]);
   bank.entries.get(key).push(entry);bank.count++
+ }
+ for(const w of whole){
+  if(!bank.words.has(w.key))bank.words.set(w.key,[]);
+  bank.words.get(w.key).push(w)
  }
  bank.pages.add(source.page);bank.seen.add(id)
 }
@@ -162,6 +170,268 @@ function compare(view,a,b){
   out={index:roi.index,rect:roi.box,before,after,margin,side:decisive?Math.sign(margin):0}
  }
  view.cache.set(cacheKey,out);return out
+}
+// 两种拼法都必须回到同一原生词框。取中的字框只用于比较原页墨迹，不按 OCR 票数推断字形。
+function comparable(t){
+ const a=t.before,b=t.after;
+ if(typeof a!=='string'||typeof b!=='string'||!strictLatin(a)||!strictLatin(b)||a.length!==b.length||a.length<2||a.length>24)return false;
+ const z=[...fold(a)].filter((c,i)=>c!==fold(b)[i]).length;
+ return z>0&&z<=2&&z*2<=a.length
+}
+const chars=s=>fold(s.replace(/〔[^〕]*〕|⟦[^⟧]*⟧/gu,' ')).toLowerCase().match(/[\p{L}\p{N}]/gu)||[];
+function locate(rows,base,s,x){
+ const left=chars(s.text.slice(0,x.start)),right=chars(s.text.slice(x.end)),n=left.length,k=n+x.before.length;
+ if(k+right.length>1600||base.length>1600)return;
+ function find(w){
+  const txt=left.concat(chars(w),right),matches=g.ReadingChoice.distance(txt,base,true),targets=[];
+  let l=0,r=0;
+  for(const [i,j]of matches){
+   if(i===null||j===null)continue;
+   if(i>=n&&i<k)targets.push(j);
+   else if(txt[i]===base[j]){
+    if(i>=n-22&&i<n)l++;
+    if(i>=k&&i<k+22)r++
+   }
+  }
+  if(l+r<6||n>=8&&l<3||right.length>=8&&r<3)return;
+  const hits=rows.filter(([q])=>targets.filter(j=>j>=q.lo&&j<q.hi).length>=.74*Math.max(q.hi-q.lo,w.length));
+  return hits.length===1?hits[0]:null
+ }
+ const a=find(x.before);
+ return a&&a===find(x.after)?a:null
+}
+function letterTest(view,row,i,a,b){
+ const issue={index:i,from:a,to:b,side:0};
+ const candidates=[];
+ for(const w of row){
+  const box=w.glyphs[i].slice(2),[l,t,r,d]=box;
+  // 过宽、完全重叠、白纸、墨块及极小碎片跳过。不虚构切字坐标。
+  if((r-l)*w.key.length>2*(w.box[2]-w.box[0])||l>=r||d<=t)continue;
+  const f=feature(view.im,box);
+  if(!f||f.density>.94||f.density<.10||f.ratio<.16||f.ratio>1.35)continue;
+  candidates.push({box,f,route:w.route})
+ }
+ const near=(x,y)=>[0,1].every(j=>(Math.min(x[j+2],y[j+2])-Math.max(x[j],y[j]))>=.63*Math.max(x[j+2]-x[j],y[j+2]-y[j]));
+ const cluster=candidates.map(v=>candidates.filter(u=>near(u.box,v.box))).sort((x,y)=>y.length-x.length)[0];
+ if(!cluster||cluster.length<Math.max(2,Math.ceil(row.length*.5))||new Set(cluster.map(x=>x.route%2)).size<2)
+  return {...issue,status:'原生字框粘连或不稳'};
+ const center=[0,1,2,3].map(j=>median(cluster.map(v=>v.box[j]))),cost=v=>v.box.reduce((s,t,j)=>s+Math.abs(t-center[j]),0);
+ const best=cluster.sort((x,y)=>cost(x)-cost(y)||x.route-y.route)[0];
+ const evidence={...issue,rect:best.box,route:best.route,routes:cluster.map(v=>v.route)};
+ const before=nearest(view,a,best.f),after=nearest(view,b,best.f);
+ if(!before||!after)return {...evidence,status:'其他页字样不足'};
+ const margin=before.cost-after.cost,winner=margin>0?after:before,other=margin>0?before:after;
+ const strong=winner.cost<=420&&Math.abs(margin)>=52&&winner.matches[1].error+16<other.matches[0].error;
+ return {...evidence,before,after,margin,side:strong?Math.sign(margin):0,status:strong?'可区分':'字形接近'}
+}
+// 原框整词的横向灰度分布。只比较同字号附近的真实用例，绝不拼接字母造词。
+const GW=48,GH=16;
+function patch(im,rect){
+ const {w,h,data}=im;
+ const [l,t,r,b]=rect.map((n,i)=>Math.round(n*(i%2?h:w)/N));
+ if(l<0||t<0||r>w||b>h||r-l<10||b-t<8||r-l>1500||b-t>360||(r-l)*(b-t)>220000)return;
+ const grey=(x,y)=>{const i=4*(y*w+x);return Math.max(0,Math.min(1,(221-data[i+1])/171))*data[i+3]/255};
+ const cols=new Uint16Array(r-l),rows=new Uint16Array(b-t);
+ for(let y=t;y<b;y++)for(let x=l;x<r;x++)if(grey(x,y)>.43){cols[x-l]++;rows[y-t]++}
+ const edges=(a,n)=>{
+  let i=0,j=a.length;
+  while(i<j&&a[i]<n)i++;while(j>i&&a[j-1]<n)j--;
+  return [i,j]
+ };
+ const [x0,x1]=edges(cols,Math.max(2,Math.round((b-t)*.04))),[y0,y1]=edges(rows,Math.max(3,Math.round((r-l)*.026)));
+ const dx=x1-x0,dy=y1-y0;
+ if(dx<10||dy<8||dx/dy<.55||dx/dy>15)return;
+ const pix=new Uint8Array(dx*dy);let mass=0;
+ for(let y=0;y<dy;y++)for(let x=0;x<dx;x++){
+  const i=y*dx+x;pix[i]=Math.round(grey(l+x0+x,t+y0+y)*255);mass+=pix[i]
+ }
+ const density=mass/(255*pix.length);
+ if(density>.87||density<.08)return;
+ return {x:l+x0,y:t+y0,dx,dy,pix,density}
+}
+function descriptor(p){
+ const {dx,dy,pix,density}=p,grid=new Uint8Array(GW*GH);
+ for(let j=0;j<GH;j++)for(let i=0;i<GW;i++){
+  const x0=Math.floor(i*dx/GW),x1=Math.ceil((i+1)*dx/GW),y0=Math.floor(j*dy/GH),y1=Math.ceil((j+1)*dy/GH);
+  let sum=0;
+  for(let y=y0;y<y1;y++)for(let x=x0;x<x1;x++)sum+=pix[y*dx+x];
+  grid[j*GW+i]=Math.round(sum/((x1-x0)*(y1-y0)))
+ }
+ return {grid,ratio:dx/dy,dy,density}
+}
+function wordLoss(a,b){
+ // 限制列错位在两个网格内，少量让位给磨损与铅字间距。匹配必须覆盖两端。
+ let best=Infinity;
+ for(let off=-1;off<=1;off++){
+  let last=new Float32Array(GW+1).fill(Infinity),row=new Float32Array(GW+1);
+  last[0]=0;
+  for(let i=1;i<=GW;i++){
+   row.fill(Infinity);
+   for(let j=Math.max(1,i-2);j<=Math.min(GW,i+2);j++){
+    let d=0;
+    for(let y=1;y<GH-1;y++){
+     const delta=a.grid[y*GW+i-1]-b.grid[(y+off)*GW+j-1];
+     d+=delta*delta
+    }
+    row[j]=Math.min(last[j-1],row[j-1]+.08,last[j]+.08)+Math.sqrt(d/(GH-2))/255
+   }
+   const z=last;last=row;row=z
+  }
+  best=Math.min(best,last[GW]/GW+Math.abs(off)*.013)
+ }
+ return best+.08*Math.abs(Math.log(a.ratio/b.ratio))+.055*Math.abs(a.density-b.density)
+}
+// 只向复读提供同原件、目标页之外的近例。单侧样本只提供距离，不直接定字。
+function wordSample(view,box,word){
+ if(!view?.bank?.words?.has(word)||!strictLatin(word))return;
+ return inspectWhole(view,patch(view.im,box),word,'')?.before
+}
+function inspectWhole(view,p,a,b){
+ if(!p||!view.bank.words)return;
+ const f=descriptor(p);
+ const near=key=>{
+  const votes=new Map();
+  for(const q of view.bank.words.get(key)||[]){
+   if(q.ref.page===view.source.page||Math.abs(Math.log(q.f.dy/f.dy))>.5||Math.abs(Math.log(q.f.ratio/f.ratio))>.52)continue;
+   const error=Math.round(1000*wordLoss(f,q.f));
+   if(!votes.has(q.ref.page)||votes.get(q.ref.page).error>error)votes.set(q.ref.page,{...q.ref,error})
+  }
+  const matches=[...votes.values()].sort((x,y)=>x.error-y.error||x.page-y.page).slice(0,3);
+  return {key,matches,cost:matches.length>=2?Math.round((matches[0].error+matches[1].error)/2):null}
+ };
+ const before=near(a),after=near(b);
+ if(before.cost==null||after.cost==null)return {before,after,side:0,status:'整词两侧样本不足'};
+ const margin=before.cost-after.cost,w=margin>0?after:before,other=margin>0?before:after;
+ const side=w.cost<=348&&Math.abs(margin)>=28&&w.matches[1].error+6<other.matches[0].error?Math.sign(margin):0;
+ return {before,after,margin,side,status:side?'整词较近':'整词差异不足'}
+}
+// 沿着墨迹最稀的路径分开相邻字母。界线是估计值，不当作原识别器的实测字框。
+function seam(p,mid,span){
+ const {dx,dy,pix}=p,L=Math.max(1,Math.floor(mid-span)),R=Math.min(dx-1,Math.ceil(mid+span)),w=R-L+1;
+ if(w<2)return;
+ let prev=new Float32Array(w),next=new Float32Array(w);
+ const back=new Int8Array(w*dy);
+ const ink=(i,y)=>Math.min(pix[y*dx+i],pix[y*dx+i-1])/255;
+ for(let y=0;y<dy;y++){
+  for(let x=0;x<w;x++){
+   let v=prev[x],dir=0;
+   if(x&&prev[x-1]+.12<v){v=prev[x-1]+.12;dir=-1}
+   if(x+1<w&&prev[x+1]+.12<v){v=prev[x+1]+.12;dir=1}
+   back[y*w+x]=dir;next[x]=v+ink(L+x,y)+.23*((L+x-mid)/span)**2
+  }
+  const z=prev;prev=next;next=z
+ }
+ const path=new Array(dy);let x=prev.indexOf(Math.min(...prev)),sum=0,through=0,max=0;
+ for(let y=dy-1;y>=0;y--){
+  path[y]=L+x;const v=ink(path[y],y);sum+=v;
+  through=v>.5?through+1:0;max=Math.max(max,through);
+  x+=back[y*w+x]
+ }
+ return {path,cross:Math.round(1000*sum/dy),longest:max}
+}
+function findSeams(view,p,a,b){
+ if(!p||p.dx<6*a.length||p.dy<14||p.dy>260||p.density>.8)return;
+ const width=c=>{
+  const id='advance:'+c+':'+p.dy;
+  if(!view.widths.has(id)){
+   const samples=(view.bank.entries.get(c)||[]).filter(x=>x.ref.page!==view.source.page&&Math.abs(Math.log(x.f.dy/p.dy))<.66);
+   view.widths.set(id,samples.length>=4?median(samples.map(t=>t.f.ratio*t.f.dy)) : 0)
+  }
+  return view.widths.get(id)||p.dy*(/[WM]/.test(c)?1.1:/[ilft]/.test(c)? .34 : .5)
+ };
+ const weights=[...a].map((c,i)=>(width(c)+width(b[i]))*.5),scale=p.dx/weights.reduce((s,t)=>s+t,0);
+ const cuts=[];let x=0;
+ for(let i=0;i<a.length-1;i++){
+  x+=weights[i]*scale;
+  const cut=seam(p,x,Math.min(weights[i],weights[i+1])*scale*.39);if(!cut)return;
+  cuts.push(cut)
+ }
+ return cuts
+}
+function splitLetter(p,cuts,i){
+ const {dx,dy,pix}=p;
+ const left=cuts[i-1]?.path,right=cuts[i]?.path;
+ const x0=left?Math.min(...left):0,x1=right?Math.max(...right):dx,w=x1-x0;
+ if(w<5||w>dy*1.9)return;
+ const data=new Uint8Array(w*dy*4).fill(255);
+ for(let y=0;y<dy;y++){
+  const lo=left?.[y]??0,hi=right?.[y]??dx;
+  if(hi-lo<3)return;
+  for(let x=lo;x<hi;x++)data[4*((x-x0)+y*w)+1]=255-pix[y*dx+x]
+ }
+ return feature({data,w,h:dy},[0,0,N,N])
+}
+function inspectSplit(view,p,a,b,letters){
+ const cuts=findSeams(view,p,a,b);if(!cuts)return;
+ const parts=[],sides=new Set();let touching=false;
+ for(const {index:i,from,to}of letters){
+  const boundaries=[cuts[i-1],cuts[i]].filter(Boolean),risk=Math.max(...boundaries.map(q=>q.cross));
+  const joined=risk>=32;touching||=joined;
+  const piece={index:i,from,to,cross:risk,joined,side:0};parts.push(piece);
+  if(risk>390||boundaries.some(c=>c.longest>p.dy*.32)){piece.status='界线穿墨过多';continue}
+  const f=splitLetter(p,cuts,i);
+  if(!f||f.density>.92||f.density<.1){piece.status='分离后残墨不足';continue}
+  const before=nearest(view,from,f),after=nearest(view,to,f);
+  if(!before||!after){piece.status='分离后缺少异页字样';continue}
+  const margin=before.cost-after.cost,w=margin>0?after:before,other=margin>0?before:after;
+  const side=w.cost<=410&&Math.abs(margin)>=56&&w.matches[1].error+14<other.matches[0].error?Math.sign(margin):0;
+  if(side)sides.add(side);
+  Object.assign(piece,{before,after,margin,side,status:side?'分离后可辨':'分离后仍接近'})
+ }
+ return {bounds:[p.x,p.y,p.dx,p.dy],cuts,parts,touching,side:sides.size===1?[...sides][0]:0,conflict:sides.size>1}
+}
+function inspectVariant(view,s,choice,x){
+ const abstain=decision=>({decision,recommend:'',side:0});
+ if(!comparable(x))return abstain('不适合逐字比较');
+ if(!view||view.pages<2||!choice?.items?.length)return abstain('缺少本书异页字样或原框');
+ check(s.sha===view.source.sha&&s.page===view.source.page&&s.sha===choice.source.sha&&choice.source.page===s.page&&
+  fraction(choice.box)&&Number.isSafeInteger(x.start)&&x.start>=0&&x.end===x.start+x.before.length&&s.text.slice(x.start,x.end)===x.before);
+ if(choice.review)check(view.im.w===choice.review.width&&view.im.h===choice.review.height);
+ if(view.items!==choice.items){
+  const {rows,base}=g.WordChoice.groups(choice.items);
+  view.items=choice.items;view.words=rows;view.base=chars(choice.items[base].text)
+ }
+ const row=locate(view.words,view.base,s,x);
+ if(!row)return abstain('无法唯一定位原词');
+ const a=fold(x.before),b=fold(x.after),votes=new Map(),letters=[];
+ for(const w of row){
+  if(!votes.has(w.key))votes.set(w.key,[]);
+  votes.get(w.key).push(w.route)
+ }
+ const ocr=[...votes].map(([word,routes])=>({word,n:routes.length,routes})).sort((x,y)=>y.n-x.n);
+ const usable=row.filter(w=>w.glyphs.length===a.length&&w.key.length===a.length);
+ if(!usable.length)return abstain('原生字框长度不符');
+ const wordRect=usable.map(w=>w.box).reduce(union);
+ for(let i=0;i<a.length;i++)if(a[i]!==b[i])letters.push(letterTest(view,usable,i,a[i],b[i]));
+ const sides=new Set(letters.map(v=>v.side).filter(Boolean)),native=sides.size===1?[...sides][0]:0;
+ const mid=[0,1,2,3].map(j=>median(usable.map(w=>w.box[j])));
+ const delta=w=>w.box.reduce((s,x,j)=>s+Math.abs(x-mid[j]),0);
+ const sample=usable.slice().sort((x,y)=>delta(x)-delta(y)||x.route-y.route)[0];
+ const p=patch(view.im,sample.box),whole=inspectWhole(view,p,a,b),split=inspectSplit(view,p,a,b,letters);
+ // 分离与原字框共用像素。两者一致也不当作两票。遇相反强证据保持待辨。
+ const votesInk=new Set([native,split?.side,whole?.side].filter(Boolean));
+ const contested=votesInk.size>1||sides.size>1||split?.conflict;
+ const side=!contested&&votesInk.size===1?[...votesInk][0]:0;
+ const ocrSide=[a,b].map(k=>new Set((votes.get(k)||[]).map(q=>q%2)).size===2);
+ const parallel=!!(Number.isSafeInteger(x.refStart)&&Number.isSafeInteger(x.refEnd)&&x.refStart>=x.ref?.start&&x.refEnd===x.refStart+x.after.length&&x.refEnd-x.ref.start<=x.ref.quote?.length&&x.left>=3&&x.right>=3&&x.left+x.right>=7&&x.ref?.quote&&x.ref.quote.slice(x.refStart-x.ref.start,x.refEnd-x.ref.start)===x.after);
+ let decision=contested?'残字互相冲突':!side?'残字不足':side>0?'字形偏向异读':'字形偏向本书',recommend='';
+ if(side){
+  const against=ocrSide[side>0?0:1],support=ocrSide[side>0?1:0];
+  if(against)decision='字形与识别有分歧';
+  else if(parallel&&side<0)decision='字形与参照有分歧';
+  else if(parallel&&support&&side>0){decision='原图与参照同向 · 待核';recommend=x.after}
+  else if(!parallel&&support&&side<0)decision='字形与识别支持本书'
+ }
+ return {decision,recommend,side,native,whole,split,sampleRect:sample.box,dimensions:[view.im.w,view.im.h],parallel,ocr,letters,source:choice.source,area:choice.box,wordRect,pages:view.pages}
+}
+// 同段复现逐处独立看图，平行引文不能从一处挪给另一处。
+function repeats(text,x){
+ if(!comparable(x))return [];
+ const out=[];
+ for(const m of text.matchAll(/\p{L}+/gu))if(m[0]===x.before&&m.index!==x.start&&Math.abs(m.index-x.start)<=240){
+  out.push({before:x.before,after:x.after,start:m.index,end:m.index+m[0].length});if(out.length===4)break
+ }
+ return out
 }
 const names=Object.freeze({restore:'找回搁置的读法',discover:'补查了原先漏掉的候选',veto:'原图更支持底稿',keep:'暂留底稿',pass:'保留原建议'});
 const variant=t=>fold(t).toLowerCase().replaceAll('th','t').replaceAll('ß','ss').replaceAll('ey','ei').replaceAll('ue','ü').replaceAll('ae','ä').replaceAll('oe','ö').replace(/ni(ss|s)$/u,'nis');
@@ -285,5 +555,5 @@ function reconsider(frame,row,initial,reason,propose){
  proposal.basis.print=win.result;
  return {proposal,reason:decision==='veto'?'pixels':decision==='keep'?reason:'',decision}
 }
-g.BookGlyph=Object.freeze({create,add,target,compare,reconsider,names,recoveryLabels});
+g.BookGlyph=Object.freeze({create,add,target,compare,reconsider,names,recoveryLabels,comparable,findSeams,wordSample,inspectWhole,inspectVariant,repeats});
 })(globalThis);

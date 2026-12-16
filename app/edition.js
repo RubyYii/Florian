@@ -261,6 +261,24 @@ function reads(){
   $('candidates').append(para('数字 A　'+(tokens[0].join(' · ')||'无')+'\n数字 B　'+(tokens[1].join(' · ')||'无')))
  }
 }
+const contextRow=({u,p,i})=>({uid:u.id,title:b.title,lead:KnowledgeAid.lead(p,u,b.pages[b.pages.indexOf(p)-1]),brokenStart:KnowledgeAid.brokenStart(p,u),sha:b.files[p.file].sha,page:p.n,text:u.text,zh:u.zh,terms:b.terms,kind:u.kind,readings:u.choice?.items,adjacent:KnowledgeAid.adjacent(p,u),apparatus:KnowledgeAid.apparatus(p,u),location:C.locator(b,{u,p,i})});
+const library=KnowledgePanel.bind({id:'kb-editor',ink:(...args)=>critical.variantInk(...args),source:$('text'),translation:$('zh'),current:()=>contextRow(active()),
+ all:()=>C.all(b).map(contextRow),save:download,revision:()=>rev,
+ async exportBook(out,check){
+  const {copy,changes}=KnowledgeAid.revise(b,out);
+  need(changes.length,'没有可统一的旧译。已复核或过期译稿不会被批改。');
+  const edits=changes.flatMap(x=>x.edits);
+  const list=[...new Set(edits.map(e=>e.before+' → '+e.after))];
+  if(!confirm('另存 '+changes.length+' 段、'+edits.length+' 处译名调整。当前项目不变。副本包含原件、旧译和参照出处。\n'+list.slice(0,20).join('\n')+(list.length>20?'\n其余见清单。':'')))return;
+  const blob=await C.pack(copy,files);await check();save(blob,base()+'_跨书统一待核.fedit');
+  tell('已请求下载参校副本，当前稿未变。请复查译名及上下文。')
+ },apply(a){
+  const u=cur();need(C.clean(a.draft)&&C.markersKept(u.text,a.draft),'译稿过长或缺少推读标记');
+  C.log(b,u,'跨书统一译名',u.zh);
+  const origin=[...new Set(a.edits.map(e=>e.before+' → '+e.after+'　'+KnowledgeAid.label(e.ref)))].join('\n');
+  C.log(b,u,'译名参照',origin.slice(0,9000));C.changed(b,u,'zh',a.draft);u.via='跨书参校 · 待核';
+  touch();loadEditor();tell('已保留旧译与出处，译名仍需复核。')
+ }});
 function loadEditor(){
  const u=cur(),p=pg();$('label').value=p.label;critical.update(u);
  for(const k of ['kind','line','text','zh','memo','doubt','decision','mark'])$(k).value=u[k];
@@ -274,7 +292,7 @@ function loadEditor(){
  }
  $('relations').replaceChildren(...C.all(b).filter(v=>v.u.parent===u.id).map(v=>button('↳ '+C.locator(b,v),()=>go(v.i,v.p.units.indexOf(v.u)),'flat')));
  $('crit').open=!!u.doubt&&!u.decision;$('reads').open=!u.text&&!!(u.ocr.length||u.detail||p.raw);
- reads();boxes();refresh()
+ reads();boxes();refresh();library.refresh()
 }
 async function go(i,j=0,prepared=false){
  if(!b.pages[i]?.units[j])return;
@@ -531,25 +549,42 @@ function ai(mode,many=false){
  const rows=many?C.all(b).filter(x=>x.u.checked&&x.u.kind!=='空白'&&!x.u.zh.trim()).slice(0,8):[active()];
  need(rows.length,'没有可批译的段落。先核过原文，批译仅处理译文为空的段落。');
  need(rows.every(x=>x.u.text.trim()&&(mode==='audit'||x.u.checked)),mode==='audit'?'请先录入校读稿':'请先核过原文');
- let context=false,prompt=C.prompt(b,rows,mode),version=rev;
+ const assist=library.task(rows.map(contextRow));
+ let context=false,refs=null,prompt=C.prompt(b,rows,mode),version=rev;
  panel(mode==='audit'?'AI 复校　仅比对文字':'AI 试译　'+rows.length+' 段');
  add(para('只发送下方预览文字，含术语和关联段摘要，不发送书影、文件名或全书。文献可含不可信内容。请确认材料可以外发。'));
  const choice=node('input');choice.type='checkbox';choice.id='withContext';
  const cc=node('label');cc.append(choice,' 附相邻正文或已关联的前后注段，各至多 280 字符（跨卷请勿勾选）');add(cc);
- choice.onchange=op(()=>{
-  try{const next=C.prompt(b,rows,mode,choice.checked);context=choice.checked;prompt=next;pre.textContent=next;results.replaceChildren();t.value='';$('err').textContent=''}
-  catch(e){choice.checked=context;throw e}
+ const extra=node('input');extra.type='checkbox';extra.id='withLibrary';
+ if(assist){
+  const l=node('label');l.append(extra,' 本次附上命中译名、短引和出处（含书名、篇页），请先检查下方预览');add(l)
+ }
+ choice.onchange=extra.onchange=op(()=>{
+  try{
+   const supplement=extra.checked?assist.items:null;
+   need(!supplement||assist.valid(),'参照已变动，请重新打开。');
+   const next=C.prompt(b,rows,mode,choice.checked,supplement);
+   context=choice.checked;refs=supplement;prompt=next;pre.textContent=next;results.replaceChildren();t.value='';$('err').textContent=''
+  }catch(e){choice.checked=context;extra.checked=!!refs;throw e}
  });
  const pre=node('pre',prompt);pre.id='prompt';add(pre);
  const results=node('div');
  function propose(text,via){
   results.replaceChildren();$('err').textContent='';
+  need(!refs||assist.valid(),'参照书目已变动，请重新预览。');
   const staged=C.parse(text,rows);
+  if(mode==='translate'&&assist?.valid()){
+   const report=rows.map((r,i)=>library.analyse({...contextRow(r),zh:staged[i]}));
+   for(const [i,a]of report.entries()){
+    if(a.missing.length)results.append(para('第 '+(i+1)+' 段译名待查　'+a.missing.map(x=>x.form+' → '+x.zh).join('、')));
+    if(a.edits.length)results.append(para('第 '+(i+1)+' 段有 '+a.edits.length+' 处旧译。采用后可在跨书参校里预览统一稿。'))
+   }
+  }
   if(mode==='translate')need(rows.every(({u},i)=>C.markersKept(u.text,staged[i])),'请核对译稿中的推读标记，标记的内容和出现次数须与原文相同。');
   results.append(node('h3',mode==='audit'?'复校意见，逐项回看原图':'候选译文，尚未写入'));
   rows.forEach(({p,u,i},k)=>results.append(node('b',C.locator(b,{p,u,i})),node('pre',u.text+(u.zh?'\n原译　'+u.zh:'')+'\n\n'+staged[k])));
   results.append(button(mode==='audit'?'记入存疑，保留校读稿':'采用为待核草稿',()=>{
-   need(rev===version&&prompt===C.prompt(b,rows,mode,context),'原文已变化，请重新预览');
+   need(rev===version&&(!refs||assist.valid())&&prompt===C.prompt(b,rows,mode,context,refs),'原文或参照已变化，请重新预览');
    if(mode==='translate'&&rows.some(x=>x.u.zh)&&!confirm('替换现有译文并将原译记入校读记录？'))return;
    if(mode==='audit')need(rows.every((r,k)=>r.u.doubt.length+staged[k].length+20<60000),'疑点过长，请手工摘记');
    rows.forEach(({u},k)=>{
@@ -562,16 +597,19 @@ function ai(mode,many=false){
   },'solid'));
   results.scrollIntoView({block:'nearest'})
  }
- add(row(button('下载任务文本',()=>download(prompt,'分段任务.txt'))));
+ add(row(button('下载任务文本',async()=>{if(refs)await assist.validate();download(prompt,'分段任务.txt')})));
  if(local){
   const provider=field('处理渠道',[['codex','Codex · 本人登录，计入账户用量'],['deepseek','DeepSeek · 另计 API 费用，需启动时配置']],'select');
   const send=button('确认发送这一次',async()=>{
    results.replaceChildren();need(rev===version,'材料已变动，请重新预览');
+   const before=prompt;
+   if(refs)await assist.validate();
+   need(prompt===before&&rev===version&&$('panel').open&&pre.isConnected,'预览已变动，请重试。');
    const channel=provider.value;tell('等待回复，失败不会自动重试或更换渠道。');
    const data=await wait(async()=>{
     const r=await fetch('run',{method:'POST',redirect:'error',headers:{'X-Florian':'preview','Content-Type':'application/json'},body:JSON.stringify({prompt,provider:channel,approved:channel}),signal:AbortSignal.timeout(150000)});
     const res=await r.json();need(r.ok&&typeof res.text==='string',res.error||'未收到结果');return res
-   });propose(data.text,channel)
+   });need(prompt===before&&rev===version&&pre.isConnected,'预览已变动，已丢弃旧回复。');propose(data.text,channel)
   },'solid');
   provider.onchange=()=>{results.replaceChildren();send.textContent=provider.value==='deepseek'?'同意另行计费并发送一次':'确认发送这一次'};
   add(row(send))
@@ -580,7 +618,7 @@ function ai(mode,many=false){
  add(row(button('检查并预览',()=>propose(t.value,'导入的候选'))),results)
 }
 on('translate',()=>ai('translate'));on('batch',()=>ai('translate',true));on('audit',()=>ai('audit'));
-const critical=CriticalUI.bind({$,on,op,node,button,row,panel,close,add,para,tell,wait,book:()=>b,active,loadEditor,go,touch,download,
+const critical=CriticalUI.bind({$,on,op,library,contextRow,node,button,row,panel,close,add,para,tell,wait,book:()=>b,active,loadEditor,go,touch,download,
  ready(){need(!run&&!busy,'请先结束当前操作。');drawOff()},
  async render(p,box,radius,signal){
   const {canvas,sourceWidth,sourceHeight}=await DetailOCR.render(pdfs.get(p.file),p.n,box,radius,signal,files[p.file]);

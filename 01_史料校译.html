@@ -3,7 +3,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' file: blob: 'wasm-unsafe-eval'; style-src 'self' file: 'unsafe-inline'; font-src data:; img-src data: blob:; worker-src blob:; connect-src 'none'; base-uri 'none'; object-src 'none'; form-action 'none'">
 <title>史料校译 · Florian</title>
-<link rel="stylesheet" href="app/vendor/fraktur.css"><link rel="stylesheet" href="app/edition.css">
+<link rel="stylesheet" href="app/vendor/fraktur.css"><link rel="stylesheet" href="app/edition.css"><link rel="stylesheet" href="app/knowledge-panel.css">
 </head><body>
 <header><div class="logo"><svg width="30" height="30" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M3 6q7-2 13 2 6-4 13-2v19q-7-2-13 2-6-4-13-2zM16 8v19M7 11l5 1M7 16l5 1M20 12l5-1M20 17l5-1"/></svg><strong>Florian</strong><b>史料校译</b></div><span id="mode">本机离线</span>
 <div class="spacer"></div><button id="guide">使用说明</button><button id="open">打开资料</button><button id="save">保存项目</button><button class="solid" id="export">导出</button></header>
@@ -23,7 +23,7 @@
  <div class="meta"><select id="kind" aria-label="段落类型"></select><label>原行 <input id="line" maxlength="45" placeholder="例 1–8" size="6"></label><button id="arrange" class="flat">顺序与移除</button></div>
  <div id="notes"><label>注号或异文符号<input id="mark" maxlength="80" placeholder="照原印，含异号"></label><label>关联到<select id="parent"></select></label><button id="jump" title="转到关联段">↗</button></div>
  <div id="relations"></div>
- <div class="row" id="criticalActions"><button id="choiceRead" title="同框双模型多路比较，定位分歧">多路择读</button><button id="fineRead" title="核对行带后按行识别重墨小字">重墨逐行</button><button id="greekRead" title="框选德文中的希腊字词，保留读数">希腊文</button><button id="crossRead" title="查看相邻页注释、原图和续接关系">跨页合读</button></div>
+ <div class="row" id="criticalActions"><button id="choiceRead" title="同框双模型多路比较，定位分歧">多路择读</button><button id="lineCompare" title="用已存多路择读和原件逐行查漏">整行图像校读</button><button id="fineRead" title="核对行带后按行识别重墨小字">重墨逐行</button><button id="greekRead" title="框选德文中的希腊字词，保留读数">希腊文</button><button id="crossRead" title="查看相邻页注释、原图和续接关系">跨页合读</button></div>
  <details id="reads"><summary id="candidateTitle">原始读数</summary><div id="candidates"></div></details>
  <details id="witnessPanel" class="witness"><summary>一　忠实转写稿 <small id="witnessStatus"></small></summary>
   <div id="witnessText" lang="de"></div><small id="witnessNote"></small>
@@ -32,6 +32,7 @@
  <div class="line" style="flex-wrap:wrap"><strong>二　标注推读稿</strong><small id="guessCount"></small><span class="spacer"></span><button class="flat" id="flag">插入缺字</button><button class="flat" id="infer">语境推读</button><button class="flat" id="audit">AI 复校</button></div>
  <textarea id="text" maxlength="60000" aria-label="原文校读稿" rows="6" spellcheck="false" placeholder="看图录入，或展开上方的读数选择一稿。"></textarea>
  <div id="alerts"></div>
+ <div id="kb-editor"></div>
  <details id="crit"><summary>存疑与校记<span id="badge"></span></summary>
  <label>存疑处<input id="doubt" maxlength="60000" placeholder="例：星号数与正文不符"></label>
  <label>核查结论<input id="decision" maxlength="1500" placeholder="说明依据，或登记保留缺字"></label>
@@ -46,5 +47,5 @@
 </main>
 <footer><span id="msg" role="status"></span><button id="stop" hidden>停止识别</button><span class="spacer"></span><span id="stamp"></span></footer>
 <dialog id="panel"><div class="bar"><h2 id="title"></h2><div class="spacer"></div><button id="close" aria-label="关闭">×</button></div><div id="modal"></div><p id="err" role="status"></p></dialog>
-<script src="app/vendor/pdf-source.js"></script><script src="app/vendor/pdf-codecs.js"></script><script src="app/script-proof.js"></script><script src="app/ocr-engine.js"></script><script src="app/detail-ocr.js"></script><script src="app/edition-core.js"></script><script src="app/critical-read.js"></script><script src="app/reading-choice.js"></script><script src="app/german-forms.js"></script><script src="app/german-sentence.js"></script><script src="app/word-choice.js"></script><script src="app/book-glyph.js"></script><script src="app/german-context.js"></script><script src="app/critical-ui.js"></script><script src="app/edition.js"></script>
+<script src="app/vendor/pdf-source.js"></script><script src="app/vendor/pdf-codecs.js"></script><script src="app/script-proof.js"></script><script src="app/ocr-engine.js"></script><script src="app/detail-ocr.js"></script><script src="app/edition-core.js"></script><script src="app/critical-read.js"></script><script src="app/reading-choice.js"></script><script src="app/german-forms.js"></script><script src="app/german-sentence.js"></script><script src="app/word-choice.js"></script><script src="app/book-glyph.js"></script><script src="app/line-read.js"></script><script src="app/german-context.js"></script><script src="app/knowledge-store.js"></script><script src="app/knowledge-aid.js"></script><script src="app/knowledge-panel.js"></script><script src="app/critical-ui.js"></script><script src="app/edition.js"></script>
 </body></html>

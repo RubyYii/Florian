@@ -15,7 +15,7 @@ function controls(){
  $('files').disabled=$('current').disabled=busy||!loaded||!!pending.length;
  $('export').disabled=busy||!projects.length;
  $('add').hidden=$('current').hidden=!!pending.length;
- $('preview').hidden=!pending.length;$('browse').hidden=!!pending.length;
+ $('refs').hidden=!!pending.length;$('preview').hidden=!pending.length;$('browse').hidden=!!pending.length;
 }
 async function task(fn){
  if(busy)return;
@@ -26,7 +26,8 @@ async function task(fn){
 const time=p=>new Date(p.time).toLocaleString('zh-CN',{hour12:false});
 function summary(rows){
  const cards=rows.filter(r=>r.origin==='03').length;
- return (rows.length-cards)+' 条已核原文 · '+cards+' 条 03 材料'
+ const refs=rows.filter(r=>r.origin==='参照').length;
+ return (rows.length-cards-refs)+' 条已核原文 · '+cards+' 条 03 材料'+(refs?' · '+refs+' 条参照':'')
 }
 function highlight(node,t,m,short=false){
  const match=Number.isInteger(m?.start);
@@ -66,10 +67,12 @@ function showSource(host,r){
 }
 function excerpt(host,p,r,m,full){
  const box=el('div'),head=el('div',null,'kb-meta'),paper=el('p',null,'kb-quote');
- head.append(el('span',r.origin+' · '+r.kind,'kb-tag'+(r.origin==='03'?' card':'')),el('b',r.title),'　'+r.loc);
+ head.append(el('span',r.origin+' · '+r.kind+(r.series?' · '+r.series:''),'kb-tag'+(r.origin==='03'?' card':'')),el('b',r.title),'　'+r.loc);
+ if(r.origin==='参照')head.append('　'+[r.author,r.sense,r.accepted&&'可保留 '+r.accepted,r.aliases&&'别名 '+r.aliases,r.cues&&'线索 '+r.cues,r.variants&&'旧译 '+r.variants].filter(Boolean).join(' · '));
  if(m?.why)head.append('　'+m.why);
  highlight(paper,r.text,m,!full);
  box.append(head,paper);
+ if(r.origin==='参照'&&r.zh)box.append(el('p',r.zh,'kb-quote'));
  if(!full&&paper.textContent!==r.text){
   const expand=button('展开全文',()=>{
    full=!full;paper.replaceChildren();highlight(paper,r.text,m,!full);expand.textContent=full?'收起全文':'展开全文'
@@ -78,12 +81,12 @@ function excerpt(host,p,r,m,full){
  }
  const line=el('div',null,'kb-actions'),source=el('details'),desc=el('summary','查看出处');
  source.append(desc,el('p','项目「'+p.name+'」 · '+p.format+' · 收录于 '+time(p),'small'));
- if(r.sha){
+ if(r.sha&&r.origin!=='参照'){
   source.append(el('p',r.id+'　PDF SHA-256　'+r.sha+'\n校读稿 SHA-256　'+r.reading,'small'));
   if(r.region?.parent)source.append(el('p','关联段　'+r.region.parent,'small'));
   showSource(line,r)
  }else if(r.url)source.append(el('p',r.url,'small'));
- const clip=button('复制原文与出处',()=>copy(cite(p,r),clip));if(r.origin==='03')clip.textContent='复制材料与出处';
+ const clip=button('复制原文与出处',()=>copy(cite(p,r),clip));if(['03','参照'].includes(r.origin))clip.textContent='复制材料与出处';
  line.append(clip);source.append(line);box.append(source);host.append(box)
 }
 // 同一条证据即使换检索词也只选一次。重载项目时清空旧选取。
@@ -214,6 +217,7 @@ function importFiles(files,name){
   preview(items)
  })
 }
+$('template').onclick=()=>save('\ufeff类别\t原文\t译名或译文\t书名\t篇页\t身份\t原文异拼\t上下文线索\t旧译\t网址\t参照类别\t作者身份\t大小写\t可保留译法\n# 可删注释行。例子为虚构，请换成自己的资料。\n#术语\tWegweiser\t路标\t自拟词表\t第 1 条\t\tWegweiſer\t\t指路牌\n#人物\tNord\t诺德\t自拟人物表\t第 2 条\t航海者\tNorden\tSchiff|Hafen\t诺尔德\n#人物关系\t航海者\t画师\t自拟人物志\t第 3 页\t为对方的航海图题字\n#平行文本\tAm Hafen steht ein Wegweiser.\t港边立着路标。\t自拟读本\t第 3 页\n','跨书参照表.tsv');
 $('files').onchange=e=>{const files=[...e.target.files];e.target.value='';importFiles(files)};
 $('current').onclick=()=>task(async()=>{
  const item=await K.current();
