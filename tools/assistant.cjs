@@ -71,7 +71,7 @@ for(let column=2081;column<=2095;column+=2){
 const sommePath='示例/索姆河1916/';
 const mapPage=sommePath+'索姆河_141天同图回放.html';
 for(const file of ['04_兵棋推演.html','app/wargame.css','app/wargame.js'])allowed.add(file);
-for(const file of ['map.css','map.js','atlas.js','series.js','start.js'])allowed.add('app/somme/'+file);
+for(const file of ['map.css','map.js','atlas.js','hex.js','series.js','start.js'])allowed.add('app/somme/'+file);
 for(const file of ["141天地图索引.html", "七月二十六日四营部署.html", "九月三日穆凯农场.html", "九月十四日法军正午.html", "八月十四日德方晨图.html", "十月十日德军第29团.html", "德军日图_萨伊.html", "战时日记附图连看.html", "打开军师日览.html", "法德对读_萨伊.html", "澳德对读_穆凯农场.html", "索姆河_141天同图回放.html", "进退记录_穆凯农场.html", "逐日三方补查.html", "data.js"])allowed.add(sommePath+file);
 for(const file of ["141天逐日缺口.csv", "后世概图番号索引.csv", "图线时间核对.csv", "方格校正记录.csv", "档案目录线索.csv", "视频步骤索引.csv", "记录与出处.csv", "逐日三方补查.csv"])media.set(sommePath+file,'text/csv; charset=utf-8');
 for(const file of ['索姆河_141天同图回放.mp4','军师日览_141天.mp4'])media.set(sommePath+file,'video/mp4');

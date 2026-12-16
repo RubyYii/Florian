@@ -2,7 +2,7 @@
 <html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>索姆河战役 · 141 天同图回放</title>
 <meta name="referrer" content="no-referrer">
-<link rel="stylesheet" href="../../app/somme/map.css">
+<link rel="stylesheet" href="../../app/somme/map.css?v=hex1">
 <body>
 <header>
  <div class="brand"><strong>索姆河战役</strong><span class="en">SOMME　1916</span><i></i><span class="sub">逐日史料地图</span></div>
@@ -11,18 +11,20 @@
 <main>
 <section id="chart">
  <div class="bar">
+   <div class="board-switch" role="group" aria-label="地图样式"><button data-act="board" aria-pressed="true">六角兵棋</button><button data-act="paper" aria-pressed="false">原图标注</button></div>
    <div class="teams"><b class="brit">英及自治领</b><b class="fr">法</b><b class="ger">德</b><b class="mix">联军／界线</b></div>
+   <div id="hex-options"><select id="hex-field" aria-label="算子下栏" title="切换算子下栏。格号指细线所连的原图位置"><option value="time">下栏 · 时刻</option><option value="cell">下栏 · 原点格号</option><option value="people">下栏 · 人数</option></select><button data-act="roster" title="查看当前视窗的算子及出处">算子表</button></div>
    <div class="tools"><button data-act="prevline" title="在当前图上比较前一有图线日期的图线">叠前次图线</button><button data-act="pin" title="固定本步或当天图线，再切换日期">固定图线</button><button data-act="layers">图层</button></div>
  </div>
  <div id="canvas">
-   <svg id="map" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="同一坐标底图上的索姆河战役逐日记录"><defs></defs><g id="ground"></g><g id="compare"></g><g id="features"></g><g id="places"></g><g id="callouts"></g></svg>
+   <svg id="map" xmlns="http://www.w3.org/2000/svg" role="group" aria-label="同一坐标底图上的索姆河战役逐日记录"><defs></defs><g id="hex-grid" aria-hidden="true"></g><g id="ground"></g><g id="compare"></g><g id="features"></g><g id="places"></g><g id="callouts"></g></svg>
    <div id="status"></div><div id="pininfo" hidden></div>
    <div class="compass">北 ↑</div>
    <div id="zoom"><button data-act="zin" aria-label="放大">＋</button><button data-act="zout" aria-label="缩小">−</button><button data-act="all">全图</button><button data-act="focus">聚焦</button><button data-act="auto" title="每次换步时移动视野，同一坐标不变">跟随</button></div>
    <div id="mapnote"></div>
    <div id="layers" hidden></div>
  </div>
- <div class="legend"><span><i class="lg line"></i>史料图线</span><span><i class="lg pos"></i>阵位／壕段参照</span><span><i class="lg mark"></i>日记点或图符</span><span><i class="lg area"></i>仅地段</span><span><i class="lg label">师</i>番号字位</span><span><i class="lg arrow">⟶</i>原图方向</span></div>
+ <div class="legend"><button class="hex-key" data-act="hexhelp"><i></i>算子读法</button><span><i class="lg line"></i>史料图线</span><span><i class="lg pos"></i>阵位／壕段参照</span><span><i class="lg mark"></i>日记点或图符</span><span><i class="lg area"></i>仅地段</span><span><i class="lg label">师</i>番号字位</span><span><i class="lg arrow">⟶</i>原图方向</span></div>
 </section>
 <aside>
  <div id="datehead">
@@ -50,8 +52,9 @@
 <dialog id="modal"><div class="modalhead"><h2 id="mtitle"></h2><button data-act="close">关闭 ×</button></div><div id="mbody"></div></dialog>
 <div id="toast" hidden></div>
 <script src="data.js"></script>
-<script src="../../app/somme/map.js"></script>
+<script src="../../app/somme/map.js?v=hex1"></script>
 <script src="../../app/somme/atlas.js"></script>
+<script src="../../app/somme/hex.js?v=hex1"></script>
 <script src="../../app/somme/series.js"></script>
 <script src="../../app/somme/start.js"></script>
 </body></html>

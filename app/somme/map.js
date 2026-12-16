@@ -49,6 +49,7 @@ function draw(){
  for(const f of refs)for(const seg of f.coords)prev+=`<path d="${path(seg)}" fill="none" stroke="#a06a24" stroke-width="${mobile?2:3.1}" stroke-dasharray="7 5" stroke-linejoin="round" opacity=".85"/>`;
  const bycount=fs.reduce((a,f)=>(a[f.mode]=(a[f.mode]||0)+f.coords.length,a),{}), linecount=bycount.line||0;
  const groups=new Map(),onmap=[...fs].sort((a,b)=>(layer[a.mode]-layer[b.mode]));
+ const board=typeof HexBoard!=='undefined'&&HexBoard.active;
  let nativeArrows=false;
  for(let f of onmap){
   let c=ink[f.side],s=f.mode,vec=shapes.includes(s),pos=flatten(f).map(proj),hidden=!pos.some(valid);
@@ -76,8 +77,9 @@ function draw(){
    }
   }
   let tip=f.id+' '+f.t+' '+sidestring(f)+' · '+codes[s];
-  let group=`<g class="pick m-${s}" data-mapid="${f.id}"><title>${esc(tip)}</title>${shape}</g>`;
+  let group=`<g class="pick m-${s}" data-mapid="${f.id}" data-feature="${fs.indexOf(f)}"><title>${esc(tip)}</title>${shape}</g>`;
   if(vec)front+=group;else symbols+=group;
+  if(board)continue;
   if(!enabled[5]||hidden||isAtlas()&&f.mode!=='line'||s==='sign'&&R[f.id].features.some(o=>o.mode==='position')&&enabled[1])continue;
   let targets=pos.filter(near);if(!targets.length)targets=pos.filter(valid);if(!targets.length)continue;
   let at=targets[Math.floor((targets.length-1)/2)];
@@ -123,7 +125,7 @@ function draw(){
    notes+=`<g class="pick callout" data-mapid="${id}"><title>${esc(tip+' '+sub)}</title><rect x="${left}" y="${cy}" width="${wid}" height="${cardH}" rx="3" stroke="${c}" fill="#fffef9" stroke-width="1.15"/><rect x="${left}" y="${cy+.5}" width="3.4" height="${cardH-1}" fill="${c}"/><text x="${left+9}" y="${cy+font*(compact?opening?1.135:1.26:1.23)}" font-size="${font}" font-weight="bold" fill="${c}">${esc(title)}</text>${compact?'':`<text x="${left+9}" y="${cy+font*2.47}" font-size="${font*.85}" fill="#506159">${esc(subhead)}</text>`}</g>`;
   });
  });
- const secondary=atlasLayer({mobile,font,overlap,occupied,low,high});
+ const secondary=board?HexBoard.render(fs,overlap):atlasLayer({mobile,font,overlap,occupied,low,high});
  if(enabled[6]){
    const keys=unq([...fs.flatMap(f=>f.names||[]),'阿尔贝','巴波姆','佩龙','蒂耶普瓦勒','波济耶尔','孔布勒','马里库尔','弗洛库尔','绍讷','库尔斯莱特','格德库尔','博蒙阿梅尔','莫尔帕','屈尔吕','弗莱尔','贝尔尼','穆凯农场','塞尔','格朗库尔',...Object.keys(Z.pts)]);
    const forced=new Set(fs.flatMap(f=>f.names||[]));
@@ -154,8 +156,9 @@ function draw(){
  if(isAtlas())nar=!Z.atlas[day].units.length?'图签重日 · 概图层留空':!enabled[1]?'番号层已关':'虚框为概图字位 · 已标 '+secondary.shown+' / '+Z.atlas[day].units.length+' 处';
  else if(fs.some(f=>/合图/.test(f.mark)))nar='跨日合图 · 不可拆分为独立单日态势';
  else if(fs.some(f=>R[f.id].mapRole==='地物'))nar='订正版壕段只作地物参照，实控未核';
+ if(board&&secondary.note&&!outside&&!isAtlas()&&!fs.some(f=>/合图/.test(f.mark)||R[f.id].mapRole==='地物'))nar=secondary.note;
  $('mapnote').textContent=nar;
- report={atlas:secondary.n,atlasText:secondary.shown,count:bycount,declared:declared.length,rest,outside,scale,fs:fs.length,shown:unq(fs.map(f=>f.id)),compare:refs.length};
+ report={atlas:secondary.n,atlasText:secondary.shown,count:bycount,declared:board?secondary.drawn:declared.length,rest:board?secondary.rest:rest,outside,scale,fs:fs.length,shown:unq(fs.map(f=>f.id)),compare:refs.length};
 }
 function showCard(o,active=false){
  let tags=unq(o.features.map(sidestring)),place=o.place||o.features.flatMap(f=>f.names||[]).join('、');
@@ -322,6 +325,10 @@ function action(a){
  if(!['zin','zout','all','focus','auto','prevline','pin','layers'].includes(a))stop();
  if(a!=='layers')$('layers').hidden=true;
  switch(a){
+  case 'board':case 'paper':HexBoard.switchTo(a==='board');break;
+  case 'roster':HexBoard.roster();break;
+  case 'hexhelp':HexBoard.help();break;
+  case 'people':HexBoard.people();break;
   case 'checks':checks();break;
   case 'atlas':leaveSeries(false);$('run').value='atlas';follow=false;cam=null;jump(day);break;
   case 'series':catalogue();break;
@@ -371,11 +378,13 @@ $('map').onpointermove=e=>{
 $('map').onpointerup=$('map').onpointercancel=()=>{drag=null;$('map').classList.remove('grab')};
 $('map').addEventListener('wheel',e=>{e.preventDefault();let b=$('map').getBoundingClientRect();zoom(e.deltaY>0?.83:1.205,e.clientX-b.left,e.clientY-b.top)},{passive:false});
 document.addEventListener('click',e=>{
- let q=e.target.closest('[data-ix],[data-act],[data-day],[data-hour],[data-mapid],[data-go],[data-source],[data-link]');
+ let q=e.target.closest('[data-ix],[data-act],[data-day],[data-hour],[data-mapid],[data-go],[data-source],[data-link],[data-token],[data-person]');
  if(!e.target.closest('#layers,[data-act="layers"]'))$('layers').hidden=true;
  if(!q)return;let a=q.dataset;
  if(a.act)return action(a.act);
  stop();
+ if(a.person){HexBoard.jumpToCount(a.person);return}
+ if(a.token!=null){if(!skip||!q.closest('#map'))HexBoard.inspect(a.token);return}
  if(a.ix!=null){$('run').value='event';seek(+a.ix);return}if(a.day!=null){$('modal').close();if(!series&&!follow)cam=null;jump(+a.day,-1,hour);return}
  if(a.hour!=null){jump(day,-1,+a.hour);return}
  if(a.mapid==='atlas'&&!skip)return checks();
@@ -386,6 +395,8 @@ document.addEventListener('click',e=>{
 });
 window.onkeydown=e=>{
  if($('modal').open||['INPUT','SELECT','TEXTAREA'].includes(e.target.tagName)||e.ctrlKey||e.altKey||e.metaKey)return;
+ if(e.target.closest('[data-token]')&&[' ','Enter'].includes(e.key)){e.preventDefault();stop();HexBoard.inspect(e.target.dataset.token);return}
+ if(e.target.tagName==='BUTTON'&&e.key===' ')return;
  let a={ArrowRight:'forward',ArrowLeft:'back',ArrowUp:'prev',ArrowDown:'next',' ':'play'}[e.key];if(a){e.preventDefault();action(a)}
 };
 function loadPage(){
