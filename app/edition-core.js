@@ -507,6 +507,71 @@ function validateProbes(u,page,sha){
   }
  }
 }
+// 中文字格只保存原件上的像素范围与校读记录。旧项目没有此字段。
+function validateHan(u,page,sha){
+ const h=u.han;
+ if(h===undefined)return;
+ const size=v=>Number.isInteger(v)&&v>0&&v<=4601;
+ need(h&&h.v===1&&h.sha===sha&&h.page===page&&h.id===u.id&&Array.isArray(h.box)&&
+  h.box.length===4&&h.box.every((n,i)=>n===u.box[i]),'逐字记录不属于本页或本段，请检查原件与取图范围');
+ need(size(h.pw)&&size(h.ph)&&size(h.w)&&size(h.h)&&
+  h.w===Math.min(h.pw,Math.ceil((h.box[0]+h.box[2])*h.pw))-Math.floor(h.box[0]*h.pw)&&
+  h.h===Math.min(h.ph,Math.ceil((h.box[1]+h.box[3])*h.ph))-Math.floor(h.box[1]*h.ph),'逐字记录尺寸不符');
+ need(['v','h'].includes(h.dir)&&['tra','sim'].includes(h.lang)&&['ink','white'].includes(h.tone)&&
+  size(h.cols)&&size(h.rows)&&h.cols*h.rows<=5000&&Array.isArray(h.cells)&&
+  h.cells.length===h.cols*h.rows&&(h.free===true?h.cols===1:(h.free===undefined||h.free===false)&&h.cols<=(h.dir==='v'?h.w:h.h)&&h.rows<=(h.dir==='v'?h.h:h.w)),'逐字记录的行列无效');
+ if(h.ends!==undefined)need(h.free===true&&h.dir==='v'&&Array.isArray(h.ends)&&h.ends.length<=h.rows&&h.ends.at(-1)===h.rows&&
+  h.ends.every((v,j)=>size(v)&&v>(h.ends[j-1]||0)),'整页字格的列边界无效');
+ if(h.lines!==undefined){
+  need(h.ends&&Array.isArray(h.lines)&&h.lines.length===h.ends.length,'草书列数无效');
+  const valid=s=>typeof s==='string'&&s.length<=9202&&/^[\p{Script=Han}□]*$/u.test(s);
+  for(const [j,line] of h.lines.entries()){
+   const l=h.ends[j-1]||0,r=h.ends[j];
+   need(line?.v===1&&[line.chosen,line.offline].every(i=>Number.isInteger(i)&&i>=0&&i<line.options?.length)&&
+    Array.isArray(line.options)&&line.options.length>=1&&line.options.length<=5&&line.options[0]?.kind==='原切'&&
+    valid(line.text)&&[...line.text].length===r-l&&valid(line.raw)&&[...line.raw].length<=100,'整列试读无效');
+   const t=h.cells[l]?.b?.[1],b=h.cells[r-1]?.b?.[3];
+   for(const [k,o] of line.options.entries()){
+    need(o&&['原切','合并','拆开','移界','列读'].includes(o.kind)&&Array.isArray(o.cuts)&&
+     o.cuts.length>=2&&o.cuts.length<=4602&&o.cuts[0]===t&&o.cuts.at(-1)===b&&
+     o.cuts.every((n,i)=>Number.isInteger(n)&&n>=0&&n<=h.h&&(!i||n>o.cuts[i-1]))&&valid(o.text)&&[...o.text].length===o.cuts.length-1,'草书候选字界无效');
+    if(k===line.chosen){
+     need(o.cuts.length===r-l+1&&h.cells.slice(l,r).every((c,i)=>c?.b&&
+      (k===0||c.b[1]===o.cuts[i]&&c.b[3]===o.cuts[i+1])),'草书选中切法与字格不符')
+    }
+   }
+  }
+ }
+ let column=0;
+ for(const [i,c] of h.cells.entries()){
+  if(h.ends&&i===h.ends[column])column++;
+  need(c&&inkRect(c.b)&&c.b[2]<=h.w&&c.b[3]<=h.h,'逐字字框超出本段');
+  for(const k of ['r','a','t','ok','s','s2']){
+   const t=c[k];if(t===undefined||t==='')continue;
+   need(clean(t,2)&&[...t].length===1&&!/[\p{C}\s]/u.test(t)&&(k==='r'||!['□','_','〔','〕','⟦','⟧'].includes(t)),'逐字记录只能填一个有效字');
+  }
+  if(c.pp!==undefined){
+   const a=c.pp;
+   need(a&&a.v===1&&typeof a.weak==='boolean'&&clean(a.chars,6)&&/^\p{Script=Han}{1,3}$/u.test(a.chars)&&
+    new Set(a.chars).size===[...a.chars].length&&Number.isInteger(a.first)&&Number.isInteger(a.last)&&
+    a.first>=0&&a.first<=i&&i<a.last&&a.last<=h.cells.length&&a.last-a.first<=9&&
+    (a.engine===undefined||a.engine==='server')&&
+    (!h.ends||a.first>=(h.ends[column-1]||0)&&a.last<=h.ends[column])&&
+    Math.floor(a.first/h.rows)===Math.floor((a.last-1)/h.rows),'逐字增强识别的候选或来源范围无效');
+  }
+  if(c.near!==undefined){
+   const e=c.near;
+   need(e&&e.v===1&&Array.isArray(e.sets)&&e.sets.length===3&&e.sets.every((a,j)=>
+    Array.isArray(a)&&a.length<=5&&a.every((v,i)=>Array.isArray(v)&&v.length===3&&
+     typeof v[0]==='string'&&/^\p{Script=Han}$/u.test(v[0])&&Number.isInteger(v[1])&&v[1]>=0&&v[1]<[29589,3568,13906][j]&&
+     Number.isInteger(v[2])&&v[2]>=0&&v[2]<=1000&&(!i||v[2]<=a[i-1][2]))&&new Set(a.map(v=>v[0])).size===a.length),'篆隶草字形候选无效')
+  }
+  need((c.forms===undefined&&c.face===undefined)||(['SimSun','KaiTi'].includes(c.face)&&clean(c.forms,6)&&/^[\u4e00-\u9fff]{1,6}$/u.test(c.forms)),'字模记录无效');
+  need((c.note===undefined||clean(c.note,600))&&(c.alt===undefined||clean(c.alt,80))&&
+   (c.flag===undefined||typeof c.flag==='boolean')&&((c.s===undefined&&c.s2===undefined&&c.lang===undefined)||(['tra','sim'].includes(c.lang)&&typeof c.s==='string'&&typeof c.s2==='string'))&&
+   (c.model===undefined||['chi_sim','chi_tra','chi_sim_vert','chi_tra_vert'].includes(c.model)),'逐字记录的校记或读数来源无效');
+ }
+}
 function validate(b,oldTranslations=null){
  need(b&&b.v===1&&clean(b.title,280)&&clean(b.edition,280)&&clean(b.terms,20000),'校译项目信息不全');
  need(Array.isArray(b.files)&&b.files.length&&b.files.length<=1000&&b.files.every(f=>f&&clean(f.name,400)&&/^[0-9a-f]{64}$/.test(f.sha)&&['pdf','png','jpg'].includes(f.type)&&Number.isSafeInteger(f.size)&&f.size>0),'原件索引不正确');
@@ -519,6 +584,7 @@ function validate(b,oldTranslations=null){
    need(Array.isArray(u.ocr)&&[0,2].includes(u.ocr.length)&&u.ocr.every(t=>clean(t))&&['approved','checked','stale'].every(k=>typeof u[k]==='boolean'),'无效的 OCR 或复核状态');ids.add(u.id)
    if(Object.hasOwn(u,'witness'))need(clean(u.witness)&&u.witness.trim()&&u.witness===visibleOnly(u.witness),'忠实稿含拟补标记或不是有效文字');
    validateProbes(u,p.n,b.files[p.file].sha);
+   validateHan(u,p.n,b.files[p.file].sha);
    if(u.choice?.glyphSource!==undefined)need(typeof u.choice.glyphSource==='boolean','同书字样标记无效');
    if(u.detail!=null)need([0,1,2].includes(u.detail.radius)&&Array.isArray(u.detail.texts)&&u.detail.texts.length===2&&u.detail.texts.every(t=>clean(t))&&u.detail.texts.some(t=>t.trim())&&JSON.stringify(u.detail.box)===JSON.stringify(u.box),'难页复读记录与框选范围不符');
   }
@@ -622,5 +688,5 @@ function parse(s,rows){
  }
  return rows.map(v=>map.get(v.u.id))
 }
-g.Edition={layerConflict,layerNames,visibleOnly,witness,setWitness,layers,layerText,guesses,conjecture,guessIndex,markersKept,anchorHint,noteTokens,compareMarks,continuationRisk,validateProbes,noteRisk,readingRisk,need,clean,uid,unit,newPage,all,kinds,norm,needsParent,obstacle,hints,status,log,reset,changed,manual,pack,unpack,validate,digest,locator,print,prompt,parse};
+g.Edition={layerConflict,layerNames,visibleOnly,witness,setWitness,layers,layerText,guesses,conjecture,guessIndex,markersKept,anchorHint,noteTokens,compareMarks,continuationRisk,validateHan,validateProbes,noteRisk,readingRisk,need,clean,uid,unit,newPage,all,kinds,norm,needsParent,obstacle,hints,status,log,reset,changed,manual,pack,unpack,validate,digest,locator,print,prompt,parse};
 })(globalThis);

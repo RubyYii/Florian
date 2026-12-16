@@ -54,7 +54,7 @@ for(const f of ['book-check.js','book-check.css','book-queue.js','book-queue.css
 for(const part of ['ink.css','ink-core.js','ink-desk.js','inline-notes.js','folio-notes.js','note-scan.js','notes-ui.js','notes.css'])allowed.add('app/'+part);
 for (const file of ['glyphs.css','vendor/glyph-faces.css','vendor/glyph-index.js','glyph-data.js','glyph-view.js','ocr-engine.js','fraktur-proof.js'])allowed.add('app/'+file);
 allowed.add('字形对照.html');
-for (const f of ['01_史料校译.html','app/edition.js','app/edition-core.js','app/edition.css']) allowed.add(f);
+for (const f of ['01_史料校译.html','app/edition.js','app/edition-core.js','app/edition.css','app/han-grid.js','app/han-study.js','app/vendor/han-evidence.js','app/vendor/han-metric.js','app/han-page.js','app/vendor/han-page-0.js','app/vendor/han-page-1.js','app/han-enhance.js','app/han-lines.js','app/vendor/han-model.js','app/han-proof.js','app/han-proof.css']) allowed.add(f);
 allowed.add('app/vendor/db-2024.js');
 for(const file of ['halle.html','app/halle.css','app/halle.js'])allowed.add(file);
 for(const file of ['campaign.css','campaign.js','campaign-format.js','campaign-map.js','campaign-data.js','campaign-rivers.js',
@@ -77,7 +77,7 @@ for(const file of ["141天地图索引.html", "七月二十六日四营部署.ht
 for(const file of ["141天逐日缺口.csv", "后世概图番号索引.csv", "图线时间核对.csv", "方格校正记录.csv", "档案目录线索.csv", "视频步骤索引.csv", "记录与出处.csv", "逐日三方补查.csv"])media.set(sommePath+file,'text/csv; charset=utf-8');
 for(const file of ['索姆河_141天同图回放.mp4','军师日览_141天.mp4'])media.set(sommePath+file,'video/mp4');
 for(const file of media.keys())allowed.add(file);
-function create(key='',runner=codex,probe=loggedIn,other=deepseek){
+function create(key='',runner=codex,probe=loggedIn,other=deepseek,cursive=null){
  const cap=crypto.randomBytes(24).toString('hex');let origin,busy=false;
  const server=http.createServer(async(req,res)=>{
   const reply=(status,data,type='application/json; charset=utf-8',framed=false)=>{
@@ -107,12 +107,13 @@ function create(key='',runner=codex,probe=loggedIn,other=deepseek){
    }
    let data=fs.readFileSync(p);
    if(file==='halle.html')data=data.toString('utf8').replace('href="index.html"','href="打开工坊.html#1"');
-   if(file==='01_史料校译.html')data=data.toString('utf8').replace("connect-src 'none'","connect-src 'self'").replace('<head>','<head><meta name="local-assistant" content="yes">');
+   if(file==='01_史料校译.html')data=data.toString('utf8').replace("connect-src 'none'","connect-src 'self'").replace('<head>',cursive?'<head><meta name="local-cursive" content="yes">':'<head><meta name="local-assistant" content="yes">');
    if(file==='使用帮助.html')data=data.toString('utf8').replaceAll('href="手册/','href="https://rubyyii.github.io/Florian/手册/');
    if(file==='打开工坊.html')data=data.toString('utf8').replace('img-src data: blob:', 'img-src data: blob: https://books.google.com/googlebooks/images/poweredby.png').replace("connect-src https:","connect-src 'self' https:").replace('<head>','<head><meta name="local-assistant" content="yes">');
    return reply(200,data,file.endsWith('.css')?'text/css':file.endsWith('.js')?'text/javascript; charset=utf-8':'text/html; charset=utf-8',file===mapPage)
   }
-  if(req.method!=='POST'||req.headers.origin!==origin||req.headers['x-florian']!=='preview'||!['run','status','war-query'].includes(file))return reply(403,{error:'只接受本机工具的确认。'});
+  if(req.method!=='POST'||req.headers.origin!==origin||req.headers['x-florian']!=='preview'||!(cursive?['han-line']:['run','status','war-query']).includes(file))return reply(403,{error:'只接受本机工具的确认。'});
+  if(file==='han-line')return cursive(req,res,reply);
   if(file==='war-query')return require('./war-licensed.cjs')(req,res,reply);
   try{
    if(file==='status'){

@@ -1,6 +1,42 @@
 # 离线组件与资料
 
-这些依赖已经随下载包分发。终端使用者无需运行构建命令。
+以下离线组件随包分发，终端使用者无需运行构建命令。另行安装的草书模型见下节。
+
+## 本机草书组件
+
+「草书整列」的字格比较沿用随包的 PP-OCRv5，直接双击 HTML 即可使用。可选的 [BiMai 草书 OCR](https://huggingface.co/kinyeah/BiMai-Chaoshu-OCR) 与 [Ollama 模型页](https://ollama.com/kinyeah/bimai-chaoshu-ocr-v23) 所列模型单独安装。上游模型卡标记为 Apache-2.0。请按上游许可使用，程序目录不含其权重或 Ollama 运行时。
+
+Windows 另装 Node.js 22 或更新版本及 Ollama，首次安装模型需联网。已有对应模型的机器不用重新下载。需单独准备约 6.54 GB 模型存储空间，实际加载还要占内存或显存。安装命令为 `ollama pull kinyeah/bimai-chaoshu-ocr-v23:latest`。
+
+双击「启动草书整列版.cmd」从项目启动。程序只查询本机已有模型，固定调用上述名称和图像转录指令。使用独立回环端口、临时会话路径、同源请求和关闭云功能的 Ollama 子进程，退出启动窗口前用 Ctrl+C 停止。测试用 `node tools/cursive-local.cjs --no-open` 可仅打印本机临时入口，勿分享该网址。标签以后可能更新，复测应比对实际模型摘要。
+
+`node tests/han-lines.cjs` 检查连笔切分、对位、取消、无模型回退、离线浏览器、保存与异常数据保护。需要本地 Playwright 和浏览器。
+
+## 中文逐字检索资源
+
+程序在本机按需载入 `app/vendor/han-evidence.js` 和 `app/vendor/han-metric.js`，两者合计约 17.8 MB。来源与授权文本见 [han-evidence-notices.txt](app/vendor/han-evidence-notices.txt)，构建输入与 SHA-256 见 [han-evidence-sources.json](tools/han-evidence-sources.json)。
+
+- [Leon Si 的 character-evolution-dataset-1bit 0.2.1](https://github.com/leonsilicon/character-evolution-dataset-1bit)，MIT。只取 Z、L 类，保留 29,589 份篆形与 3,568 份隶形，分别覆盖 14,046、2,890 个码位。程序未考证各字形年代与归属。
+- [青柳衡山毛筆フォント草書](https://opentype.jp/kouzansousho.htm) 与 [Liu Jian Mao Cao](https://github.com/google/fonts/tree/main/ofl/liujianmaocao)，分别依原作者使用说明和 SIL OFL 1.1。按字符表取字体自带字样，二值化后共 13,906 份字样，覆盖 10,420 个码位。其中有日本书写习惯，只供参考。未附 TTF。
+- [chinese-poetry](https://github.com/chinese-poetry/chinese-poetry/tree/b8594f81a89752241442f2ce267d6f66f96704ee)，MIT。取《论语》《大学》《中庸》《孟子》《诗经》《楚辞》和全唐诗前十组的部分句段，按非汉字拆分。用 [OpenCC TSCharacters](https://github.com/BYVoid/OpenCC/blob/master/data/dictionary/TSCharacters.txt) 首项作检索键，Apache-2.0。该映射可能混同不同字，未改动页面读数。
+- `node tools/build-han-evidence.cjs 资料目录 dataset.bin 新文件.js` 用含 zstd 的 Node、Playwright、桌面 Chrome 生成二值模板及语料。输入名称见来源表。省略输出参数可比对随附文件。系统字体、浏览器版本可能影响字样栅格化。
+- `python tools/train-han-metric.py app/vendor/han-evidence.js 新向量.js 4800` 用 PyTorch 2.8.0+cu128、CUDA 与 NumPy 在本机训练 96 维对比学习编码器。仅输入上述二值模板，不含扫描页、题名、识别结果或核对稿。训练设备和浮点差异可能改变模型。替换模板后要一起重建向量并核对码位顺序、模板数及记录版本。训练程序只用于重建，阅读和检索不需要 Python 或显卡。
+- `node tests/han-study.cjs` 核对字样库指纹、检索、列边界、试读隔离与异常记录。字形和语料的第三方许可各自适用，未将实测扫描原件并入程序。
+
+
+
+## 其他离线组件
+
+### 01 中文增强识别
+
+点击「增强识别」或启动竖排自动分列识别后按需加载 [本机组件](app/vendor/han-model.js)（37,226,233 字节）。不用联网。首次解压须保留 app/vendor 下的模型和许可文件。
+
+- [PaddlePaddle PP-OCRv5_mobile_rec_onnx](https://huggingface.co/PaddlePaddle/PP-OCRv5_mobile_rec_onnx/tree/ed152b8b495f84de93cda5709d768548a9127622) 采用 [Apache License 2.0](app/vendor/han-pp-license.txt)。使用 inference.onnx 和 inference.yml 内的字表。未训练或修改权重。程序在本机对原图副本做纸墨反转、色阶归一和相邻字图重排，按输出帧的位置筛选汉字候选。
+- [PaddlePaddle PP-OCRv5_server_rec_onnx](https://huggingface.co/PaddlePaddle/PP-OCRv5_server_rec_onnx/tree/b70df217f4fd99d14f970bad092cebe7d74cc4d1) 采用 [Apache License 2.0](app/vendor/han-pp-license.txt)。精读复用快速版字典和运行库，在独立 Worker 内本机推理。未训练或修改权重。原始 ONNX 文件 SHA-256 为 `d9dc333c9c7b042c6dffb8e33d72b6f65c9c1d463d0a3c2f78174fea55e94752`，按字节分段封装为 `app/vendor/han-page-0.js` 和 `app/vendor/han-page-1.js`，共 112,721,188 字节。首段还包含同版 Microsoft ORT 脚本。[校验脚本](tools/build-han-page-model.cjs) 以 `node tools/build-han-page-model.cjs inference.onnx inference.yml` 验证，输出路径没有文件时可加 `--write` 创建两段。
+- [Microsoft ONNX Runtime Web 1.20.1](https://www.npmjs.com/package/onnxruntime-web/v/1.20.1) 采用 [MIT 许可](app/vendor/han-ort-license.txt)。附 [第三方声明](app/vendor/han-ort-notices.txt)。从 npm 原版 dist 选取 ort.wasm.min.js、ort-wasm-simd-threaded.mjs 和对应 wasm，去掉 JS 源映射链接，打包成本地脚本，运行时传入字节，在浏览器中单线程推理。需要支持 WebAssembly SIMD 的桌面浏览器。
+- [打包与校验脚本](tools/build-han-model.cjs) 固定输入摘要。开发者可用 `node tools/build-han-model.cjs 模型目录 运行库解压目录` 对照随附文件，第三参数可指定一个尚不存在的输出路径。组件 SHA-256 为 `b7470920d0b097465559dbc349cf708f24730bf6d5bc8ee73addce46ade16183`。公开文献的实测材料另存，不打入程序或模型。
+
+### 其他组件与资料
 
 | 组件 | 用途与改动 | 许可 |
 | --- | --- | --- |

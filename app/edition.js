@@ -281,6 +281,7 @@ const library=KnowledgePanel.bind({id:'kb-editor',ink:(...args)=>critical.varian
  }});
 function loadEditor(){
  const u=cur(),p=pg();$('label').value=p.label;critical.update(u);
+ $('hanProof').textContent='中文逐字校读'+(u.han?' · '+u.han.cells.length+' 格':'');
  for(const k of ['kind','line','text','zh','memo','doubt','decision','mark'])$(k).value=u[k];
  $('segments').replaceChildren(...p.units.map((v,i)=>button((i+1)+' '+v.kind+(v.mark?' '+v.mark:'')+(v.approved?' ✓':''),()=>go(index,i),i===slot?'active':'')));
  const sel=$('segments').querySelector('.active');$('segments').scrollLeft=sel.offsetLeft-$('segments').offsetLeft-12;
@@ -334,11 +335,11 @@ $('paper').onpointerup=op(async e=>{
  if(mode==='crop'){
   const v=C.unit($('cropKind').value,box);
   need(p.units.length<250,'每页已达 250 段');need(!p.units.some(x=>x.kind==='空白'),'请先将空白页改回正文');
-  if(p.units.length===1&&!u.witness&&!u.text&&!u.zh&&!u.memo&&!u.ocr.length&&!u.detail&&!u.fine&&!u.choice&&!u.wordLog?.length&&!u.greek?.length&&!u.doubt&&!u.mark&&!u.parent&&u.box.join(',')==='0,0,1,1'&&!u.checked&&!C.all(b).some(x=>x.u.parent===u.id))p.units=[];
+  if(p.units.length===1&&!u.witness&&!u.text&&!u.zh&&!u.memo&&!u.han&&!u.ocr.length&&!u.detail&&!u.fine&&!u.choice&&!u.wordLog?.length&&!u.greek?.length&&!u.doubt&&!u.mark&&!u.parent&&u.box.join(',')==='0,0,1,1'&&!u.checked&&!C.all(b).some(x=>x.u.parent===u.id))p.units=[];
   p.units.push(v);slot=p.units.length-1;C.log(b,v,'框选新段')
  }else{
-  if((u.ocr.length||u.detail||u.fine||u.choice||u.greek?.length)&&!confirm('重画将清除旧框 OCR 候选，原文和译文保留并转待核。'))return;
-  C.log(b,u,'改变取图范围',JSON.stringify(u.box));u.box=box;u.ocr=[];delete u.detail;delete u.fine;delete u.choice;delete u.greek;if(u.decision)C.log(b,u,'重画前结论',u.decision);u.decision='';C.reset(u);
+  if((u.ocr.length||u.detail||u.fine||u.choice||u.han||u.greek?.length)&&!confirm('重画将清除旧框 OCR 候选、逐字记录和本段字样，原文和译文保留并转待核。'))return;
+  C.log(b,u,'改变取图范围',JSON.stringify(u.box));u.box=box;u.ocr=[];delete u.detail;delete u.fine;delete u.choice;delete u.greek;delete u.han;if(u.decision)C.log(b,u,'重画前结论',u.decision);u.decision='';C.reset(u);
   for(const s of C.all(b))if(s.u.parent===u.id)C.reset(s.u,false)
  }
  touch();await go(index,slot);tell('框选已保存。可双读本段，或手工录入。')
@@ -423,13 +424,14 @@ on('arrange',()=>{
    r.append(node('span',(i+1)+'　'+q.kind+' '+q.text.slice(0,20)),button('↑',()=>move(-1)),button('↓',()=>move(1)),button('移除',()=>{
     need(p.units.length>1,'每页至少保留一个区域。可用“重画本段”调整边界。');
     need(!C.all(b).some(v=>v.u.parent===q.id),'此段仍被引用，先调整相关注释。');
-    if(!confirm('移除这个区域及其校译文字？原图仍会保留。'))return;
+    if(!confirm('移除这个区域及其校译文字、逐字记录和字样？原图仍会保留。'))return;
     C.log(b,q,'移除区域',q.text+'\n'+q.zh);p.units.splice(i,1);slot=Math.max(0,p.units.indexOf(u));touch();loadEditor();close()
    },'danger'));add(r)
   })
  };render()
 });
-on('open',()=>{
+on('open',()=>sourcePanel(location.hash==='#han'));
+function sourcePanel(forHan){
  need(!run,'请先停止识别');panel('打开资料');add(para('选一份 PDF，或一组按文件名排序的 PNG / JPG。也可以打开 .fedit 项目，或只读提取旧 .florian 中 01 的 PDF、印页、原文和译稿。'));
  const input=node('input');input.type='file';input.multiple=true;input.accept='.pdf,.png,.jpg,.jpeg,.fedit,.florian';input.id='sourceFiles';input.setAttribute('aria-label','选择资料');add(input);
  const take=async demo=>{
@@ -437,9 +439,10 @@ on('open',()=>{
   tell('正在本机读取和校验…');
   await wait(async()=>{const x=demo?await sample():await opened([...input.files]);await install(x)});
   close();tell('已打开 '+b.title+'，共 '+b.pages.length+' 张。原件不会自动上传。')
+  if(!demo&&forHan&&cur().kind!=='空白')$('hanProof').click()
  };
  add(row(button('打开所选',()=>take(false),'solid'),button('练习用书',()=>take(true))),para('打开新资料会替换当前工作区。未保存时请先取消并保存项目。旧项目中的书架等其他模块和核验状态不会导入。'))
-});
+}
 on('meta',()=>{
  panel('底本与术语');const t=field('书名',b.title),v=field('版本或来源',b.edition),g=field('一行一条，如 Freiheit=自由',b.terms,'area',20000);
  add(para('术语只作提示，提供给模型前会完整预览。修改术语或底本信息后，已有译文会转成待复核。'),
@@ -494,6 +497,7 @@ on('guide',()=>{
  panel('从一张扫描图开始');add(para('先在自拟练习里点原件下方的小字，再点“关联到”右侧的箭头。到图 02 查看续注和星号不一致的原注。'),
  node('h3','1　打开与定位'),para('用“打开资料”选择图片、PDF 或校译项目。点顶栏书名登记版本和术语。图序与原书印页分开，印页不明写“未标”。'),
  node('h3','2　转写与存疑'),para('可直接双读整页，也可先选正文、原注、异文等类型，再点“框选新段”拖框。首次框选会替换未录入的空框。若已有文字请重画本段，避免重复。注释和续注可关联其他页。展开“原始读数”比对。'),
+ node('h3','中文古籍、碑帖和书法'),para('先框一块同版式正文，点「中文逐字校读」。核对行列、繁简、拓片底色后识别。行草可手框，缺字填 □。人工字样、对照稿、OCR 和试读分存。保留字格后再保存项目。'),
  node('h3','重墨、希腊文与跨页脚注'),para('「重墨逐行」先看分行预览，勾回有用的残行。「希腊文」可在本段框选混排的词并对照不同读数。先在校读稿选中文字，才会出现局部替换按钮。「跨页合读」对照脚注原图、查找相邻页候选并保留页界。'),
  node('h3','3　翻译与复核'),para('完成原文核对后可以手译或试译。批量试译只选已核且没有译文的段落，每次最多八段，发送前查看完整内容。AI 复校仅能读文字。普通窗口可以复制任务、粘贴返回结果。没有自动外发。'),
  node('h3','4　保存与接续'),para('保存项目会下载一份含原件的 .fedit 文件。请自行保管，关闭前确认文件已经落盘。再次打开后可以接着识别或复核。请保留最初的 .florian 文件。'))
@@ -618,6 +622,12 @@ function ai(mode,many=false){
  add(row(button('检查并预览',()=>propose(t.value,'导入的候选'))),results)
 }
 on('translate',()=>ai('translate'));on('batch',()=>ai('translate',true));on('audit',()=>ai('audit'));
+on('hanProof',()=>{
+ need(b&&!busy&&!run,'请先结束当前识别或等待载入。');drawOff();
+ const v=active();need(v.u.kind!=='空白','请先选择有文字的段落。');
+ HanProof.open({openSource:()=>sourcePanel(true),book:b,...v,leaf:$('leaf'),sheet,active,touch,loadEditor,tell,download,save,base,
+  selection:[$('text').selectionStart,$('text').selectionEnd]})
+});
 const critical=CriticalUI.bind({$,on,op,library,contextRow,node,button,row,panel,close,add,para,tell,wait,book:()=>b,active,loadEditor,go,touch,download,
  ready(){need(!run&&!busy,'请先结束当前操作。');drawOff()},
  async render(p,box,radius,signal){
@@ -631,7 +641,9 @@ $('open').disabled=true;
  if(saved&&location.protocol==='file:'){
   first=false;const buf=Uint8Array.from(atob(saved.textContent.trim()),c=>c.charCodeAt(0));
   await install(await C.unpack(new Blob([buf])));saved.remove();
-  tell('本机试校样张。第 2 张有跨页续注和注号差异。编辑后请另存项目。')
+  if(cur().han)$('hanProof').click();else tell('本机试校样张。第 2 张有跨页续注和注号差异。编辑后请另存项目。')
+ }else if(location.hash==='#han'){
+  first=false;await install(await HanProof.practice());$('hanProof').click()
  }else await install(await sample())
 }catch(e){tell('初始材料未载入，仍可打开资料。'+e.message,true)}finally{$('open').disabled=false}})();
 })();

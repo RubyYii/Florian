@@ -1,0 +1,105 @@
+#hanDialog{width:min(1460px,97vw);max-width:100vw;height:min(950px,95dvh);max-height:100dvh;overflow:hidden;background:#fff;color:var(--ink);font:14px/1.55 "Segoe UI","Microsoft YaHei",sans-serif}
+#hanDialog[open]{display:flex;flex-direction:column}
+#hanDialog :is(button,input,select){font-size:13px;padding:5px 9px}
+#hanDialog button:hover:enabled{border-color:var(--pine)}
+#hanDialog label{display:inline-flex;align-items:center;gap:4px;font-size:13px;white-space:nowrap}
+#hanDialog input[type=checkbox]{accent-color:var(--pine)}
+#hanDialog input[type=number]{width:66px}
+#hanDialog input[size="2"]{width:56px;text-align:center;font-size:17px;line-height:1.4;padding:3px}
+#hanDialog textarea{margin:9px 0;font-size:14px;min-height:52px;padding:7px 9px}
+#hanDialog :is(.hp-head,.hp-foot,.hp-tools,.hp-bar,.hp-focus){display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+#hanDialog .hp-fill,#hp-status{flex:1;min-width:0}
+#hanDialog .hp-head{padding:10px 18px;border-bottom:1px solid var(--rule);gap:10px}
+#hanDialog h2{font:600 20px/1.4 "Songti SC","SimSun",serif;letter-spacing:1px}
+#hp-source{display:block;max-width:44vw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#hanDialog .hp-body{display:grid;grid-template-columns:minmax(0,1.38fr) minmax(430px,1fr);min-height:0;flex:1}
+#hanDialog .hp-left{display:flex;flex-direction:column;min-width:0;min-height:0;border-right:1px solid var(--rule);background:#f7f6f1}
+#hanDialog .hp-bar,#hanDialog .hp-left>.hp-tools{padding:8px 13px;gap:6px}
+#hanDialog .hp-bar{background:white}
+#hp-setup{padding:0 14px 9px;background:white}
+#hanDialog #hp-setup .hp-bar{padding:2px 0 6px}
+#hp-size,#hp-place{font-weight:600;font-size:13px;font-variant-numeric:tabular-nums}
+#hp-stage{background:#deded6;overflow:auto;min-height:100px;flex:1;border-block:1px solid #c6c8bb;overscroll-behavior:contain}
+#hp-paper{position:relative;margin:auto;box-shadow:0 3px 11px #29220e22}
+#hp-map{display:block;width:100%;height:auto;cursor:pointer}
+#hp-map.hp-drawing{touch-action:none;cursor:crosshair}
+#hp-mark{pointer-events:none;position:absolute;outline:2px solid #ad321a;background:#fdb02e33}
+#hp-list{display:flex;overflow:auto;padding:6px 12px;gap:5px;flex-shrink:0;position:relative}
+#hp-import{padding:4px 15px 12px}
+#hp-input{max-height:130px}
+#hanDialog .hp-right{overflow:auto;min-height:0;padding:0 18px 12px;overscroll-behavior:contain}
+#hanDialog .hp-block,#hanDialog .hp-focus{padding:12px 0;border-bottom:1px solid var(--rule)}
+#hanDialog .hp-block:last-child{border:0}
+#hanDialog .hp-focus{gap:14px}
+#hp-glyph{display:grid;place-items:center;width:110px;height:110px;border:1px solid #c5c5b5;padding:4px;background:#f6f5f0;overflow:hidden}
+#hp-glyph canvas{object-fit:contain;width:100%;height:100%;min-width:0;min-height:0}
+#hp-xy{font:12px Consolas,monospace;color:var(--muted)}
+#hanDialog #hp-pp{margin:6px 0 9px;gap:5px}
+#hanDialog #hp-pp button{font:19px SimSun,serif;color:var(--pine);padding:3px 7px}
+#hanDialog #hp-pp button:first-of-type{background:#e4f2eb;border-color:#92bca8}
+#hp-reads{font:16px/1.6 "SimSun",serif;margin:6px 0}
+#hp-peers{display:flex;gap:7px;flex-wrap:wrap;margin:7px 0}
+#hanDialog :is(#hp-peers,#hp-list) button{padding:4px 5px;display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:4px;border-radius:4px;justify-items:center}
+#hanDialog :is(#hp-peers,#hp-list) canvas{grid-column:1/3;width:52px;height:52px;object-fit:contain}
+#hanDialog #hp-list canvas{width:38px;height:38px}
+#hanDialog :is(#hp-peers,#hp-list) b{font:17px/1.25 "SimSun",serif}
+#hp-phrase{margin:6px 0;display:flex;flex-wrap:wrap;gap:1px}
+#hanDialog #hp-phrase button{color:var(--ink);font:19px/1.6 "SimSun",serif;background:transparent;border:1px solid transparent;padding:0 1px;border-radius:2px}
+#hanDialog #hp-phrase button.hp-try{color:#a04d23;text-decoration:underline;text-underline-offset:4px}
+#hanDialog #hp-phrase button.hp-current,#hanDialog #hp-list .hp-current{border-color:#b2462c;background:#fceada;color:#832f18}
+#hanDialog #hp-phrase button:hover{border-color:var(--pine)}
+#hanDialog #hp-choices button{color:var(--pine);font-size:14px;padding:2px 7px;margin:0 5px 5px 0;background:#f4faf6}
+#hp-clue,#hp-shapeNote{display:block}
+#hp-alt{flex:1;min-width:55px}
+#hp-send{display:block;margin-top:10px;color:var(--pine)}
+#hanDialog .hp-foot{padding:8px 15px;background:var(--ivory);border-top:1px solid var(--rule);font-size:12px}
+#hp-status{overflow-wrap:anywhere}
+@media(max-width:960px){
+ #hanDialog .hp-body{grid-template-columns:minmax(0,1fr) minmax(360px,1fr)}
+ #hanDialog .hp-right{padding-inline:12px}
+ #hanDialog .hp-bar,#hanDialog .hp-left>.hp-tools{padding:6px 8px}
+ #hanDialog :is(button,input,select){padding:4px 6px}
+ #hp-glyph{width:88px;height:88px}
+}
+@media(max-width:760px),(max-height:540px){
+ #hanDialog{width:100vw;height:100dvh;margin:0;border-radius:0}
+ #hanDialog .hp-body{display:block;overflow:auto}
+ #hanDialog .hp-left{border-right:0;border-bottom:1px solid var(--rule)}
+ #hanDialog .hp-right{overflow:visible}
+ #hp-stage{flex:none;height:31dvh}
+ #hanDialog .hp-head,#hanDialog .hp-foot{padding:7px 9px;gap:5px}
+ #hanDialog h2{font-size:17px}
+ #hp-source{max-width:38vw}
+ #hp-status{flex-basis:100%;max-height:4.7em;overflow:auto}
+}
+
+#hp-reads{display:flex;align-items:center;gap:5px;flex-wrap:wrap}
+#hanDialog #hp-reads button{font:15px "SimSun",serif;padding:3px 5px;color:var(--pine);background:#eff7f3}
+@media(max-width:510px){
+ #hanDialog .hp-head{display:grid;grid-template-columns:auto 1fr auto auto;align-items:center}
+ #hanDialog .hp-head>div:first-child{grid-column:1/-1;display:flex;gap:10px;align-items:center}
+ #hanDialog .hp-head>.hp-fill{display:none}
+ #hp-keep{grid-column:4}
+ #hp-cancel{grid-column:3}
+ #hp-source{max-width:50vw}
+ #hanDialog .hp-focus .hp-tools{gap:4px}
+}
+#hp-fontbar{margin-top:7px}
+#hp-templates{display:flex;flex-wrap:wrap;align-items:center;gap:4px}
+#hanDialog #hp-templates button{font-size:20px;line-height:1.25;padding:3px 6px;background:var(--ivory)}
+#hp-near{display:grid;gap:4px;margin:7px 0}
+#hanDialog .hp-examples{display:grid;grid-template-columns:1.3em repeat(5,minmax(0,1fr));gap:4px;align-items:center}
+#hanDialog .hp-examples button{padding:3px 1px;line-height:1.2;font-size:16px;display:flex;align-items:center;justify-content:center;gap:3px;background:var(--ivory)}
+#hanDialog .hp-examples canvas{display:block;width:min(56%,32px);height:auto}
+#hp-rank{margin:5px 0}
+#hp-why,#hp-lane,#hp-joint{overflow-wrap:anywhere}
+#hp-joint .hp-line-chars{display:flex;gap:3px;margin:7px 0;flex-wrap:wrap}
+#hanDialog #hp-joint .hp-line-chars button{padding:3px 6px;font:18px/1.35 SimSun,serif}
+#hanDialog #hp-joint .hp-line-chars button.hp-unconfirmed{border-bottom:2px dotted #bb6941;color:#974123}
+#hanDialog #hp-joint .hp-current{border-color:#b2462c;background:#fceada;color:#832f18}
+#hp-joint details{font-size:13px;line-height:1.6}
+#hp-joint .hp-line-options{display:flex;align-items:flex-start;gap:6px;overflow-x:auto;padding-block:6px}
+#hp-joint .hp-line-options>div{min-width:60px;flex:0 1 84px;text-align:center}
+#hp-joint canvas{max-width:100%;height:auto;display:block;margin:auto}
+#hp-joint details button{padding:4px;font-size:12px}
+@media(max-width:540px){#hanDialog .hp-examples button{flex-direction:column}}

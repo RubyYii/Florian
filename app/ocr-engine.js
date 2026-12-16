@@ -244,7 +244,7 @@
     }
     return results;
   }
-  async function run(canvas, {layout='auto',oneLine=false,lineGrid=false,glyphBoxes=false,top=0,mid=50,progress=()=>{},models=['deu_latf','fraktur'],signal}={}) {
+  async function run(canvas, {layout='auto',oneLine=false,lineGrid=false,singleGlyph=false,glyphBoxes=false,top=0,mid=50,progress=()=>{},models=['deu_latf','fraktur'],signal}={}) {
     if (signal?.aborted) throw stopped();
     if (active) throw Error('已有识别任务。请先停止或等待结束。');
     if (!Array.isArray(models) || !models.length || new Set(models).size !== models.length ||
@@ -252,6 +252,7 @@
     const regions = ScriptProof.sortZones(areas(canvas?.width,canvas?.height,layout,+top,+mid),models[0]);
     if(lineGrid&&layout==='auto')regions[0].psm='6';
     if(oneLine&&layout==='auto'&&!ScriptProof.vertical(models[0]))regions[0].psm='7';
+    if(singleGlyph&&layout==='auto')regions[0].psm='10';
     clearTimeout(idle);
     const job = active = {glyphBoxes:!!glyphBoxes};
     let timeout;
