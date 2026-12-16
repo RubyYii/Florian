@@ -12,7 +12,8 @@
  <div id="wr-review">
   <div class="wr-flex"><label>定位记录 <input type="search" id="wr-filter" maxlength="80" placeholder="编号、日期、地名等"></label>
   <button id="wr-current">当前步</button><button id="wr-all">全部候选</button>
-  <label><input type="checkbox" id="wr-conflict"> 只看分歧</label></div>
+  <label><input type="checkbox" id="wr-near"> 包括仅相关材料</label>
+  <label><input type="checkbox" id="wr-conflict"> 只看待核分歧</label></div>
   <div id="wr-status"></div><div id="wr-queue"></div>
   <div id="wr-compare"></div>
  </div>
@@ -29,7 +30,10 @@
   <label><input type="checkbox" id="wr-checked"> 已对照原件，出处可复核，摘文与原件一致</label>
   <p>未勾选的说明只作待核线索。长段、跨日或多处时刻请分别摘录，不要自行补全时间。</p>
   <button class="strong" id="wr-add">确认收录并比对</button>
-  <h3 id="wr-list-title"></h3><div id="wr-list"></div>
+  <h3 id="wr-list-title"></h3>
+  <div class="wr-flex"><label><input type="checkbox" id="wr-unlinked"> 仅看待定位材料</label>
+  <label>查找补录 <input id="wr-find-doc" type="search" maxlength="100" placeholder="摘记编号、出处或原文"></label></div>
+  <div id="wr-list"></div>
  </div>
  <div id="wr-online" hidden></div>
  <div id="wr-log" hidden>
@@ -63,7 +67,7 @@
   port?.postMessage({items});
  }
  function sync(){
-  const a=active(),n=result.matches.length;
+  const a=active(),n=result.matches.filter(c=>!c.related).length;
   $('wr-foot').textContent='候选 '+n+' 条 · 已校订 '+a.size+' 条'+($('wr-layer').checked?'':' · 正在看原版');
   $('war-review-open').textContent='自动校正'+(n?' · '+n:'');
   $('wr-location').textContent='地图停在　'+(Wargame.snapshot()||'载入中');
@@ -113,13 +117,15 @@
  }
  function compare(){
   const q=$('wr-filter').value.trim().toLowerCase(),only=$('wr-conflict').checked,container=$('wr-compare'),queue=$('wr-queue');
-  const groups=new Map();
+  const groups=new Map(),near=$('wr-near').checked;
   for(const c of result.matches){
+   if(c.related&&!near)continue;
    if(!groups.has(c.id))groups.set(c.id,[]);
    groups.get(c.id).push(c);
   }
   const current=active();
-  const significant=items=>items.some(c=>c.conflicts.length||['time','people'].some(k=>c.offers[k]&&current.get(c.id)?.[k]&&c.offers[k]!==current.get(c.id)[k].value))||['times','counts','dates'].some(k=>new Set(items.flatMap(c=>c[k])).size>1);
+  const significant=items=>E.significant(items,current.get(items[0]?.id));
+  const supplements=index.rows.filter(r=>r.supplement).length;
   const chosen=index.byId.get(q.toUpperCase());
   const list=index.rows.filter(r=>{
    if(only&&!significant(groups.get(r.id)||[]))return false;
@@ -127,30 +133,32 @@
    if(chosen)return r.id===chosen.id;
    return [r.id,r.d,r.place,...r.units,r.text].join(' ').toLowerCase().includes(q);
   });
-  $('wr-status').textContent=index.rows.length?docs.length+' 份材料或页　·　'+list.length+' 条相关记录　·　'+Array.from(groups.values()).filter(significant).length+' 组分歧'+(result.capped?'　已达比对上限，请拆分材料':''):'尚未获取地图目录，请检查版本并重新载入。';
+  $('wr-status').textContent=index.rows.length?docs.length+' 份材料或页　·　'+list.length+' 条记录　·　'+Array.from(groups.values()).filter(significant).length+' 组待核分歧　·　'+(index.rows.length-supplements)+' 日内 + '+supplements+' 旁证　·　仅相关 '+result.matches.filter(c=>c.related).length+' 条'+(result.capped?'　已达比对上限，请拆分材料':''):'尚未获取地图目录，请检查版本并重新载入。';
   queue.replaceChildren();container.replaceChildren();
   if(!list.length){
    focus='';
    container.append(el('h3',q||only?'没有符合筛选条件的记录':docs.length?'尚未找到同日同名记录':'等待对读材料'),
-    el('p','自动检查全部 '+index.rows.length+' 条日内记录。按记录编号，或同一日期与部队、地名匹配。未核页不会参与。可点当前步指定编号，再录入原文。'),
+    el('p','自动检查全部 '+index.rows.length+' 条记录，含旁证。按编号，或同日地名、番号、行动、时刻和原文匹配。未核页不会参与。可打开「包括仅相关材料」，或在「补充文献」中为待定位材料指定编号。'),
     btn('补充文献',()=>show('docs'),'strong'),btn('查公开来源',()=>show('online')));
    return;
   }
   const picker=el('select');picker.setAttribute('aria-label','选择对读记录');
   for(const r of list){
    const group=groups.get(r.id)||[];
-   picker.add(new Option((significant(group)?'分歧　':'')+r.d+'　'+r.id+'　'+(r.place||r.units[0]||r.t).slice(0,22)+'　('+group.length+')',r.id));
+   picker.add(new Option((significant(group)?'待核　':'')+(r.supplement?'旁证　':'')+r.d+'　'+r.id+'　'+(r.place||r.units[0]||r.t).slice(0,22)+'　('+group.length+')',r.id));
   }
   if(!list.some(r=>r.id===focus))focus=list[0].id;
   picker.value=focus;picker.id='wr-picker';
-  picker.onchange=()=>{focus=picker.value;detail(index.byId.get(focus),groups.get(focus)||[],significant(groups.get(focus)||[]))};
-  queue.append(picker,btn('在图上查看',()=>go(focus)),btn('补录此条',()=>newQuote(focus)));
+  const locate=btn('在图上查看',()=>go(focus));
+  picker.onchange=()=>{focus=picker.value;locate.textContent=index.byId.get(focus).supplement?'查看旁证':'在图上查看';detail(index.byId.get(focus),groups.get(focus)||[],significant(groups.get(focus)||[]))};
+  queue.append(picker,locate,btn('补录此条',()=>newQuote(focus)));
   picker.onchange();
  }
  function detail(r,items,conflict){
   const root=$('wr-compare'),a=active().get(r.id)||{},left=el('div',null,'wr-original'),right=el('div');
   root.replaceChildren();
-  left.append(el('h3','原载　'+r.id),el('b',r.d+'　'+r.t),el('p',[r.place,...r.units].filter(Boolean).join(' · ')),el('p',r.text));
+  left.append(el('h3',(r.supplement?'旁证　':'原载　')+r.id),el('b',r.d+'　'+r.t),el('p',[r.place,...r.units].filter(Boolean).join(' · ')),el('p',r.text));
+  if(r.supplement)left.append(el('p','此条仅供对读和并列注记，不纳入时序，不改动图线。','wr-limit'));
   if(r.count)left.append(el('b','算子人数栏　'+r.count));
   citation(left,[r.source,r.loc].filter(Boolean).join('　'),r.url);
   for(const e of Object.values(a)){
@@ -158,7 +166,7 @@
   }
   if(!items.length)right.append(el('h3','暂无匹配材料'),el('p','可指定本条编号补录。没有可靠依据的时间、人数、位置继续留空。'));
   if(conflict){
-   const summary=['存在分歧，请核对时制、地段和统计范围。'];
+   const summary=['所记内容有差异。请核对原文、事件范围和时制。'];
    for(const [key,label] of [['times','摘录钟点'],['counts','摘录人数']]){
     const values=Array.from(new Set(items.filter(c=>c.doc.type==='quote'&&!c.blocks.length).flatMap(c=>c[key])));
     if(values.length>1)summary.push(label+'　'+values.slice(0,7).join(' ／ ')+(values.length>7?' 等':''));
@@ -168,11 +176,12 @@
   const more=start=>{
    for(const c of items.slice(start,start+24)){
     const art=el('article'),d=c.doc;
-    art.append(el('h3',d.type==='lead'?'待核线索':'对读材料'),el('small',c.why),el('p',c.excerpt.slice(0,1800)+(c.excerpt.length>1800?'…':''),'wr-quote'));
+    art.append(el('h3',c.related?'相关材料 · 未确定为同一事件':d.type==='lead'?'待核线索':'对读材料'),el('small',c.why),el('p',c.excerpt.slice(0,1800)+(c.excerpt.length>1800?'…':''),'wr-quote'));
     citation(art,d.ref,d.url);
     const variants=[];
     for(const k of ['time','people'])if(c.offers[k]&&a[k]&&a[k].value!==c.offers[k])variants.push('与已采'+E.fields[k]+'不同');
-    if(c.conflicts.length||variants.length)art.append(el('p',[...c.conflicts,...variants].join(' · '),'wr-warning'));
+    if(c.times.length)art.append(el('small','检出原载钟点　'+c.times.join(' ／ ')+'　·　未换算时区'));
+    if(!c.related&&(c.conflicts.length||variants.length))art.append(el('p',[...c.conflicts,...variants].join(' · '),'wr-warning'));
     if(c.blocks.length)art.append(el('p',c.blocks.join(' · '),'wr-limit'));
     const actions=el('div',null,'wr-flex');
     for(const [field,v] of Object.entries(c.offers)){
@@ -193,7 +202,7 @@
   const box=el('div');box.id='wr-confirm';
   const previous=active().get(r.id)?.[field],version=revision;
   const summary=r.id+' · '+E.fields[field]+'　'+(previous?val(field,previous.value):raw(r,field))+' → '+val(field,value);
-  box.append(el('b',summary),el('p',field==='note'?'保留摘录并在地图标出有异说，不改时刻、人数和图形。':'采用后更新个人版，原图位置和原载步序保持不变。其他来源继续并列。'));
+  box.append(el('b',summary),el('p',field==='note'?'保留摘录并在记录上标出有异说，不改时刻、人数和图形。':'采用后更新个人版，原图位置和原载步序保持不变。其他来源继续并列。'));
   const label=el('label'),check=el('input');check.type='checkbox';label.append(check,field==='note'?'已核出处，同意并列':'已核原件，确属同一事件，时制和人数口径一致');
   const ok=btn('确认采用',()=>{
    if(!check.checked||revision!==version||!box.isConnected||!dlg.open)return;
@@ -235,20 +244,48 @@
   return true;
  }
  const lead=(item,name)=>({type:'lead',ref:([name,item.source,item.title].filter(Boolean).join(' · ')).slice(0,700),text:[item.title,item.year,item.detail].filter(Boolean).join('　').slice(0,2000),url:E.http(item.url)?item.url:'',target:''});
+ function targetEditor(item,d,i){
+  const current=revision;
+  const editor=el('div',null,'wr-flex'),label=el('label','底本编号 '),field=el('input'),info=el('p');
+  field.maxLength=24;field.value=d.target;field.placeholder='日内或旁证编号';label.append(field);
+  const save=btn('确认关联',()=>{
+   if(!editor.isConnected||current!==revision||state.docs[i]!==d)return;
+   const target=field.value.trim().toUpperCase();
+   if(!index.byId.has(target)||target===d.target)return;
+   const list=state.docs.slice();list[i]={...d,target};
+   if(!commit({docs:list}))return;
+   select(target);show('review');msg('已关联 '+target+'。仅更新补录材料的对读编号，未修改地图或采用校订。');
+  });
+  field.oninput=()=>{
+   const id=field.value.trim().toUpperCase(),r=index.byId.get(id);
+   save.disabled=!r||id===d.target;
+   info.textContent=r?[r.supplement?'旁证':'日内',r.d,r.t,r.text].join('　'):'请输入完整编号，核对原记录后再关联。';
+  };
+  field.oninput();editor.append(label,info,save,btn('取消',()=>editor.remove()));
+  item.querySelector('.wr-flex')?.remove();item.append(editor);field.focus();
+ }
  function materials(){
-  const list=$('wr-list');list.replaceChildren();$('wr-list-title').textContent='本项目补录 · '+state.docs.length+' 条';
+  const list=$('wr-list');list.replaceChildren();
+  const direct=new Set(result.matches.filter(c=>!c.related).map(c=>c.doc));
+  const only=$('wr-unlinked').checked,q=$('wr-find-doc').value.trim().toLowerCase();
+  const order=state.docs.map((d,i)=>i).filter(i=>{
+   const d=state.docs[i];
+   return (!only||!direct.has(d))&&(!q||[d.ref,d.text,d.target].some(v=>v.toLowerCase().includes(q)));
+  });
+  $('wr-list-title').textContent='本项目补录 · 显示 '+order.length+' / '+state.docs.length+' 条';
   function more(start){
-   for(let i=start;i>=Math.max(0,start-23);i--){
-    const d=state.docs[i],item=el('article');
+   for(let j=start;j>=Math.max(0,start-23);j--){
+    const i=order[j],d=state.docs[i],item=el('article');
     item.append(el('b',(d.type==='lead'?'待核线索':'原件摘录')+(d.target?' · '+d.target:'')),el('p',d.text.slice(0,540)+(d.text.length>540?'…':'')));
     citation(item,d.ref,d.url);
-    item.append(btn('另录引文',()=>newQuote(d.target,d.ref,d.url)),btn('移除',()=>{
+    if(!direct.has(d))item.append(el('small','待定位 · 尚无明确对应，未改动原文'));
+    item.append(btn(d.target?'改对读编号':'指定编号',()=>targetEditor(item,d,i)),btn('另录引文',()=>newQuote(d.target,d.ref,d.url)),btn('移除',()=>{
      if(confirm('从补录材料移除此条？历史校订保留采用时的摘录。')&&commit({docs:state.docs.filter((_,j)=>j!==i)}))materials();
     }));list.append(item);
    }
    if(start>=24){const b=btn('更早收录',()=>{b.remove();more(start-24)});list.append(b)}
   }
-  more(state.docs.length-1);
+  more(order.length-1);
  }
  $('wr-file').onchange=async e=>{
   const f=e.target.files[0];e.target.value='';if(!f)return;
@@ -276,19 +313,20 @@
   const d={ref:$('wr-ref').value.trim(),url:$('wr-url').value.trim(),text:$('wr-text').value.trim(),type:$('wr-checked').checked?'quote':'lead',target:$('wr-target').value.trim().toUpperCase()};
   if(!d.ref||!d.text)return msg('请填写出处和摘文，个人说明请标明来源。');
   if(d.url&&!E.http(d.url))return msg('仅接受不带口令的 HTTP 或 HTTPS 原页网址。');
-  if(d.target&&!index.byId.has(d.target))return msg('找不到这一日内编号。请在对读页查找或留空自动匹配。');
+  if(d.target&&!index.byId.has(d.target))return msg('找不到这个日内或旁证编号。请在对读页查找或留空自动匹配。');
   if(!add([d]))return;
   clearForm();select(d.target);show('review');
   const n=result.matches.filter(x=>x.doc===d).length;
-  msg('已收录并自动比对，本条匹配 '+n+' 条。'+(d.type==='lead'?'仅作线索。':'')+'未修改地图。');
+  msg('已收录。候选共 '+n+' 条，含仅相关材料。'+(d.type==='lead'?'仅作线索。':'')+'未修改地图。');
  };
  $('wr-bind').onclick=()=>{
   const id=index.byId.has(focus)?focus:idNow();
-  if(index.byId.has(id))$('wr-target').value=id;else msg('当前为合看视图，请先定位到一条日内记录。');
+  if(index.byId.has(id))$('wr-target').value=id;else msg('当前为合看视图，请先选择一条日内记录或旁证。');
  };
  $('wr-current').onclick=()=>{select(index.byId.has(idNow())?idNow():Wargame.snapshot().slice(0,10));compare()};
  $('wr-all').onclick=()=>{select('');compare()};
- $('wr-filter').oninput=$('wr-conflict').onchange=compare;
+ $('wr-filter').oninput=$('wr-conflict').onchange=$('wr-near').onchange=compare;
+ $('wr-unlinked').onchange=$('wr-find-doc').oninput=materials;
  $('wr-layer').onchange=()=>{post();sync()};
  $('wr-export').onclick=()=>saveJSON({version:1,decisions:state.log},'索姆河-个人校订记录.json');
  $('war-review-open').onclick=()=>open();
@@ -316,6 +354,7 @@
   return ()=>{
    port?.close();port=null;dlg.close();revision++;
    index=E.makeIndex([]);result={matches:[]};docs=[];state=next;focus='';
+   $('wr-unlinked').checked=$('wr-near').checked=false;$('wr-find-doc').value='';
    clearForm();select('');online.reset();$('wr-layer').checked=true;
    for(const id of ['wr-list','wr-compare','wr-history','wr-queue'])$(id).replaceChildren();
    sync();

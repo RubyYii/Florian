@@ -38,3 +38,58 @@ test('RIS is citation metadata, safe links only',()=>{
  const rows=E.ris('TY  - JOUR\nTI  - Synthetic item\nAU  - Author\nDO  - 10.9999/example\nUR  - javascript:bad\nER  -\nTY  - BOOK\nT1  - incomplete');
  assert.equal(rows.length,1);assert.equal(rows[0].url,'https://doi.org/10.9999/example');assert.equal(E.http('https://a:b@test.invalid/'),false);
 });
+test('French and German local times, dates, and typographical forms',()=>{
+ for(const [s,time] of [
+  ['13 septembre 1916 – 14 heures','14:00'],['9 h. 05 du soir','21:05'],['6h45 du matin','06:45'],
+  ['midi trente','12:30'],['trois heures et demie de l’après-midi','15:30'],
+  ['14 heures vingt-trois','14:23'],['7 Uhr 30 Min. nachm.','19:30'],['1 h 13 de l\'après-midi','13:13'],['minuit et quart','00:15'],['trois heures et demie du soir','15:30'],
+  ['dix heures dix','10:10'],['3 heures 3/4','03:45'],['7 h','07:00'],['14 heures 5 minutes','14:05'],
+  ['3 Uhr 30 nachm.','15:30'],['8.45 Uhr abends','20:45'],['5 Uhr 6 Min.','05:06'],
+  ['3.20 nachm.','15:20'],['um 18.45 Uhr','18:45'],['morgens 7 Uhr','07:00'],['halb acht abends','19:30'],
+  ['nachmittags 3½ Uhr','15:30'],['viertel vor zehn morgens','09:45'],['12 Uhr vormittags','00:00']
+ ]){const r=E.readings(s);assert.deepEqual(r.times,[time],s);assert(!r.uncertain,s)}
+ assert.deepEqual(E.dates('13 7bre [1916]'),['1916-09-13']);
+ assert.deepEqual(E.dates('16. November 1916 — 2 Uhr'),['1916-11-16']);
+ for(const bad of ['14 Uhr 60','24 h','25:12','1916','15.11.16','aus 1800 m','1:10000','pendant 3 heures','2.11.16, 1. fdl. Stell.','14h75','3 Uhr 123','16.11.16 Uhr'])assert.deepEqual(E.readings(bad).times,[],bad);
+ for(const unclear of ['vers 14 heures','de 14 à 15 heures','entre 9 et 10 heures','Nuit du 13 au 14 août','ordre reçu à 6 h','gegen 8 Uhr','Meldung um 3 Uhr 10','von 8 bis 10 Uhr','halb acht','nachts 1 Uhr','15 Uhr nachm.','bericht erhalten um 16 Uhr','bis 6 Uhr','暂读07:00'])assert(!read('T100 14 août 1916 '+unclear).offers.time,unclear);
+ assert.deepEqual(E.readings('14 h 15 et 16 h 20').times,['14:15','16:20']);
+});
+test('supplement comparison, no map changes, and paragraph boundaries',()=>{
+ const r={...row,id:'Z312',supplement:true};
+ const idx=E.makeIndex([r]);
+ const e=E.scan(idx,[doc('14 août 1916 14 heures 91 hommes',{target:'Z312'})]).matches[0];
+ assert.deepEqual(e.offers,{note:'已并列此条异说'});
+ assert(E.significant([e]));
+ const entry={at:'2026-12-16T00:00:00Z',id:r.id,base:E.fingerprint(r),field:'time',quote:e.excerpt,value:'14:00',ref:'例',url:''};
+ assert.equal(E.active(E.check({v:1,docs:[],log:[entry]}),idx).size,0);
+ assert(!E.scan(idx,[doc('14 août 1916\n第100团 14 heures')]).matches.length);
+});
+test('same date cannot turn a bare battalion, side or a report into a correction',()=>{
+ const r={...row,place:'甲村',units:['德军','第121团第2营'],text:'第121团第2营从甲村出发。',names:['甲村'],t:'09:30'};
+ const idx=E.makeIndex([r]),scan=s=>E.scan(idx,[doc('1916-08-14 '+s)]).matches;
+ for(const s of ['德军','第2营','第21团','第1团','无地名 12:15','甲村 18:00 文字前沿'])assert.deepEqual(scan(s),[],s);
+ const [weak]=scan('09:30 发动进攻');
+ assert(weak.related);assert.deepEqual(weak.offers,{});assert(!E.significant([weak]));
+ assert.equal(scan('第121团09:30 出发')[0].id,r.id);
+ assert.equal(scan('121e R.I. 9h30 attaque')[0].id,r.id);
+ assert.equal(scan('Infanterie-Regiment Nr. 121 um 9.30 Uhr Angriff')[0].id,r.id);
+});
+test('same names on different dates and non-equivalent localities remain separate',()=>{
+ const rs=[{...row,names:['萨伊'],place:'萨伊'},{...row,id:'T101',names:['萨伊塞勒'],place:'萨伊塞勒'},
+  {...row,id:'T102',names:['萨伊塞勒'],place:'萨伊塞勒',d:'1916-08-15'}];
+ const hit=E.scan(E.makeIndex(rs),[doc('14 août 1916 Saillisel 5 heures')]).matches;
+ assert.deepEqual(hit.map(x=>x.id),['T101']);
+});
+test('distinct evidence and record codes cannot transfer fields on reassignment',()=>{
+ const idx=E.makeIndex([row,{...row,id:'T101'}]);
+ const matches=E.scan(idx,[doc('T100 14 août 1916 14 heures 91 hommes',{target:'T101'})]).matches;
+ assert.deepEqual(matches.map(x=>x.id),['T101']);assert.deepEqual(matches[0].offers,{});
+ assert.deepEqual(E.readings('14 heures 91 hommes'),{times:['14:00'],counts:['91'],uncertain:false});
+});
+test('different echelons prompt scope review, without claiming incompatible units',()=>{
+ const v=read('T100 14 août 1916 第6师 04:00');
+ assert.deepEqual(v.conflicts,[]);assert(v.blocks.some(t=>t.includes('层级')));
+ assert(!read('T100 14 août 1916 第6师 05:10').offers.time);
+ assert(read('T100 14 août 1916 第101团 04:00').conflicts.some(t=>t.includes('同级')));
+ assert.deepEqual(E.readings('dans l’après-midi, à 3 heures').times,['15:00']);
+});
