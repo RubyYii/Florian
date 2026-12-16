@@ -93,3 +93,22 @@ test('different echelons prompt scope review, without claiming incompatible unit
  assert(read('T100 14 août 1916 第101团 04:00').conflicts.some(t=>t.includes('同级')));
  assert.deepEqual(E.readings('dans l’après-midi, à 3 heures').times,['15:00']);
 });
+test('a sketch can retrieve a unit or landmark without assigning a clock to the text',()=>{
+ const a={...row,text:'该团在村北教堂一带收到命令。',t:'20:00'};
+ const b={...a,id:'T101',text:'该团在村南。'};
+ const all=E.scan(E.makeIndex([b,a]),[doc('1916-08-14 第100团右页附图标记教堂，17:30')]).matches;
+ assert.equal(all[0].id,'T100');assert(all[0].why.includes('图文互参'));
+ assert(all.every(x=>x.related&&Object.keys(x.offers).length===0));
+ assert(!E.significant(all));
+});
+test('simultaneous but distinct actions and later situation reports are not direct comparisons',()=>{
+ const a={...row,text:'练习地附近开始轰击。',units:[],t:'10:00'};
+ const b={...row,text:'练习地附近的道路开始通行。',units:[],t:'时刻未载'};
+ for(const [r,s] of [[a,'练习地 10:00 侦察'],[b,'练习地 14:30 日终态势']]){
+  const got=E.scan(E.makeIndex([r]),[doc('1916-08-14 '+s)]).matches;
+  assert(got.every(c=>c.related&&!c.offers.time));assert(!E.significant(got));
+ }
+ const group={...row,text:'同日第19、第22营可能已撤回原线。',units:[],t:'08:00'};
+ const later=E.scan(E.makeIndex([group]),[doc('1916-08-14 21:15 第22营已回到出发壕。')]).matches;
+ assert.equal(later.length,1);assert(later[0].related);assert.deepEqual(later[0].offers,{});
+});

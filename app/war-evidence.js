@@ -111,7 +111,7 @@ globalThis.WarEvidence=(()=>{
  const actions=[
   ['进攻',/攻势|攻取|进攻|起攻|攻击|攻向|攻入|攻村|出击|突击|发动|出发|离开战壕|反攻|反击|attaqu|angriff/],
   ['占领',/推进至|推进到|占领|夺回|占有|获得|攻下|攻克|攻取|取得|攻占|占据|进入|进村|入村|控制|夺取|已占|收复|拿下|夺得|复占|parvenu|besetzt|genommen/],
-  ['退出',/撤|退回|退却|退至|后退|赶回|逐出|击退|repli|ruckzug/],
+  ['退出',/撤|回到出发壕|回到原线|退回|退却|退至|后退|赶回|逐出|击退|repli|ruckzug/],
   ['交接',/交接|接掌|接管|接防|换防|接替|接任|releve|ablos/],
   ['位置',/部署|位置|前沿|态势|防线|分布|分区|situation|stellung/],
   ['通报',/收到|据报|新消息|报告|汇报|来报|报称|电话|收报|获悉|接到|meldung|rapporte/],
@@ -120,9 +120,10 @@ globalThis.WarEvidence=(()=>{
   ['联络',/联络|接通|联系|会合|联结/],
   ['目标',/已到|达到|夺取|已占|占领|目标/],
   ['交战',/战斗|交战|受阻|反击|战壕/],
+  ['侦察',/侦察|探察|reconnaissance|erkundung/],
   ['休整',/宿营|驻地|休整|休息/]
  ];
- const isMap=/航片|航空照片|专题图|图签|题注|图题|片缘|部署图|略图|位置图|示意图|图幅|态势图/;
+ const isMap=/航片|航空照片|专题图|图签|题注|图题|片缘|部署图|略图|附图|位置图|示意图|图幅|态势图/;
  const labels=t=>actions.filter(([,re])=>re.test(t)).map(([name])=>name);
  const specific=u=>!/[营连]$/.test(u);
  const intersects=(a,b)=>a.filter(v=>b.includes(v));
@@ -174,6 +175,11 @@ globalThis.WarEvidence=(()=>{
    const unit=intersects(units,f.units),strong=unit.filter(specific);
    const events=intersects(act,f.acts),clock=intersects(time,f.time);
    const mismatch=map!==f.map;
+   // An adjacent sketch can describe the same unit without dating the action.
+   const acrossMedia=mismatch&&(
+    map&&strong.length&&/正文|略图|附图|右页|左页/.test(text)||
+    f.map&&name&&/部署|位置|地段/.test(text)&&/位置图|部署图/.test(f.body)
+   );
    const tokens=[...f.phrases].filter(t=>excerpt.has(t)&&!name?.includes(t)&&!cleanNames.some(n=>n.includes(t)));
    const rare=tokens.filter(t=>index.freq.get(t)<=8);
    const overlaps=rare.length>0||tokens.length>=2;
@@ -183,6 +189,8 @@ globalThis.WarEvidence=(()=>{
    if(clock.length)reason.push(clock[0]);
    if(events.length)reason.push(events[0]);
    if(rare.length)reason.push(rare[0]);
+   if(acrossMedia)reason.push('图文互参');
+
    const different=units.some(u=>specific(u)&&f.units.some(v=>v.replace(/^\d+/,'')===u.replace(/^\d+/,''))&&!f.units.includes(u))&&!strong.length;
    const noCommonEvent=act.length&&f.acts.length&&!events.length;
    const statsOnly=events.length===1&&['通报','位置','交战'].includes(events[0]);
@@ -198,17 +206,39 @@ globalThis.WarEvidence=(()=>{
    const timeContext=events.length&&!statsOnly&&(clock.length||nearby||phase||repeated);
    const support=strong.length||name||overlaps||timeContext||counter;
    if(!support||!reason.length)continue;
-   if(diffTime&&!nearby&&!events.length&&act.length&&!strong.length)continue;
+   if(diffTime&&!nearby&&!events.length&&act.length&&!strong.length&&!acrossMedia)continue;
    // A description of a line hours later does not date an earlier operation.
    if(snapshot&&diffTime&&!f.map&&!/前沿|态势|日终/.test(f.body))continue;
-   if(mismatch&&!strong.length&&!overlaps)continue;
+   if(mismatch&&!strong.length&&!overlaps&&!acrossMedia)continue;
    if(noCommonEvent&&!strong.length&&!overlaps&&!clock.length&&!name)continue;
-   const score=(name?6:0)+Math.min(strong.length,2)*5+(unit.length&&!strong.length?1:0)+
+   if(!clock.length&&phase)reason.push('时段相近');
+   const sequence=unit.length>=2&&overlaps;
+   const laterReport=unit.some(u=>u.endsWith('营'))&&events.includes('退出')&&
+    /撤|退回|回到出发壕/.test(text)&&/撤|退回|回到出发壕/.test(f.body);
+   if(!name&&!unit.length&&!overlaps&&phase&&!clock.length&&!nearby&&
+     units.length>1)continue;
+   const landmark=(acrossMedia||name)&&['教堂','墓地','采石场','铁路','车站','磨坊','十字路口','农场','公路'].find(k=>text.includes(k)&&f.body.includes(k));
+   if(landmark)reason.push(landmark);
+   const rawScore=(name?6:0)+Math.min(strong.length,2)*5+(unit.length&&!strong.length?1:0)+
     Math.min(2,events.length)*2+Math.min(2,rare.length)*2+Math.min(tokens.length,4)+
     (clock.length?5:nearby?3:phase?3:0)-(noCommonEvent?1:0)-(mismatch?4:0)-(different&&!clock.length&&!name?1:0)-(diffTime&&!nearby&&events.length?2:0)+
     (repeated?3:0)+(counter?1:0);
+   const score=acrossMedia||laterReport||sequence?Math.max(4,rawScore)+(landmark?4:0):rawScore+(landmark?2:0);
    if(score<4)continue;
-   const primary=!!(name||strong.length)&&!different&&!(diffTime&&!nearby&&act.length&&!strong.length)&&!mismatch&&!noCommonEvent&&
+   // Distinguish the action itself from subsequent situation reports, reactions
+   // and statements of control. Co-location alone does not establish identity.
+   const opposed=/反击|遭袭|受攻击|被迫后撤/.test(text)!==/反击|遭袭|受攻击|被迫后撤/.test(f.body);
+   const inBody=name&&aliases.reduce((t,[key])=>key!==name&&key.includes(name)?t.split(key).join(' '):t,f.body).includes(name);
+   const distinctContext=!!(act.length&&!f.acts.length&&!clock.length||
+    snapshot&&!f.map&&!/前沿|态势|日终/.test(f.body)||
+    !strong.length&&!clock.length&&(opposed||name&&!inBody&&act.length&&f.acts.length||
+     /稍后才|此为收令|该时刻为|该钟点为/.test(f.body))||
+    !strong.length&&!overlaps&&(
+     /前一日|前日取得|发报时|战报|另有一次|又有一次/.test(text+' '+f.body)&&!clock.length||
+     /侦察|炮击|轰击/.test(text+' '+f.body)&&!events.length
+    )
+   );
+   const primary=!distinctContext&&!acrossMedia&&!(laterReport&&diffTime)&&!!(name||strong.length)&&!different&&!(diffTime&&!nearby&&act.length&&!strong.length)&&!mismatch&&!noCommonEvent&&
      !!(clock.length||strong.length&&name||events.length&&!statsOnly&&(!diffTime||overlaps)||overlaps||(!act.length&&!map&&(!f.acts.length||day.length===1)));
    ranked.push({id:r.id,why:'同日 · '+reason.join(' · '),score,related:!primary});
   }
