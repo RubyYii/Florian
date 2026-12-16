@@ -89,3 +89,18 @@ app/river-sides.js 列出四渡赤水纪念馆、人民网党史频道、中国�
 [逐条书目与定位](示例/索姆河1916/记录与出处.csv)记录原页、图题、转录、书目与外链。[战线时间依据](示例/索姆河1916/图线时间核对.csv)保留图题时刻、交接上限和跨日合图的区分。[逐日查核](示例/索姆河1916/逐日三方补查.html)区分目录与实际取得的图文。研究图线由本项目参照各来源可辨部分转录、对齐。德军团史、法军战史整理及报刊与战时原图分列，不代表各馆审定。
 
 军师日览的番号字位参照 Jean Michel Martin 的 [Carto1418](https://www.carto1418.fr/presentation.php) 及其[资料说明](https://www.carto1418.fr/Sources.html)，可查[逐日编号与出处](示例/索姆河1916/后世概图番号索引.csv)。未收录馆藏 PDF、网页镜像或第三方图版。影片由本项目的文字与矢量地图生成。所列资料的权利由原权利人保留。
+
+### 现代地形参考层
+
+高程来自法国 IGN 的 [BD ALTI®](https://www.data.gouv.fr/datasets/bd-alti-r-1)，按 [Licence Ouverte 2.0](https://www.etalab.gouv.fr/licence-ouverte-open-licence/) 使用。2026-12-16 取得的原始数据包为 Lambert-93 / IGN69，25 米 ASC 网格。版次与目录如下。
+
+| 地区 | IGN 数据包 |
+| --- | --- |
+| Somme | [D080 · 2020-09-04](https://data.geopf.fr/telechargement/resource/BDALTI/BDALTIV2_2-0_25M_ASC_LAMB93-IGN69_D080_2020-09-04) |
+| Pas-de-Calais | [D062 · 2021-09-20](https://data.geopf.fr/telechargement/resource/BDALTI/BDALTIV2_2-0_25M_ASC_LAMB93-IGN69_D062_2021-09-20) |
+| Aisne | [D002 · 2020-09-04](https://data.geopf.fr/telechargement/resource/BDALTI/BDALTIV2_2-0_25M_ASC_LAMB93-IGN69_D002_2020-09-04) |
+| Nord | [D059 · 2021-09-20](https://data.geopf.fr/telechargement/resource/BDALTI/BDALTIV2_2-0_25M_ASC_LAMB93-IGN69_D059_2021-09-20) |
+
+[重建脚本](tools/build-somme-relief.py)记录 55 组地名及法国政府[行政区划接口](https://geo.api.gouv.fr/decoupage-administratif/communes)市政厅坐标（2026-12-16，80 和 62 两省）。按 IGN [Lambert-93 投影参数](https://geodesie.ign.fr/files/geodesie/2024-11/representations-planes_v3-0.pdf#page=26)变换后，对齐 R44 图面。首轮仿射拟合位置差超过 1 千米的莫库尔和方丹莱卡皮不参与再拟合。筛选后 53 点逐一留出，位置差均方根约 213 米，最大约 585 米。这是地名匹配误差的内部检查，未独立验证战线和高程精度。
+
+将 5 × 5 个高程样点求均值、平滑，再以双线性插值重采样到图面网格，间距约 148 米。高程取整到米，缺值保留为透明。底色和 20 米等高线均由此网格生成。现代地形只供对照，未更改 1916 年图上水系、战线和番号位置。

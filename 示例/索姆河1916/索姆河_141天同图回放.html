@@ -2,7 +2,7 @@
 <html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>索姆河战役 · 141 天同图回放</title>
 <meta name="referrer" content="no-referrer">
-<link rel="stylesheet" href="../../app/somme/map.css?v=hex1">
+<link rel="stylesheet" href="../../app/somme/map.css?v=relief1">
 <body>
 <header>
  <div class="brand"><strong>索姆河战役</strong><span class="en">SOMME　1916</span><i></i><span class="sub">逐日史料地图</span></div>
@@ -17,14 +17,21 @@
    <div class="tools"><button data-act="prevline" title="在当前图上比较前一有图线日期的图线">叠前次图线</button><button data-act="pin" title="固定本步或当天图线，再切换日期">固定图线</button><button data-act="layers">图层</button></div>
  </div>
  <div id="canvas">
-   <svg id="map" xmlns="http://www.w3.org/2000/svg" role="group" aria-label="同一坐标底图上的索姆河战役逐日记录"><defs></defs><g id="hex-grid" aria-hidden="true"></g><g id="ground"></g><g id="compare"></g><g id="features"></g><g id="places"></g><g id="callouts"></g></svg>
+   <canvas id="relief-surface" hidden aria-hidden="true"></canvas>
+   <svg id="map" xmlns="http://www.w3.org/2000/svg" role="group" aria-label="同一坐标底图上的索姆河战役逐日记录"><defs></defs><g id="hex-grid" aria-hidden="true"></g><g id="height-labels" aria-hidden="true"></g><g id="ground"></g><g id="compare"></g><g id="features"></g><g id="places"></g><g id="callouts"></g></svg>
    <div id="status"></div><div id="pininfo" hidden></div>
    <div class="compass">北 ↑</div>
    <div id="zoom"><button data-act="zin" aria-label="放大">＋</button><button data-act="zout" aria-label="缩小">−</button><button data-act="all">全图</button><button data-act="focus">聚焦</button><button data-act="auto" title="每次换步时移动视野，同一坐标不变">跟随</button></div>
    <div id="mapnote"></div>
    <div id="layers" hidden></div>
  </div>
- <div class="legend"><button class="hex-key" data-act="hexhelp"><i></i>算子读法</button><span><i class="lg line"></i>史料图线</span><span><i class="lg pos"></i>阵位／壕段参照</span><span><i class="lg mark"></i>日记点或图符</span><span><i class="lg area"></i>仅地段</span><span><i class="lg label">师</i>番号字位</span><span><i class="lg arrow">⟶</i>原图方向</span></div>
+ <div class="legend">
+  <div id="relief-tools" hidden role="group" aria-label="现代地形图层">
+   <label><input type="checkbox" id="show-relief" data-relief="color" checked>地形</label>
+   <button id="relief-key" data-act="relief-info" title="现代地面高程（米） · 查看数据与配准说明" aria-label="现代高程色标、数据来源和配准误差">现代高程 <small>低</small><i></i><small>高</small></button>
+   <label><input type="checkbox" id="show-contours" data-relief="lines">等高线 <small>20 m</small></label>
+  </div>
+  <button class="hex-key" data-act="hexhelp"><i></i>算子读法</button><span><i class="lg line"></i>史料图线</span><span><i class="lg pos"></i>阵位／壕段参照</span><span><i class="lg mark"></i>日记点或图符</span><span><i class="lg area"></i>仅地段</span><span><i class="lg label">师</i>番号字位</span><span><i class="lg arrow">⟶</i>原图方向</span></div>
 </section>
 <aside>
  <div id="datehead">
@@ -52,9 +59,11 @@
 <dialog id="modal"><div class="modalhead"><h2 id="mtitle"></h2><button data-act="close">关闭 ×</button></div><div id="mbody"></div></dialog>
 <div id="toast" hidden></div>
 <script src="data.js"></script>
-<script src="../../app/somme/map.js?v=hex1"></script>
+<script src="../../app/somme/map.js?v=relief1"></script>
 <script src="../../app/somme/atlas.js"></script>
 <script src="../../app/somme/hex.js?v=hex1"></script>
 <script src="../../app/somme/series.js"></script>
+<script src="elevation.js?v=1"></script>
+<script src="../../app/somme/relief.js?v=1"></script>
 <script src="../../app/somme/start.js"></script>
 </body></html>

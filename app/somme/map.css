@@ -126,3 +126,43 @@ body:not(.hex-on) #hex-options{visibility:hidden}
  .board-switch,#hex-options{font-size:.73rem}
  body:not(.film) .tools button{padding:.2em .32em;font-size:.7rem}
 }
+
+#relief-surface{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#layers{max-height:calc(100% - 1.6rem);overflow:auto;overscroll-behavior:contain}
+#map{position:relative}
+#height-labels text{text-anchor:middle;dominant-baseline:middle;fill:#62401f;stroke:#fcf6e9;stroke-width:3px;paint-order:stroke;stroke-linejoin:round;font:bold 11px Arial,sans-serif}
+.show-height #hex-grid path{stroke:#675f48}
+.show-height #hex-grid text{fill:#524931;paint-order:stroke;stroke:#f6f0d9aa;stroke-width:2px;stroke-linejoin:round}
+.show-height #ground path{stroke:#5a94ae}
+.show-height #ground text{fill:#286079}
+.show-height #places text{stroke:#fff9eb;stroke-width:2.9px}
+.show-height .hex-lead:not(.secondary){opacity:.85}
+.show-height #mapnote,.show-height .compass{background:#fffdf4f5}
+#chart{container-type:inline-size}
+body:not(.film) .legend{padding:.35rem .5rem;gap:.36em 1em}
+#relief-tools,#relief-key,#relief-tools label,.height-ticks{display:flex;align-items:center}
+#relief-tools{gap:.7em;color:#263e32;font-size:max(12px,.86rem);padding-right:1em;border-right:1px solid #c4cdc4}
+#relief-tools label{gap:.32em;white-space:nowrap;cursor:pointer;min-height:2em}
+#relief-tools input{margin:0;width:1.12em;height:1.12em;min-height:0;accent-color:#1e5746}
+#relief-tools small{font-size:.92em}
+#relief-key{border:1px solid #d7d6c7;background:#faf8ef;gap:.4em;padding:.22em .54em}
+#relief-key i{width:5.3em;height:.84em;display:block;border-radius:1px;border:1px solid #77664842}
+#relief-key:hover{border-color:#567463}
+#relief-key.muted i{opacity:.38}
+.height-scale{width:100%;height:1.45rem;border-radius:3px}
+.height-ticks{justify-content:space-between;color:#5b5444;font-size:.9rem}
+@container (max-width:930px){
+ body:not(.film) .legend{gap:.3em .75em;font-size:.77rem}
+ #relief-tools{font-size:12px;gap:.5em;padding-right:.5em}
+ #relief-key i{width:4.4em}
+}
+@container (max-width:805px){
+ #relief-tools{flex:1 0 100%;justify-content:center;border:0;padding-right:0;gap:1em}
+ body:not(.film) .legend{gap:.42em .85em;padding:.28rem}
+}
+@container (max-width:400px){
+ #relief-tools{gap:.6em;font-size:11.5px}
+ body:not(.film) .legend{font-size:.71rem}
+ #relief-key{gap:.26em;padding:.2em .35em}
+ #relief-key i{width:3.65em}
+}

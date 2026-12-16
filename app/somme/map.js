@@ -37,6 +37,7 @@ function draw(){
  if(!W||!H)return;
  if(follow){if(film&&visible().every(k=>R[k].features.every(f=>f.mode==='area')))cam=null;else focus()}
  scale=cam?.s||homeScale();cx=cam?.x??(isAtlas()?610:552);cy=cam?.y??(isAtlas()?635:672);
+ if(typeof SommeRelief!=='undefined')SommeRelief.paint();
  const mobile=W<540,font=mobile?10.5:minmax(W/73,12,17);
  const fs=visible().flatMap(k=>geom(R[k])).filter(f=>!isAtlas()||!['object','area'].includes(f.mode)), refs=pins?pins.ids.flatMap(k=>R[k].features.filter(f=>f.mode==='line')):[];
  let ground='',prev='',front='',places='',notes='',leaders='',symbols='',overlap=[],declared=[],leadersOut=[],outside=0;
@@ -142,6 +143,7 @@ function draw(){
      places+=`<g><circle cx="${x}" cy="${y}" r="${on?1.8:2.2}" fill="#8d8c7e"/><text x="${b[0]}" y="${b[1]+size}" fill="${on?'#263b34':'#777b70'}" font-size="${size}" stroke="#faf9f1" stroke-width="2.4" paint-order="stroke" font-weight="${on?700:400}">${esc(name)}</text></g>`;
    }
  }
+ if(typeof SommeRelief!=='undefined')SommeRelief.annotate(fs.concat(refs),overlap);
  $('map').setAttribute('viewBox',`0 0 ${W} ${H}`);
  $('ground').innerHTML=ground;$('compare').innerHTML=prev;$('features').innerHTML=front;$('places').innerHTML=places;$('callouts').innerHTML=leaders+symbols+notes+secondary.out;
  let mark=fs.some(f=>f.mark==='日记阵线点'),isDay=step<0&&hour<0, noLine=!D[day].lines.length;
@@ -328,6 +330,7 @@ function action(a){
   case 'board':case 'paper':HexBoard.switchTo(a==='board');break;
   case 'roster':HexBoard.roster();break;
   case 'hexhelp':HexBoard.help();break;
+  case 'relief-info':SommeRelief.info();break;
   case 'people':HexBoard.people();break;
   case 'checks':checks();break;
   case 'atlas':leaveSeries(false);$('run').value='atlas';follow=false;cam=null;jump(day);break;
@@ -360,7 +363,7 @@ function action(a){
  }
 }
 $('layers').innerHTML=labels.map((l,i)=>`<label><input type="checkbox" checked data-layer="${i}">${l}</label>`).join('')+'<button data-act="layers">收起</button>';
-$('layers').onchange=e=>{enabled[+e.target.dataset.layer]=e.target.checked;draw()};
+$('layers').onchange=e=>{if(e.target.dataset.layer==null)return;enabled[+e.target.dataset.layer]=e.target.checked;draw()};
 $('days').innerHTML=D.map((d,i)=>`<button data-day="${i}" class="${d.lines.length?'l':d.grids.length?'g':''}" title="${d.d} · ${d.lines.length?'有局部图线':d.grids.length?'仅阵线点':'缺图线'} · ${d.ids.length} 条" aria-label="${d.d}"></button>`).join('');
 $('months').innerHTML=D.map((d,i)=>d.d.endsWith('-01')?`<span style="left:${100*i/141}%">${Number(d.d.slice(5,7))} 月</span>`:d.d.endsWith('-15')&&i<129?`<span class="minor" style="left:${100*i/141}%">15</span>`:'').join('')+'<span>11 月 18 日</span>';
 $('headline').textContent='141 天　·　'+Z.stats.lineDays+' 天登记图线 · '+Z.stats.jointOnly.length+' 天仅合图';
