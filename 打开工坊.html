@@ -1,16 +1,51 @@
 <!doctype html>
 <html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' file: blob: 'wasm-unsafe-eval'; worker-src blob:; style-src 'self' file: 'unsafe-inline'; img-src data: blob:; font-src data: blob:; connect-src https://zh.wikipedia.org https://en.wikipedia.org https://de.wikipedia.org https://hu.wikipedia.org; frame-src 'self' file:; object-src 'none'; base-uri 'none'; form-action 'none'">
-<title>史料工坊</title><link rel="stylesheet" href="app/workbench.css?v=integrated1"><link rel="stylesheet" href="app/review.css"><link rel="stylesheet" href="app/book-check.css"><link rel="stylesheet" href="app/book-queue.css"><link rel="stylesheet" href="app/vendor/glyph-faces.css"><link rel="stylesheet" href="app/glyphs.css"><link rel="stylesheet" href="app/ink.css"><link rel="stylesheet" href="app/notes.css"><link rel="stylesheet" href="app/script-proof.css"><style>#mapDesk[open]>summary{margin-bottom:12px}#mapDesk>summary{line-height:1.7}.historyIntro{margin-bottom:15px}.historyIntro p{font-size:15px}#m3-mapgate{padding:8px 12px;background:#f3f1e9}#m3-basis{display:block;width:100%}#ifNotes{margin-bottom:14px}#formation,#sources,#ifNotes,#mapDesk{padding:12px 16px;margin:0 0 12px;border:1px solid #c3d5c8;border-radius:6px}#board{background:#eff4ec;padding:16px;margin-top:10px}#ranks{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;padding:16px 0;background:repeating-linear-gradient(0deg,transparent 0 35px,#617f6614 35px 36px)}#ranks button{padding:7px;text-align:center;border:1px solid #b7cabd;border-radius:5px;background:#fffdf6;color:#1f4b41;transition:background .3s,color .3s}#ranks .emphasis{background:#315655;color:white;box-shadow:inset 0 -4px #d5ab58}#chart{display:block;width:100%;height:auto}#alphabet{padding:8px 12px;border-left:3px solid #bb813c;background:#faf6ec;margin-top:10px}#scriptSources{padding:8px 0;font-size:14px}#transcriptBoard .letters{display:grid;grid-template-columns:repeat(auto-fit,minmax(58px,1fr));gap:5px}#transcriptBoard button{padding:4px;display:block;width:100%}#transcriptBoard button span{display:block;font:30px Historical,serif;color:#28231d}#transcriptBoard .modes{margin:8px 0}#transcriptBoard small{font-size:14px}#transcriptBoard button:hover{background:#fae3c4}#ranks button:first-child{border:2px solid #a34021;color:#993724}#ranks button.emphasis:first-child{background:#993724;color:white}#ranks button:nth-child(1),#ranks button:nth-child(5),#ranks button:nth-child(6){grid-column:2}#ranks button:nth-child(2){grid-column:1}#ranks b{display:block}#ranks small{color:inherit;opacity:.95}#ranks button{display:block;width:100%;font-size:1rem;line-height:1.55}#ranks button:hover{outline:2px solid #998050}#people{display:grid;gap:5px;padding:12px;margin-bottom:9px;border:1px solid #b1c7ba;background:#fffdf6;font-size:14px}#people button{text-align:left;justify-content:flex-start}#people a{font-size:13px}#act{font-weight:bold}#background{margin-top:16px}#compare{max-height:55vh;overflow:auto}#compare h4{margin:12px 0}.bgGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(260px,100%),1fr));gap:10px}.bgGrid a{font-size:.88em;display:inline-block;margin:8px 0}#st-fields,#bg-fields{grid-template-columns:repeat(auto-fit,minmax(min(190px,100%),1fr))}#st-fields label label{display:inline-flex!important}#h-cards,#webHits{max-height:62vh;overflow:auto}#h-cards .sourcepaper{margin-top:12px}#h-filter{max-width:100%}#h-url{width:100%}#m1-variants{background:#fcf2db;padding:12px;margin-top:8px}#m1-log,#m1-first{white-space:pre-wrap;max-height:24em;overflow:auto}.readspread.dual .transcripts>div:first-child,.readspread.dual #m1-original>:not(#m1-paper){display:none!important}.readspread.dual #m1-tr{min-height:54vh;line-height:2}.readspread.dual #m1-original{padding:0}.dual .transcripts{position:sticky;top:86px}#sources .paramGrid{grid-template-columns:repeat(auto-fit,minmax(min(190px,100%),1fr))}#m3-atlas{scroll-margin-top:80px}</style><link rel="stylesheet" href="app/wargame.css"></head>
+<title>史料工坊</title><link rel="stylesheet" href="app/knowledge.css"><link rel="stylesheet" href="app/workbench.css?v=integrated1"><link rel="stylesheet" href="app/review.css"><link rel="stylesheet" href="app/book-check.css"><link rel="stylesheet" href="app/book-queue.css"><link rel="stylesheet" href="app/vendor/glyph-faces.css"><link rel="stylesheet" href="app/glyphs.css"><link rel="stylesheet" href="app/ink.css"><link rel="stylesheet" href="app/notes.css"><link rel="stylesheet" href="app/script-proof.css"><style>#mapDesk[open]>summary{margin-bottom:12px}#mapDesk>summary{line-height:1.7}.historyIntro{margin-bottom:15px}.historyIntro p{font-size:15px}#m3-mapgate{padding:8px 12px;background:#f3f1e9}#m3-basis{display:block;width:100%}#ifNotes{margin-bottom:14px}#formation,#sources,#ifNotes,#mapDesk{padding:12px 16px;margin:0 0 12px;border:1px solid #c3d5c8;border-radius:6px}#board{background:#eff4ec;padding:16px;margin-top:10px}#ranks{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;padding:16px 0;background:repeating-linear-gradient(0deg,transparent 0 35px,#617f6614 35px 36px)}#ranks button{padding:7px;text-align:center;border:1px solid #b7cabd;border-radius:5px;background:#fffdf6;color:#1f4b41;transition:background .3s,color .3s}#ranks .emphasis{background:#315655;color:white;box-shadow:inset 0 -4px #d5ab58}#chart{display:block;width:100%;height:auto}#alphabet{padding:8px 12px;border-left:3px solid #bb813c;background:#faf6ec;margin-top:10px}#scriptSources{padding:8px 0;font-size:14px}#transcriptBoard .letters{display:grid;grid-template-columns:repeat(auto-fit,minmax(58px,1fr));gap:5px}#transcriptBoard button{padding:4px;display:block;width:100%}#transcriptBoard button span{display:block;font:30px Historical,serif;color:#28231d}#transcriptBoard .modes{margin:8px 0}#transcriptBoard small{font-size:14px}#transcriptBoard button:hover{background:#fae3c4}#ranks button:first-child{border:2px solid #a34021;color:#993724}#ranks button.emphasis:first-child{background:#993724;color:white}#ranks button:nth-child(1),#ranks button:nth-child(5),#ranks button:nth-child(6){grid-column:2}#ranks button:nth-child(2){grid-column:1}#ranks b{display:block}#ranks small{color:inherit;opacity:.95}#ranks button{display:block;width:100%;font-size:1rem;line-height:1.55}#ranks button:hover{outline:2px solid #998050}#people{display:grid;gap:5px;padding:12px;margin-bottom:9px;border:1px solid #b1c7ba;background:#fffdf6;font-size:14px}#people button{text-align:left;justify-content:flex-start}#people a{font-size:13px}#act{font-weight:bold}#background{margin-top:16px}#compare{max-height:55vh;overflow:auto}#compare h4{margin:12px 0}.bgGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(260px,100%),1fr));gap:10px}.bgGrid a{font-size:.88em;display:inline-block;margin:8px 0}#st-fields,#bg-fields{grid-template-columns:repeat(auto-fit,minmax(min(190px,100%),1fr))}#st-fields label label{display:inline-flex!important}#h-cards,#webHits{max-height:62vh;overflow:auto}#h-cards .sourcepaper{margin-top:12px}#h-filter{max-width:100%}#h-url{width:100%}#m1-variants{background:#fcf2db;padding:12px;margin-top:8px}#m1-log,#m1-first{white-space:pre-wrap;max-height:24em;overflow:auto}.readspread.dual .transcripts>div:first-child,.readspread.dual #m1-original>:not(#m1-paper){display:none!important}.readspread.dual #m1-tr{min-height:54vh;line-height:2}.readspread.dual #m1-original{padding:0}.dual .transcripts{position:sticky;top:86px}#sources .paramGrid{grid-template-columns:repeat(auto-fit,minmax(min(190px,100%),1fr))}#m3-atlas{scroll-margin-top:80px}</style><link rel="stylesheet" href="app/wargame.css"></head>
 <body class="m1"><header class="top"><div class="bar"><b class="brand">史料工坊</b><div class="row"><button id="tab1">01　读 PDF</button><button id="tab2">02　查原文</button><button id="tab3">03　看地图</button><button id="tab4">04　兵棋推演</button></div><a id="guide" target="_blank" rel="noopener">使用帮助 ↗</a></div></header>
 <main>
-<div class="desk row spread"><div class="row"><button id="saveAll" class="strong">保存项目</button><label class="choose">打开项目<input id="openAll" type="file" accept=".florian"></label><small id="projectMsg" role="status">项目包含原件、笔记、书架和地图，请妥善保管。</small></div><div id="war-tools">
+<div class="desk row spread"><div class="row"><button id="saveAll" class="strong">保存项目</button><label class="choose">打开项目<input id="openAll" type="file" accept=".florian"></label><button type="button" id="kb-open">跨项目知识库</button><small id="projectMsg" role="status">项目包含原件、笔记、书架和地图，请妥善保管。</small></div><div id="war-tools">
  <button type="button" id="war-library">项目史料</button>
  <a href="示例/索姆河1916/逐日三方补查.html" target="_blank" rel="noopener noreferrer">逐日补查 ↗</a>
  <a href="示例/索姆河1916/141天地图索引.html" target="_blank" rel="noopener noreferrer">分步索引 ↗</a>
  <a id="war-full" href="示例/索姆河1916/索姆河_141天同图回放.html" target="_blank" rel="noopener noreferrer">独立窗口 ↗</a>
 </div><button id="model" class="mode">本机处理 · 模型设置</button></div>
 <div id="notice" role="status" hidden></div>
+<dialog id="kb" aria-labelledby="kb-title">
+ <div class="kb-shell">
+  <header class="kb-line"><div><div class="kb-eyebrow">史料工坊　 /　 本机资料</div><h2 id="kb-title">跨项目知识库</h2></div><div class="kb-head-tools"><button id="kb-manage" type="button" aria-controls="kb-settings" title="展开并跳到下方的管理与备份">管理与备份 ↓</button><button id="kb-close" type="button">关闭</button></div></header>
+  <div id="kb-bar" class="kb-line"><div id="kb-count" class="kb-totals">读取本机书目…</div><div class="kb-actions">
+   <button id="kb-current" type="button">收录当前项目</button><label class="choose strong" id="kb-add">导入项目<input type="file" id="kb-files" multiple accept=".florian,.fedit,.json" aria-label="选择要收录的项目"></label>
+  </div></div>
+  <div class="kb-status" role="status" id="kb-status"></div>
+  <div id="kb-preview" hidden><h3>确认收录范围</h3>
+   <p class="small">同名会替换整份在库副本。若要保留旧版，请改用另一项目名。资料卡与已核原文分别标明。</p>
+   <div id="kb-drafts"></div>
+   <div class="kb-actions"><button class="strong" id="kb-confirm" type="button">确认收录</button><button id="kb-cancel" type="button">取消</button></div>
+  </div>
+  <div id="kb-browse">
+   <form id="kb-query">
+    <label>检索文字<input type="search" id="kb-q" placeholder="查原文、书名、地名或印页" maxlength="160" autocomplete="off"></label>
+    <label>项目<select id="kb-project"><option value="">全部项目</option></select></label>
+    <label>材料<select id="kb-type"><option value="">全部材料</option><option value="docs">01、02 已核原文</option><option value="01">01 校译</option><option value="02">02 书架</option><option value="cards">03 资料卡与对读</option></select></label>
+    <label>匹配方式<select id="kb-mode"></select></label><button id="kb-search" class="strong">查找</button>
+   </form>
+   <div class="kb-line kb-minor"><small id="kb-summary" aria-live="polite"></small><div class="kb-actions">
+    <button type="button" id="kb-clear">重置筛选</button><button id="kb-compare" type="button" disabled>对读 0 / 2</button>
+   </div></div>
+   <div id="kb-chosen" class="kb-actions" aria-live="polite" hidden></div>
+   <div id="kb-pair" hidden></div>
+   <div id="kb-results"></div>
+   <button id="kb-more" type="button" hidden>再看 30 条</button>
+   <details id="kb-settings"><summary>管理与备份</summary>
+    <p class="small">这是收录时的副本。原项目修改或撤回核对后，请同名更新或移除。可单独备份所选项目，备份含原文与资料卡，请妥善保管。</p>
+    <div class="kb-actions"><button id="kb-export" type="button">备份全部</button><button type="button" id="kb-refresh">刷新本机书目</button></div>
+    <div id="kb-list"></div>
+   </details>
+  </div>
+  <footer>仅在当前浏览器和站点保存文字和出处，不随 .florian 项目打包或发送给模型。清理数据、换浏览器或重启智能版（端口可能改变）前请备份。<br>支持 .florian、.fedit、核对稿、书架原文、资料卡、03 对读工作稿及知识库备份 JSON。核图时可另选同一份 PDF。</footer>
+ </div>
+</dialog>
 <dialog id="assist"><div class="row spread"><b id="aiTitle">模型设置</b><button id="aiClose">关闭</button></div>
 <div id="aiHelp"></div><div id="aiSettings" hidden><label>本次服务 <select id="provider"><option value="codex">Codex · 使用本人 ChatGPT 登录</option><option value="deepseek">DeepSeek Flash · 单独计费</option></select></label>
 <p id="aiPolicy" class="small"></p><p class="small" id="aiState" role="status"></p>
@@ -119,17 +154,18 @@
 <details><summary>对比自动提取的底稿</summary><div class="quote" id="m1-raw" dir="auto"></div></details>
 </div><div><div class="row spread"><b>译文草稿</b><button id="m1-ai">翻译与概述…</button></div><div id="rc-stale" class="rc-why" hidden><span id="rc-stale-msg"></span> <button type="button" id="rc-confirm">已按新原文复查译稿与概述</button></div><label aria-label="译文草稿"><textarea id="m1-tr" rows="3" maxlength="30000"></textarea></label><label><b>概述草稿</b><textarea id="m1-sum" rows="2" maxlength="3000"></textarea></label></div></div>
 </div><div id="rc-check"></div><div class="row spread gap"><button class="strong" id="m1-approve">核对</button><span id="m1-count" class="small"></span></div>
-<div class="row"><button id="m1-send" class="strong" disabled>加入书架</button><button id="m1-checked" disabled>导出核对稿 JSON</button><button id="m1-html">导出阅读版 HTML</button><button id="m1-txt">导出 TXT</button></div>
+<div class="row"><button id="m1-send" class="strong" disabled>加入书架</button><button id="m1-partial" hidden>只加入已核页</button><button id="m1-checked" disabled>导出核对稿 JSON</button><button id="m1-html">导出阅读版 HTML</button><button id="m1-txt">导出 TXT</button></div>
 <details id="rc-local" class="rc-local"><summary>本机自动备份 · 默认关闭</summary><p>只保留最近一本的校读内容和原 PDF，不含书架、地图或独立参考图。只在当前浏览器保留，未加密。共用电脑请关闭。清除浏览器数据会删除备份，请定期另存项目。</p><button type="button" id="rc-arm">为本书开启</button><button type="button" id="rc-recover">恢复本机校读</button><button type="button" id="rc-forget">删除本机备份</button><span role="status" id="rc-local-msg"></span></details><p class="small" id="m1-exportHint"></p><p role="status" class="feedback" id="m1-feedback"></p></div></section>
 <section id="module2" hidden><h1>查证与对读</h1><p>输入原文词或页码编号，也可以请模型从当前范围内选出相关原句。</p><div class="lab" aria-label="原文检索练习">
 <div class="labhead"><b>原文检索台</b><small id="m2-library"></small></div>
-<div class="row gap"><label class="choose strong">添加核对稿和 PDF<input id="m2-load" type="file" multiple accept=".json,.pdf"></label><button id="m2-reset" hidden>返回示例</button><button id="m2-pack">导出范围内原文</button></div>
-<form id="m2-query" class="row"><select id="m2-scope" aria-label="资料范围"></select><input id="m2-q" class="flex" placeholder="原文词或页码编号" autocomplete="off" maxlength="160" aria-label="检索词"><button class="strong" type="submit">查原文</button><button id="m2-ai" type="button">按问题找依据…</button></form>
+<div class="row gap"><label class="choose strong">添加核对稿和 PDF<input id="m2-load" type="file" multiple accept=".json,.pdf"></label><label class="choose">从 .fedit 取已核段<input id="m2-edition" type="file" accept=".fedit"></label><button id="kb-shelf" type="button">跨项目查证</button><button id="m2-reset" hidden>返回示例</button><button id="m2-pack">导出范围内原文</button></div>
+<p class="small" id="m2-coverage" role="status" hidden></p>
+<form id="m2-query" class="row"><select id="m2-scope" aria-label="资料范围"></select><select id="m2-match" aria-label="原文匹配方式"><option value="wrap">跨行与断词</option><option value="exact">连续原文</option><option value="german">兼查德文旧拼法</option><option value="greek">希腊文宽查 · 忽略附标</option></select><input id="m2-q" class="flex" placeholder="原文词、印页 143 或编号" autocomplete="off" maxlength="160" aria-label="检索词"><button class="strong" type="submit">查原文</button><button id="m2-ai" type="button">按问题找依据…</button></form>
 <div class="row gap" id="m2-examples"><button>北队哪天到白榆渡？</button><button>桥能走马车吗？</button><button>北队有多少人？</button></div>
 <div id="m2-quotes" hidden></div><p class="small" role="status" id="m2-answer"></p><div class="hitgroup" id="m2-hits"></div>
 <div id="m2-context" hidden><div id="m2-loc" class="meta"></div>
-<div class="quote" id="m2-evi"></div><div class="quote" id="m2-adjacent"></div>
-<div class="row"><button id="m2-before">上一页</button><button id="m2-after">下一页</button><button id="m2-pin" class="strong">加入对读</button><button id="m2-toMap">用本页标点</button><button id="m2-refcopy">复制出处和本页</button><button id="m2-getsource">下载原 PDF</button></div><small id="m2-trace"></small></div>
+<div id="m2-linked" class="row gap" hidden></div><div class="quote" id="m2-evi"></div><div class="quote" id="m2-adjacent"></div>
+<div class="row"><button id="m2-before">上一页</button><button id="m2-after">下一页</button><button id="m2-pin" class="strong">加入对读</button><button id="m2-toMap">用本页标点</button><button id="m2-refcopy">复制出处和本页</button><button id="m2-view">看原页</button><button id="m2-getsource">下载原 PDF</button></div><small id="m2-trace"></small><div id="m2-facsimile" hidden></div></div>
 <hr style="border:0;border-top:1px solid var(--rule);margin:1em 0">
 <div id="m2-pair" hidden><div class="row spread"><b>并排对读</b><button id="m2-clear">取消对读</button></div><div id="m2-cards" class="cols"></div></div>
 <p role="status" id="m2-feedback" class="feedback"></p></div></section>
@@ -216,13 +252,14 @@
  <iframe id="war-view" title="索姆河战役 · 逐日同图回放" referrerpolicy="no-referrer" sandbox="allow-scripts allow-popups allow-popups-to-escape-sandbox allow-downloads"></iframe>
 </section>
 <dialog id="war-notes" aria-labelledby="war-title">
- <div class="row spread"><h2 id="war-title">项目史料</h2><button type="button" id="war-close">回到推演</button></div>
+ <div class="row spread"><h2 id="war-title">项目史料</h2><div class="row"><button type="button" id="kb-war">跨项目查证</button><button type="button" id="war-close">回到推演</button></div></div>
  <p class="small">在本机对照 01 已核原文、02 书架和 03 资料卡。书架示例、译稿和未核页不列入。资料卡按录入内容显示，未经自动核实。对读结果不会改变战线。</p>
  <div class="row"><label for="war-query">查找</label><input id="war-query" type="search" placeholder="原文、书名或地名" maxlength="140"><span id="war-count" role="status"></span></div>
  <div id="war-results"></div>
 </dialog>
 <p class="small">默认在本机处理。项目文件包含原文与地图，请勿公开上传。虚构示例仅供试用。<a href="使用帮助.html" target="_blank" rel="noopener">使用帮助</a></p></main>
 <script src="app/vendor/pdf-source.js"></script>
+<script src="app/vendor/pdf-codecs.js"></script>
 <script src="app/samples.js"></script>
 <script src="app/common.js?v=04"></script>
 <script src="app/vendor/pdf-lib.min.js"></script>
@@ -248,6 +285,9 @@
 <script src="app/review-panel.js"></script>
 <script src="app/review-local.js"></script>
 <script src="app/biography.js?v=integrated1"></script>
+<script src="app/edition-core.js"></script>
+<script src="app/source-search.js"></script>
+<script src="app/shelf-source.js"></script>
 <script src="app/reader.js?v=integrated1"></script>
 <script src="app/shelf.js"></script>
 <script src="app/vendor/three.local.js?v=follow"></script>
@@ -285,4 +325,6 @@
 <script src="app/campaign-sheet.js"></script>
 <script src="app/campaign.js?v=integrated1"></script>
 <script src="app/wargame.js"></script>
+<script src="app/knowledge.js"></script>
+<script src="app/knowledge-ui.js"></script>
 <script src="app/start.js?v=04"></script></body></html>

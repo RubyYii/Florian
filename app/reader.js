@@ -94,12 +94,15 @@ function start(b,isSample,record){
  $('getsource').hidden=false;$('sourceLabel').textContent=sample?'虚构示例 · 自编译稿':exercise?'自编双栏练习 · 自编译稿':'个人资料 · '+book.filename;$('reset').hidden=sample;render()
 }
 function auditState(){
+ window.Shelf?.observe();
  const n=book.pages.filter(p=>p.checked).length;$('count').textContent='已对照 '+n+' / '+book.pages.length+' 页';
  $('approve').textContent=book.pages[index].checked?'撤销本页核对':'我已对照原页，记为已核';
  const open=pending().length;
  $('approve').disabled=!!open&&!book.pages[index].checked;
  if($('approve').disabled)$('approve').textContent='先复核 '+open+' 处存疑';
- $('send').disabled=$('checked').disabled=n!==book.pages.length||ReviewLog.open(data).length>0;$('exportHint').textContent=n!==book.pages.length?'每页核对后可导出或送入书架。':'已核齐，可以导出。';
+ $('send').disabled=$('checked').disabled=n!==book.pages.length||ReviewLog.open(data).length>0;
+ $('partial').hidden=!n||!$('send').disabled;
+ $('exportHint').textContent=n!==book.pages.length?'可先将已核页加入书架。全册核完后可导出核对稿。':'已核齐，可以导出。';
 }
 function render(){
  names?.reset();
@@ -136,7 +139,7 @@ function translationChanged(){
  panel?.refresh()
 }
 $('tr').oninput=e=>{translations[index]=e.target.value;translationChanged()};$('sum').oninput=e=>{summaries[index]=e.target.value;translationChanged()};
-$('approve').onclick=guarded(()=>{const p=book.pages[index];failIf(!p.checked&&pending().length,'仍有存疑，请先复查。');failIf(!p.checked&&p.text.includes('〔拟补'),'拟补未核实。请先核对原件，无法确认时标为〔缺〕。');failIf(!safe(p.text)||!safe(p.printed,40),'请填写转写和印页。无法确认印页时写“未标”，不要推算。');p.checked=!p.checked;auditState();panel?.refresh();show(p.checked?'已记录你的核对声明。系统没有判断文意。':'已撤回本页核对。')});
+$('approve').onclick=guarded(()=>{const p=book.pages[index];failIf(!p.checked&&pending().length,'仍有存疑，请先复查。');failIf(!p.checked&&ShelfSource.uncertain(p.text),'拟补或推读未核实。请先核对原件，无法确认时标为〔缺〕。');failIf(!safe(p.text)||!safe(p.printed,40),'请填写转写和印页。无法确认印页时写“未标”，不要推算。');p.checked=!p.checked;auditState();panel?.refresh();show(p.checked?'已记录你的核对声明。系统没有判断文意。':'已撤回本页核对。')});
 function checkedCopy(){
  failIf(ReviewLog.open(data).length,'请先处理存疑条目。');
  const b=clone(book);
@@ -188,7 +191,7 @@ async function drawPage(){
 }
 async function pdfData(buffer){
  const lib=await getPdfTools();
- const read=lib.getDocument({data:new Uint8Array(buffer),useSystemFonts:true,useWorkerFetch:false,useWasm:false,isEvalSupported:false,disableFontFace:false,verbosity:0});
+ const read=lib.getDocument({data:new Uint8Array(buffer),useSystemFonts:true,useWorkerFetch:false,useWasm:true,BinaryDataFactory:LocalPDFData,isEvalSupported:false,disableFontFace:false,verbosity:0});
  read.onPassword=()=>read.destroy();
  return read.promise
 }
@@ -233,7 +236,18 @@ async function examplePaper(){
  try{const d=await pdfData(bytes(D.files['A-v1']).buffer);if(sample){sourceDocument=d;drawPage()}}
  catch{show('可以下载原 PDF 并排核对。')}
 }
-$('send').onclick=guarded(()=>{checkBook(book,true);window.shelfAdd(checkedCopy());go(2)});
+function publishPages(partial){
+ return guarded(async()=>{
+  const current=book;
+  const build=()=>partial?ShelfSource.pages(book,ReviewLog.open(data)):checkedCopy();
+  const b=build();checkBook(b,true,partial);
+  const reading=await ShelfSource.fingerprint(b);
+  failIf(current!==book||JSON.stringify(b)!==JSON.stringify(build()),'原文或核验状态变化，请重试。');
+  if(window.shelfAdd({...b,reading,...(sample?{sampleReading:true}:{})})){window.changed?.();go(2)}
+ })
+}
+$('send').onclick=publishPages(false);
+$('partial').onclick=publishPages(true);
 $('dual').onclick=()=>{
  const active=document.querySelector('.readspread').classList.toggle('dual');
  $('paper').classList.remove('wide');$('dual').textContent=active?'返回校勘':'原图与译文对照';$('dual').setAttribute('aria-pressed',String(active));
@@ -361,16 +375,24 @@ panel=ReviewPanel.mount({
 panel.refresh();
 window.Reader={
  review:()=>clone(data),
+ shelfStale:(source,p)=>{
+  if((sample&&!source.sampleReading)||source.key!==book.key||source.sha256!==book.sha256||source.selection?.type==='segments')return false;
+  const current=book.pages[p.pdf-1];
+  return !current?.checked||current.printed!==p.printed||current.text!==p.text;
+ },
  snapshot(){return clone({book,index,sample,translations,summaries})},
- async prepare(d,file,record){
+ inspect(d,record){
   checkBook(d.book,false);
   for(const p of d.book.pages)failIf(!InlineNotes.validHints(p),'注号位置无效。');
   const n=d.book.pages.length;
   for(const p of d.book.pages)failIf(p.ocrSource!=null&&!safe(p.ocrSource)||p.corrections!=null&&(!Array.isArray(p.corrections)||p.corrections.length>1500||p.corrections.some(v=>!safe(v,700))),'校勘记录异常。');
   failIf(!Number.isInteger(d.index)||d.index<0||d.index>=n||typeof d.sample!=='boolean'||d.sample&&d.book.sha256!==D.books[0].sha256,'阅读页信息不符。');
   for(const [a,m] of [[d.translations,30000],[d.summaries,3000]])failIf(!Array.isArray(a)||a.length!==n||a.some(x=>typeof x!=='string'||x.length>m),'译文页数或长度有误。');
-  const saved=ReviewLog.prepare(record,d.book);
-  const doc=await pdfData(await file.arrayBuffer());failIf(doc.numPages!==n,'PDF 页数与项目不一致。');
+  return ReviewLog.prepare(record,d.book);
+ },
+ async prepare(d,file,record){
+  const saved=Reader.inspect(d,record);
+  const doc=await pdfData(await file.arrayBuffer());failIf(doc.numPages!==d.book.pages.length,'PDF 页数与项目不一致。');
   return ()=>{sourceDocument=doc;start(d.book,d.sample,saved);book=clone(d.book);index=d.index;translations=d.translations;summaries=d.summaries;render()}
  },pdfData
 };

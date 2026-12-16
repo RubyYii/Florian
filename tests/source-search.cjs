@@ -1,0 +1,68 @@
+'use strict';
+// 校验查询返回的原文偏移，以及预览范围。全部为虚构示例。
+const assert=require('node:assert/strict');
+require('../app/source-search.js');
+const {compile,query,excerpts}=global.SourceSearch;
+function hit(q,s,want,mode='wrap'){
+ const r=compile(q,mode)(s);
+ assert.equal(r?s.slice(r.start,r.end):null,want,q+' / '+mode);
+}
+hit('der Weg','Am Abend der\r\n   Weg.','der\r\n   Weg');
+hit('der Weg','Am Abend der\nWeg.',null,'exact');
+hit('der Weg','der\n\nWeg',null);
+hit('die Brücke','die\tBrücke','die\tBrücke');
+hit('Wegweiser','X Weg-\nweiſer Y','Weg-\nweiſer');
+hit('Wegweiser','Weg-\n\nweiser',null);
+hit('Wegweiser','Weg-weiser',null);
+hit('Wegweiser','Weg\u00adweiser','Weg\u00adweiser');
+hit('auf dem','x auf dem y','auf dem','exact');
+hit('V. 33','Text V. 33 und 34','V. 33');
+hit('tun','wir Thun es',null);
+hit('tun','wir Thun es','Thun','german');
+hit('sein','Da ſe-\nyn wir','ſe-\nyn','german');
+hit('seyn','Da muss es sein','sein','german');
+hit('Bewusstsein','im Bewußtseyn da','Bewußtseyn','german');
+hit('tat','Unthaten',null,'german');
+hit('tun','Fremdthun',null,'german');
+hit('nicht','nichts','nicht');
+hit('αὐτός','λέγει αὐτός.','αὐτός');
+const item={id:'X-1#20',printed:'XV · Teil',text:'Ansicht'};
+assert.equal(query('印页 xv')(item).why,'印页');
+assert.equal(query('15')(item),null);
+assert.equal(query('X-1#20')(item).why,'编号');
+assert.equal(query('印页 55')({...item,printed:'55 · note'}).why,'印页');
+assert.equal(query('印页 55')({...item,printed:'550'}),null);
+const pages=Array.from({length:8},(_,i)=>({id:'X#'+i,printed:String(i),text:'ab '.repeat(2100)+(i===7?'Weg-\nweiſer':'ab')+'😀'.repeat(2500)}));
+const before=JSON.stringify(pages);
+const cut=excerpts(pages,'Wegweiser','wrap');
+assert.equal(cut[0].id,'X#7');
+assert.ok(cut[0].text.includes('Weg-\nweiſer'));
+assert.ok(cut.every(x=>x.text.length<=2800&&pages.find(p=>p.id===x.id).text.includes(x.text)&&!/\p{Cs}/u.test(x.text)));
+assert.ok(cut.reduce((n,x)=>n+x.text.length,0)<=11600);
+assert.equal(JSON.stringify(pages),before);
+console.log('PASS original offsets, line and paragraph boundaries, hyphenation, long s, optional German spellings, print labels and excerpt limits');
+global.window=global;
+require('../app/vendor/pdf-codecs.js');
+(async()=>{
+ const local=new LocalPDFData();
+ for(const filename of ['openjpeg.wasm','jbig2.wasm'])assert.ok(WebAssembly.validate(await local.fetch({kind:'wasmUrl',filename})));
+ await assert.rejects(local.fetch({kind:'wasmUrl',filename:'other.wasm'}));
+ await assert.rejects(local.fetch({kind:'other',filename:'openjpeg.wasm'}));
+ console.log('PASS bundled offline image codecs and resource allowlist');
+})().catch(e=>{console.error(e);process.exitCode=1});
+
+require('../app/edition-core.js');
+const E=globalThis.Edition;
+const unit={...E.unit(),text:'Der Weg bleibt offen. **)',checked:true,ocr:['Weg *)','Weg *)']};
+assert.match(E.readingRisk(unit),/“\*\*\)”/);
+unit.detail={radius:1,box:unit.box.slice(),texts:['Der Weg +4)','Weg +4）']};
+const initial=JSON.stringify(unit);
+assert.match(E.readingRisk(unit),/\+4\).*?\*\*\)/);
+assert.equal(JSON.stringify(unit),initial);
+unit.detail.texts=['Weg **)','Weg +4)'];
+assert.equal(E.readingRisk(unit),'');
+unit.text='(V. 12)';unit.detail.texts=['(V. 12)','(V. 12)'];
+assert.equal(E.readingRisk(unit),'');
+unit.detail.texts=['Weg +4)',''];
+assert.equal(E.readingRisk(unit),'');
+console.log('PASS shared star misreading warning, exact star count, one blank, verse numbers, unchanged source status');

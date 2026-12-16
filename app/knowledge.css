@@ -1,0 +1,64 @@
+/* 工坊四页共用的本机知识库。独立于内嵌地图和 AI 预览。 */
+#kb{--kb-accent:#165747;--kb-bg:#f6f6ee;--kb-border:#c9d6ce;--kb-muted:#526960;box-sizing:border-box;width:min(1110px,96vw);max-width:96vw;max-height:92vh;max-height:92dvh;padding:0;margin:auto;background:#fffefa;color:#173e36;border:1px solid #8fa69b;border-radius:10px;overscroll-behavior:contain;overflow:auto;overflow-wrap:anywhere;font-size:16px;line-height:1.58;box-shadow:0 15px 55px #13272133}
+#kb::backdrop{background:rgba(15,37,30,.48)}
+#kb [hidden]{display:none!important}
+#kb-open,#kb-shelf,#kb-war{color:#155546;border-color:#8cac9f;background:#f1f7f2}
+#kb-open:hover,#kb-shelf:hover,#kb-war:hover{background:#dfefe5}
+#kb :is(button,.choose,select,input){font:inherit;font-size:15px;letter-spacing:0;max-width:100%;min-width:0;min-height:38px;padding:6px 12px;border-radius:5px}
+#kb :is(button,.choose,select,input):focus-visible{outline:3px solid #ca8b37;outline-offset:2px}
+#kb :is(button,.choose){background:white;color:var(--kb-accent);border:1px solid #a9bdb3;font-weight:600;white-space:normal}
+#kb :is(button,.choose):hover{background:#edf6ef}
+#kb :is(.strong,button[aria-pressed=true]){background:var(--kb-accent);color:white;border-color:var(--kb-accent)}
+#kb .strong:hover{background:#103b30}
+#kb .kb-remove{color:#8a3b21}
+#kb .kb-line,#kb .kb-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap;min-width:0}
+#kb .kb-line{justify-content:space-between}
+#kb .kb-line>*{min-width:0}
+#kb .kb-shell{padding:0 clamp(14px,2.6vw,32px) 18px}
+#kb header{position:sticky;top:0;z-index:3;background:#fffefa;padding:16px 0 12px;border-bottom:2px solid var(--kb-accent)}
+#kb .kb-eyebrow{font-size:12px;color:var(--kb-muted);font-weight:600;letter-spacing:.1em}
+#kb h2{font-size:clamp(22px,3vw,29px);margin:2px 0 0;letter-spacing:.03em;color:var(--kb-accent)}
+#kb h3{margin:0 0 8px;font-size:18px}
+#kb-bar{padding:14px 0}
+#kb-count{font-weight:600;letter-spacing:.02em}
+#kb-query{display:grid;grid-template-columns:minmax(160px,2fr) 1fr 1fr 1fr auto;align-items:end;gap:10px;background:var(--kb-bg);padding:14px;border-radius:6px;border:1px solid #dbe2d7}
+#kb-query label,#kb-drafts label{display:block;min-width:0;font-size:13px;color:#405a50;font-weight:600}
+#kb-query :is(input,select),#kb-drafts input{display:block;width:100%;margin-top:5px;border:1px solid #aabbb1;background:white;color:#193c32;min-height:41px;font-weight:400}
+#kb-search{min-height:41px!important}
+#kb :is(.small,small,footer){color:var(--kb-muted);font-size:14px;line-height:1.6}
+#kb :is(.kb-minor,#kb-list) button{font-size:14px;padding:5px 10px;min-height:34px}
+#kb .kb-minor{margin:12px 0}
+#kb .kb-status:not(:empty){padding:8px 12px;margin:0 0 12px;background:#e4f2e7;border-left:3px solid #527860}
+#kb .kb-status.error:not(:empty){background:#fff1df;color:#763719;border-left-color:#a95a2a}
+#kb-results article,#kb-list>.kb-line,#kb-drafts>div{border-top:1px solid var(--kb-border);padding:15px 2px}
+#kb-results .kb-empty{padding:clamp(18px,4vw,44px) 12px;text-align:center;border:1px dashed #bccdc1;border-radius:5px;background:#fafbf7}
+#kb .kb-empty p{color:var(--kb-muted);font-size:15px;max-width:39em;margin:8px auto}
+#kb .kb-meta{font-size:14px;color:var(--kb-muted);margin:4px 0}
+#kb .kb-project{font-weight:700}
+#kb .kb-tag{display:inline-block;border-radius:3px;background:#e1eee3;color:#1c4a38;padding:2px 7px;margin-right:8px;font-size:13px;font-weight:600}
+#kb .kb-tag.card{background:#f0e4cd;color:#764c19}
+#kb .kb-quote{padding:10px 14px;margin:8px 0 10px;white-space:pre-wrap;overflow-wrap:anywhere;background:#f8f8f2;border-left:3px solid #b5c9bb;color:#152f28;font:18px/1.68 Georgia,"Songti SC","SimSun",serif;unicode-bidi:plaintext}
+#kb mark{background:#fae6a8;color:#452f0d}
+#kb details{border:0;padding:0;margin:0;background:transparent}
+#kb summary{font-weight:600;cursor:pointer;color:var(--kb-accent);box-sizing:border-box;min-height:36px;padding-block:5px}
+@media(pointer:coarse),(max-width:680px){#kb summary{min-height:44px;padding-block:9px}}
+#kb #kb-settings{margin-top:14px;padding:12px 0;border-top:1px solid var(--kb-border)}
+#kb-settings .small,#kb-drafts p{margin:7px 0}
+#kb #kb-pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:15px;background:#f1f5ec;padding:12px}
+#kb-pair article{min-width:0}
+#kb #kb-chosen{justify-content:flex-start;margin-bottom:12px}
+#kb #kb-chosen button{max-width:min(100%,32em);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:14px;color:#245246;background:#f2f7f3}
+#kb #kb-preview{border:1px solid var(--kb-border);padding:18px;background:var(--kb-bg);border-radius:6px}
+#kb-drafts>div{margin-top:12px}
+#kb-drafts input{max-width:30em}
+#kb canvas{display:block;max-width:100%;height:auto;margin:12px auto;border:1px solid var(--kb-border)}
+#kb footer{border-top:1px solid var(--kb-border);padding-top:12px;margin-top:8px}
+@media(max-width:930px){#kb-query{grid-template-columns:1fr 1fr 1fr auto}#kb-query label:first-child{grid-column:1/-1}}
+@media(max-width:680px){#kb-query{grid-template-columns:1fr 1fr;gap:9px;padding:10px}#kb .kb-shell{padding-inline:12px}#kb header{padding:10px 0}#kb .kb-quote{padding:8px;font-size:17px}#kb #kb-pair{grid-template-columns:1fr}#kb .kb-actions{gap:6px}#kb :is(button,.choose,select,input){font-size:14px;padding:6px 8px}#kb .kb-meta{font-size:13px}#kb #kb-preview{padding:10px}#kb #kb-more{width:100%}}
+@media(max-width:420px){#kb-query{grid-template-columns:minmax(0,1fr)}#kb .kb-actions{width:100%}#kb .kb-actions>*{flex:1 1 auto;text-align:center}#kb-results .kb-actions{margin-top:8px}}
+@media(max-width:620px){.desk .row #kb-open{width:auto;flex:1 1 auto}}
+#kb{scrollbar-gutter:stable;max-height:88vh;max-height:88dvh;scroll-padding-top:96px}
+#kb .kb-head-tools{display:flex;gap:8px}
+#kb #kb-manage{background:transparent;border-color:transparent;text-decoration:underline;text-underline-offset:4px}
+#kb button:disabled{opacity:.62}
+@media(max-width:520px){#kb{max-height:94dvh;scrollbar-gutter:auto}#kb .kb-head-tools{gap:0}#kb #kb-manage{font-size:13px;padding-inline:4px}#kb .kb-eyebrow{font-size:11px}#kb header{gap:2px}#kb h2{font-size:20px}}

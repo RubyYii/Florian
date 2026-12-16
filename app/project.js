@@ -12,7 +12,7 @@
  function file(b){return originals.get(b.sha256)||((D.books.find(v=>v.sha256===b.sha256&&v.key===b.key))?new Blob([bytes(D.files[b.key])],{type:'application/pdf'}):null)}
  function referenced(d){
   failIf(!d?.reader?.book||!Array.isArray(d?.shelf?.books)||!d.shelf.books.length||d.shelf.books.length>32||!d.atlas,'项目缺少书架、校读原件或地图。');
-  const list=[d.reader.book,...d.shelf.books];list.forEach((b,i)=>checkBook(b,i!==0));return list
+  const list=[d.reader.book,...d.shelf.books];list.forEach((b,i)=>checkBook(b,i!==0,i!==0));return list
  }
  function validFile(f){return !!f&&Number.isInteger(f.size)&&f.size>0&&f.size<=150*1024**2}
  async function bundle(){
@@ -27,7 +27,8 @@
   const result=new Blob([head,manifest,...pdfs],{type:'application/octet-stream'});
   failIf(result.size>max||manifest.length>110*1024**2,'项目过大，无法保存。请分别导出核对稿、译文与地图档案。');return result
  }
- async function open(f,version){
+ // 只读检查封装和所有原件。跨项目收录不能切换编辑器或改动正在使用的书架。
+ async function inspect(f){
   failIf(f.size>max||f.size<12,'项目大小无效。请选择 .florian 项目文件。');
   const head=await f.slice(0,12).arrayBuffer(),decoder=new TextDecoder('utf-8',{fatal:true});
   failIf(decoder.decode(head.slice(0,8))!=='FLORIAN2','请选择用“保存项目”得到的 .florian 文件。');
@@ -35,7 +36,6 @@
   failIf(offset>f.size||offset>110*1024**2+12,'项目清单异常。');
   const archive=JSON.parse(decoder.decode(await f.slice(12,offset).arrayBuffer())),d=archive.data;
   failIf(!d||await seal(d)!==archive.seal||!Array.isArray(d.files)||d.files.length>33||![1,2,3,4].includes(d.tab),'项目内容变化或版本不受支持。');
-  const restoreReplay=Wargame.prepare(d.somme);
   const refs=referenced(d);failIf(d.files.length!==new Set(refs.map(b=>b.sha256)).size,'项目记录与原件数量不一致。');
   const map=new Map();
   for(const r of d.files){
@@ -43,11 +43,17 @@
    const blob=f.slice(offset,offset+r.size,'application/pdf');offset+=r.size;
    failIf(await digest(await blob.arrayBuffer())!==r.hash,'原 PDF 有变化，停止恢复。');map.set(r.hash,blob)
   }
+  failIf(offset!==f.size||refs.some(b=>!map.has(b.sha256)),'原件不全。');
+  for(const b of d.shelf.books)await ShelfSource.verify(b,map.get(b.sha256));
+  return {d,map}
+ }
+ window.ProjectArchive=Object.freeze({inspect});
+ async function open(f,version){
+  const {d,map}=await inspect(f),restoreReplay=Wargame.prepare(d.somme);
   const notes=d.hypothesis||['','',''];failIf(!Array.isArray(notes)||notes.length!==3||notes.some(s=>typeof s!=='string'||s.length>1800),'假设笔记异常。');
   const restoreCrossings=Crossings.prepare(d.crossings),restoreCampaign=Campaign.prepare(d.campaign);
   await CampaignFormat.decode(d.campaign?.custom);
   const shelf=Shelf.prepare(d.shelf),sources=Sources.prepare(d.sources||[]),formation=Formation.prepare(d.formation),alphabet=await Alphabet.prepare(d.chart);
-  failIf(offset!==f.size||refs.some(b=>!map.has(b.sha256)),'原件不全。');
   const atlas=await Atlas.prepare(d.atlas),reader=await Reader.prepare(d.reader,map.get(d.reader.book.sha256),d.review);
   failIf(rev!==version,'载入期间有新修改，请先保存再打开。');
   if(dirty&&!confirm('将用打开的项目替换当前内容。未保存的更改会丢失，确认继续吗？'))return;

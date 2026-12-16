@@ -29,15 +29,20 @@ async function copy(s,b){
  setTimeout(()=>b.textContent=orig,1500)
 }
 document.querySelectorAll('.copy').forEach(b=>b.onclick=()=>copy(b.closest('div').nextElementSibling.textContent,b));
-function pageItem(b,p){return {id:b.key+'#'+p.pdf,title:b.title,edition:b.edition,category:b.category,pdf:p.pdf,printed:p.printed,text:p.text,sha256:b.sha256}}
-const ref=r=>r.id+'　《'+r.title+'》'+r.edition+'，'+r.category+'，PDF 第 '+r.pdf+' 页，印页 '+r.printed;
-function checkBook(b,checked){
- failIf(!b||typeof b.key!=='string'||typeof b.sha256!=='string'||!/^[a-zA-Z0-9_-]{1,32}$/.test(b.key)||![b.title,b.category,b.edition].every(x=>safe(x,100))||!safe(b.filename,255)||!/^[0-9a-f]{64}$/.test(b.sha256),'版本信息有误。');
+function pageItem(b,p){return {id:ShelfSource.id(b,p),title:b.title,edition:b.edition,category:b.category,pdf:p.pdf,printed:p.printed,text:p.text,sha256:b.sha256,
+ ...(b.reading?{reading:b.reading}:{}),...(b.selection?{selection:clone(b.selection)}:{}),...(p.region?{region:clone(p.region)}:{})}}
+const ref=r=>r.id+'　《'+r.title+'》'+r.edition+'，'+r.category+'，PDF 第 '+r.pdf+' 页，印页 '+r.printed+
+ (r.region?' · '+[r.region.kind,r.region.line,r.region.mark].filter(Boolean).join(' '):'')+(r.reading?' · 校读稿 '+r.reading.slice(0,12):'');
+function checkBook(b,checked,shelf=false){
+ const parts=shelf&&b?.selection?.type==='segments';
+ failIf(!b||typeof b.key!=='string'||typeof b.sha256!=='string'||!/^[a-zA-Z0-9_-]{1,32}$/.test(b.key)||![b.title,b.edition].every(x=>safe(x,parts?280:100))||!safe(b.category,100)||!safe(b.filename,parts?400:255)||!/^[0-9a-f]{64}$/.test(b.sha256),'版本信息有误。');
+ failIf((('selection' in b||'reading' in b)&&(!shelf||!checked))||('reading' in b&&!/^[a-f0-9]{64}$/.test(b.reading)),'请使用已核范围的书架入口。');
+ if('selection' in b)return ShelfSource.validate(b);
  failIf(!Array.isArray(b.pages)||b.pages.length<1||b.pages.length>500,'每册限 1 至 500 页。');
  b.pages.forEach((p,i)=>{
-  failIf(!p||typeof p.checked!=='boolean'||p.pdf!==i+1||typeof p.raw!=='string'||p.raw.length>30000||typeof p.text!=='string'||p.text.length>30000||typeof p.printed!=='string'||p.printed.length>40,'页序或页内字段有误。');
+  failIf(!p||typeof p!=='object'||'region' in p||typeof p.checked!=='boolean'||p.pdf!==i+1||typeof p.raw!=='string'||p.raw.length>30000||typeof p.text!=='string'||p.text.length>30000||typeof p.printed!=='string'||p.printed.length>40,'页序或页内字段有误。');
   failIf(p.ocrSource!=null&&!safe(p.ocrSource)||p.corrections!=null&&(!Array.isArray(p.corrections)||p.corrections.length>1500||p.corrections.some(v=>!safe(v,700))),'校勘记录格式异常。');
-  if(checked)failIf(p.text.includes('〔拟补'),'第 '+p.pdf+' 页仍有拟补。请对照原图后确认读数，无法确认时改成〔缺〕再加入书架。');
+  if(checked)failIf(ShelfSource.uncertain(p.text),'第 '+p.pdf+' 页仍有拟补或推读。请对照原图后确认读数，无法确认时改成〔缺〕再加入书架。');
   if(checked)failIf(p.checked!==true||!safe(p.text)||!safe(p.printed,40),'第 '+p.pdf+' 页没有完整的核对记录。')
  })
 }
@@ -77,6 +82,7 @@ function go(num){
  }
  document.body.className='m'+num;
  window.Wargame?.visible(num===4);
+ if(num===2)window.Shelf?.refresh();
  if(window.Campaign)Campaign.visible(num===3);else window.Crossings?.visible(num===3);
  document.getElementById('guide').href='使用帮助.html#part'+num;
  if(num!==3 && window.stopMap)window.stopMap();if(num!==3)window.Formation?.stop();

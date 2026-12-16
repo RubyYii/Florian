@@ -34,7 +34,7 @@
     open.setAttribute('href',address());
    };
  }
- window.Wargame=Object.freeze({visible,prepare,snapshot:()=>cursor});
+ window.Wargame=Object.freeze({visible,prepare,snapshot:()=>cursor,pause:()=>tell('pause')});
  function readProject(){
    const reader=Reader.snapshot();
    window.Shelf.observe?.();
