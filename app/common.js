@@ -71,11 +71,12 @@ function original(book){
 function opt(select,v,t){select.add(new Option(t,v))}
 
 function go(num){
- for(let i=1;i<=3;i++){
+ for(let i=1;i<=4;i++){
   document.getElementById('module'+i).hidden=num!==i;
   document.getElementById('tab'+i).setAttribute('aria-pressed',String(num===i))
  }
  document.body.className='m'+num;
+ window.Wargame?.visible(num===4);
  if(window.Campaign)Campaign.visible(num===3);else window.Crossings?.visible(num===3);
  document.getElementById('guide').href='使用帮助.html#part'+num;
  if(num!==3 && window.stopMap)window.stopMap();if(num!==3)window.Formation?.stop();
@@ -83,5 +84,5 @@ function go(num){
  if(location.hash!=='#'+num)history.replaceState(null,'','#'+num);
  window.scrollTo(0,0)
 }
-window.addEventListener('hashchange',()=>go([1,2,3].includes(+location.hash.slice(1))?+location.hash.slice(1):1))
-for(let i=1;i<=3;i++)document.getElementById('tab'+i).onclick=()=>go(i);
+window.addEventListener('hashchange',()=>go([1,2,3,4].includes(+location.hash.slice(1))?+location.hash.slice(1):1))
+for(let i=1;i<=4;i++)document.getElementById('tab'+i).onclick=()=>go(i);

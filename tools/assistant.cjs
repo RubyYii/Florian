@@ -64,12 +64,19 @@ media.set('示例/halle-1839/contents.jpg','image/jpeg');
 for(let column=2081;column<=2095;column+=2){
  for(const prefix of ['','s-'])media.set('示例/halle-1839/'+prefix+column+'.jpg','image/jpeg')
 }
+const sommePath='示例/索姆河1916/';
+const mapPage=sommePath+'索姆河_141天同图回放.html';
+for(const file of ['04_兵棋推演.html','app/wargame.css','app/wargame.js'])allowed.add(file);
+for(const file of ['map.css','map.js','atlas.js','series.js','start.js'])allowed.add('app/somme/'+file);
+for(const file of ["141天地图索引.html", "七月二十六日四营部署.html", "九月三日穆凯农场.html", "九月十四日法军正午.html", "八月十四日德方晨图.html", "十月十日德军第29团.html", "德军日图_萨伊.html", "战时日记附图连看.html", "打开军师日览.html", "法德对读_萨伊.html", "澳德对读_穆凯农场.html", "索姆河_141天同图回放.html", "进退记录_穆凯农场.html", "逐日三方补查.html", "data.js"])allowed.add(sommePath+file);
+for(const file of ["141天逐日缺口.csv", "后世概图番号索引.csv", "图线时间核对.csv", "方格校正记录.csv", "档案目录线索.csv", "视频步骤索引.csv", "记录与出处.csv", "逐日三方补查.csv"])media.set(sommePath+file,'text/csv; charset=utf-8');
+for(const file of ['索姆河_141天同图回放.mp4','军师日览_141天.mp4'])media.set(sommePath+file,'video/mp4');
 for(const file of media.keys())allowed.add(file);
 function create(key='',runner=codex,probe=loggedIn,other=deepseek){
  const cap=crypto.randomBytes(24).toString('hex');let origin,busy=false;
  const server=http.createServer(async(req,res)=>{
-  const reply=(status,data,type='application/json; charset=utf-8')=>{
-   res.writeHead(status,{'Content-Type':type,'Cache-Control':'no-store','Referrer-Policy':'no-referrer','X-Frame-Options':'DENY','X-Content-Type-Options':'nosniff'});
+  const reply=(status,data,type='application/json; charset=utf-8',framed=false)=>{
+   res.writeHead(status,{'Content-Type':type,'Cache-Control':'no-store','Referrer-Policy':'no-referrer','X-Frame-Options':framed?'SAMEORIGIN':'DENY','X-Content-Type-Options':'nosniff'});
    res.end(typeof data==='object'&&!Buffer.isBuffer(data)?JSON.stringify(data):data)
   };
   const route='/'+cap+'/';
@@ -98,7 +105,7 @@ function create(key='',runner=codex,probe=loggedIn,other=deepseek){
    if(file==='01_史料校译.html')data=data.toString('utf8').replace("connect-src 'none'","connect-src 'self'").replace('<head>','<head><meta name="local-assistant" content="yes">');
    if(file==='使用帮助.html')data=data.toString('utf8').replaceAll('href="手册/','href="https://rubyyii.github.io/Florian/手册/');
    if(file==='打开工坊.html')data=data.toString('utf8').replace("connect-src https:","connect-src 'self' https:").replace('<head>','<head><meta name="local-assistant" content="yes">');
-   return reply(200,data,file.endsWith('.css')?'text/css':file.endsWith('.js')?'text/javascript; charset=utf-8':'text/html; charset=utf-8')
+   return reply(200,data,file.endsWith('.css')?'text/css':file.endsWith('.js')?'text/javascript; charset=utf-8':'text/html; charset=utf-8',file===mapPage)
   }
   if(req.method!=='POST'||req.headers.origin!==origin||req.headers['x-florian']!=='preview'||!['run','status'].includes(file))return reply(403,{error:'只接受本机工具的确认。'});
   try{

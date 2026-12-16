@@ -17,6 +17,7 @@
  function validFile(f){return !!f&&Number.isInteger(f.size)&&f.size>0&&f.size<=150*1024**2}
  async function bundle(){
   const data={tab:+location.hash.slice(1)||1,reader:Reader.snapshot(),review:Reader.review(),shelf:Shelf.snapshot(),atlas:Atlas.snapshot(),crossings:Crossings.snapshot(),campaign:Campaign.snapshot(),sources:Sources.snapshot(),formation:Formation.snapshot(),chart:Alphabet.snapshot(),hypothesis:['ifBasis','ifChange','ifUnknown'].map(k=>$(k).value),files:[]},pdfs=[];
+  const replay=window.Wargame?.snapshot();if(replay)data.somme=replay;
   for(const b of referenced(data)){
    if(data.files.some(r=>r.hash===b.sha256))continue;
    const f=file(b);failIf(!validFile(f)||data.files.length>=33,'缺少原件或超出 33 份、单份 150 MiB 的限制。');pdfs.push(f);data.files.push({hash:b.sha256,size:f.size})
@@ -33,7 +34,8 @@
   let offset=new DataView(head).getUint32(8,true)+12;
   failIf(offset>f.size||offset>110*1024**2+12,'项目清单异常。');
   const archive=JSON.parse(decoder.decode(await f.slice(12,offset).arrayBuffer())),d=archive.data;
-  failIf(!d||await seal(d)!==archive.seal||!Array.isArray(d.files)||d.files.length>33||![1,2,3].includes(d.tab),'项目内容变化或版本不受支持。');
+  failIf(!d||await seal(d)!==archive.seal||!Array.isArray(d.files)||d.files.length>33||![1,2,3,4].includes(d.tab),'项目内容变化或版本不受支持。');
+  const restoreReplay=Wargame.prepare(d.somme);
   const refs=referenced(d);failIf(d.files.length!==new Set(refs.map(b=>b.sha256)).size,'项目记录与原件数量不一致。');
   const map=new Map();
   for(const r of d.files){
@@ -49,7 +51,7 @@
   const atlas=await Atlas.prepare(d.atlas),reader=await Reader.prepare(d.reader,map.get(d.reader.book.sha256),d.review);
   failIf(rev!==version,'载入期间有新修改，请先保存再打开。');
   if(dirty&&!confirm('将用打开的项目替换当前内容。未保存的更改会丢失，确认继续吗？'))return;
-  originals.clear();map.forEach((v,k)=>originals.set(k,v));reader();shelf();atlas();sources();formation();alphabet();restoreCrossings();restoreCampaign();['ifBasis','ifChange','ifUnknown'].forEach((k,i)=>$(k).value=notes[i]);go(d.tab);
+  originals.clear();map.forEach((v,k)=>originals.set(k,v));reader();shelf();atlas();sources();formation();alphabet();restoreCrossings();restoreCampaign();['ifBasis','ifChange','ifUnknown'].forEach((k,i)=>$(k).value=notes[i]);restoreReplay();go(d.tab);
   $('m1-code').value='MY-'+String(Date.now()).slice(-6);dirty=false;rev++;status('已恢复项目 · '+f.name);notify('已核对文件完整性。原文和译稿仍需人工复核。')
  }
  async function act(op){

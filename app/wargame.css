@@ -1,0 +1,44 @@
+/* 04 keeps the map in its own coordinate space. Hidden tabs take no screen space. */
+#war-tools{display:none}
+body.m4{--a:#165747;--pale:#e8f2eb;--bright:#2f8670;display:flex;flex-direction:column;height:100vh;height:100dvh;min-height:0;overflow:hidden}
+.m4 .top{flex:none}
+.m4 .bar{padding-block:7px}
+.m4 .bar,.m4 main{width:100%;max-width:none}
+.m4 main{display:flex;flex:1;flex-direction:column;min-height:0;margin:0;padding:0}
+.m4 main>p.small,.m4 #model{display:none}
+.m4 .desk{margin:0;gap:5px 12px;padding:5px 24px;flex:none}
+.m4 .desk button,.m4 .desk .choose,.m4 .desk a{min-height:32px;padding:4px 8px;font-size:14px;line-height:1.48}
+.m4 .desk #projectMsg{max-width:26em;font-size:13px}
+.m4 #war-tools{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.m4 #war-tools a{font-weight:600;color:#10594d;text-underline-offset:4px}
+.m4 #module4{display:flex;flex:1;min-height:0;margin:0;padding:0}
+#war-view{display:block;flex:1;width:100%;height:100%;min-height:0;border:0;background:#faf9f4}
+#war-notes{width:min(820px,94vw);padding:20px;color:var(--ink,#183c34);border:1px solid #809d8e;border-radius:6px}
+#war-notes::backdrop{background:rgb(12 32 27/.38)}
+#war-title{margin:0;font-size:22px}
+#war-results{max-height:52vh;overflow:auto;overscroll-behavior:contain;margin-top:.8em}
+#war-results details{padding:.75em 0;margin:0;border:0;border-top:1px solid #c3d1ca}
+#war-results p{white-space:pre-wrap;overflow-wrap:anywhere}
+#war-results summary{cursor:pointer;color:#155745;overflow-wrap:anywhere}
+#war-query{min-width:0;flex:1}
+#war-count{font-size:14px}
+@media(max-width:1120px){.m4 .desk #projectMsg{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}.m4 .desk:has(#projectMsg.error) #projectMsg{position:static;clip-path:none;width:auto;height:auto;color:#973014}}
+@media(max-width:820px){
+ .bar{flex-wrap:wrap}.bar>.row{order:3;display:grid;grid-template-columns:repeat(3,minmax(0,1fr)) minmax(0,1.29fr);gap:2px;width:100%}
+ .bar>.row button{min-height:38px;letter-spacing:0;padding:4px 1px;font-size:clamp(12px,3.5vw,15px);white-space:nowrap}
+ .m4 .desk{padding:4px 9px;gap:4px;flex-wrap:nowrap}
+ .m4 .desk button,.m4 .desk .choose,.m4 .desk a{padding:4px;font-size:13px;white-space:nowrap}
+ .m4 #war-tools{gap:4px}
+}
+@media(max-width:580px){
+ .m4 .desk{display:flex;flex-wrap:wrap;justify-content:space-between;padding:3px 8px}
+ .m4 .desk>.row{gap:2px;flex:0 0 auto}
+ .m4 .desk .choose,.m4 .desk button,.m4 .desk a{padding:3px;font-size:12px;min-height:32px}
+ .m4 #war-tools a:not(#war-full){display:none}
+ .m4 #war-full{line-height:26px}
+ .m4 #war-tools{flex-wrap:nowrap}
+ .m4 .desk:has(#projectMsg.error) .row{width:100%}
+ #war-notes{padding:14px}
+}
+@media(max-width:354px){.bar{padding-inline:7px}.bar>.row button{font-size:12px}}
+@media(max-height:620px) and (min-width:791px){.m4{overflow-y:auto}.m4 main{min-height:540px}}

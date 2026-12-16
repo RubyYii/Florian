@@ -73,3 +73,9 @@ app/river-sides.js 列出四渡赤水纪念馆、人民网党史频道、中国�
 新增 Amiri、Noto Nastaliq Urdu、GFS Didot、GFS Neohellenic Italic 和五份经裁剪及改名的中韩文字体，来自 Ma Shan Zheng、Zhi Mang Xing、LXGW WenKai TC、Nanum Pen Script、Gowun Batang。子集仅面向字表中的示范字符。原名、修改、来源和 SIL OFL 声明见[字体许可](app/vendor/glyph-licenses.txt)。独立字表内也保留许可与字形资料出处。字体仅为比形示意。
 
 试读样册的短句和版面为自编练习。样册和脚本封装是相同的 .florian 数据，均不包含用于另行核验的历史行图和参考转写。
+
+## 04 兵棋推演 · 索姆河战役
+
+[逐条书目与定位](示例/索姆河1916/记录与出处.csv)记录原页、图题、转录、书目与外链。[战线时间依据](示例/索姆河1916/图线时间核对.csv)保留图题时刻、交接上限和跨日合图的区分。[逐日查核](示例/索姆河1916/逐日三方补查.html)区分目录与实际取得的图文。研究图线由本项目参照各来源可辨部分转录、对齐。德军团史、法军战史整理及报刊与战时原图分列，不代表各馆审定。
+
+军师日览的番号字位参照 Jean Michel Martin 的 [Carto1418](https://www.carto1418.fr/presentation.php) 及其[资料说明](https://www.carto1418.fr/Sources.html)，可查[逐日编号与出处](示例/索姆河1916/后世概图番号索引.csv)。未收录馆藏 PDF、网页镜像或第三方图版。影片由本项目的文字与矢量地图生成。所列资料的权利由原权利人保留。

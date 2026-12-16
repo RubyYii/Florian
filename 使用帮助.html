@@ -2,7 +2,7 @@
 <style>*{box-sizing:border-box}body{margin:0;background:#f8f7f1;color:#233730;font:17px/1.85 "Microsoft YaHei",sans-serif}header,main{margin:auto;max-width:870px;padding:22px}header{display:flex;justify-content:space-between;border-bottom:1px solid #b7cabe;gap:18px;flex-wrap:wrap}a{color:#155e52;text-underline-offset:4px;font-weight:bold}h1,h2{font-family:SimSun,serif;color:#13473d;line-height:1.45}h1{font-size:2.3em;margin:.3em 0}h2{margin:0 0 .55em}section{padding:27px 0;border-top:1px solid #bdccbc}nav{display:flex;gap:8px 22px;flex-wrap:wrap;margin:18px 0}b{color:#8a3922}li{margin:.65em 0}code{font-size:.95em;overflow-wrap:anywhere;background:#f1ebdf;padding:.2em .35em}aside{background:#e6efe6;padding:14px 18px;margin:16px 0}p{margin:.65em 0}footer{padding:25px 0}</style></head>
 <body><header><strong>史料工坊　/　使用帮助</strong><a href="打开工坊.html" target="_blank" rel="noopener">打开工坊 ↗</a></header><main>
 <h1>从一份原件开始</h1><p>公开网页可试用。处理个人资料，请先<a href="https://github.com/RubyYii/Florian/archive/refs/heads/main.zip">下载 ZIP</a>，右键点“全部提取”，在 Florian-main 文件夹双击“打开工坊.html”。请保留 app 目录。新版桌面 Chrome 或 Edge 即可。</p>
-<nav><a href="#save">保存</a><a href="#part1">扫描与译文</a><a href="#part2">书架</a><a href="#part3">战阵和地图</a><a href="#model">启用模型</a><a href="#learn">开发教学</a></nav>
+<nav><a href="#save">保存</a><a href="#part1">扫描与译文</a><a href="#part2">书架</a><a href="#part3">战阵和地图</a><a href="#part4">兵棋推演</a><a href="#model">启用模型</a><a href="#learn">开发教学</a></nav>
 <section id="save"><h2>明天怎样接着做</h2>
 <p>点顶部<b>保存项目</b>，在浏览器下载列表确认有一个 .florian 文件。关掉页面后再打开工坊，点<b>打开项目</b>选择它。它包含当前校读的 PDF、转写和译稿、书架、字表、已提交的资料卡、阵位、背景记录、假设笔记与当前地图。双读与分批识别候选、存疑、全书词表和批次进度随项目保存。普通单页 OCR 未采用的结果、尚未提交的表单、模型会话和密钥不会打包。项目未加密，请留在私人目录。</p>
 <aside>可在校读区下方展开“本机自动备份”，主动为本书开启。只保留一本的校读记录和原 PDF，浏览器清理或更换路径时可能无法恢复。换书会关闭自动备份。换书前请保存一份项目，尤其是要保留各书译稿时。书架只收核对后的转写。保存后先试着重开一次，另存新版本比覆盖旧文件稳妥。</aside>
@@ -88,6 +88,12 @@
 <p><b>自己画图。</b>在地图工作台展开“自己生成地图”，输入“西部高山，南边森林，一条河从西向东，北面有两座村庄”。点“本机读描述”，或在智能版请模型提取参数。检查下拉框，手调山地、河流、树林与种子。预览满意后点“用这幅图打开 3D”。同一版本中保留参数和种子能重绘。也可以分别下载底图和高度图。</p>
 <p>游戏截图可用 PNG、JPG 或 WebP。自带高度图请用同尺寸、同范围的不透明灰度 PNG，每张上限 8 MiB。只有底图时地表保持平面。3D 用鼠标拖动旋转，滚轮缩放。浏览器不支持 WebGL 2 时自动改用兼容绘制。</p>
 <aside>“假设分支”用来写明依据、改动与未知项。天气是画面覆盖，地表起伏为相对量，建筑只作示意。生成地图不能还原真实地貌。工作台不推算战果、真实洪水、战损和经济净额。</aside></section>
+<section id="part4"><h2>04　兵棋推演</h2>
+<p><a href="打开工坊.html#4">打开索姆河战役</a>。点日期换日，选「按小时」逐小时播放。也可以在「地段连看」选择「萨伊 · 法德逐时对读」。在有战线的一步点「固定图线」，随后换步，赭色虚线只供对照。点「撤下对照」清除。切换到其他功能会暂停播放。</p>
+<p>「项目史料」可在本机检索 01 的已核转写、02 的书架原文和 03 的资料卡。只有已载入当前工坊的项目可查，个人材料不自动上图。用「保存项目」记录当前日期与条目或小时。重开时不保留播放、缩放、临时叠线和连看队列。旧版项目没有回放位置，首次进入从 7 月 1 日开始。</p>
+<p>141 天中 71 天有单日依据的局部战线，4 天仅登记跨日合图的末日，66 天缺线。17 天有可联系到钟点的局部图线，另 2 天只能限定接防完成的最迟时间。报告、命令和行动时刻分别标明，各国时钟未统一换算。军师日览按后世研究图的文字位置标注，不能推定兵力、实控范围或行进路线。使用自定义研究图例，未获军用规范认证。</p>
+<p><a href="示例/索姆河1916/逐日三方补查.html">逐日三方补查</a>　<a href="示例/索姆河1916/141天地图索引.html">分步索引</a>　<a href="示例/索姆河1916/索姆河_141天同图回放.mp4">完整回放 · 2 小时 54 分 49 秒</a>　<a href="示例/索姆河1916/军师日览_141天.mp4">军师日览 · 9 分 24 秒</a></p>
+<p>影片是无声阅读版。播放时长依文字量安排，章节可按日期定位。完整下载后可离线播放。查阅外部档案原页需联网。</p></section>
 <section id="model"><h2>可选　启用模型</h2>
 <p>离线 OCR、原词检索、对读和本机地图无需账户。GitHub Pages 不调用你的订阅。要用翻译、语义拟补、选句与描述解析，请下载完整项目。</p>
 <ol><li>Windows 电脑先装 <a href="https://nodejs.org/en/download">Node.js 22 或更新的长期支持版</a>。已有可用的 <a href="https://developers.openai.com/codex/cli/">Codex CLI</a> 并用 ChatGPT 登录时直接跳到下一步。仅装桌面应用未必能找到 CLI。可在 Windows 终端一次性执行 <code>npm.cmd install -g @openai/codex</code>，完成后执行 <code>codex.cmd login</code>，选择本人 ChatGPT 账户。之后日常使用无需重复粘贴命令。</li>

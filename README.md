@@ -8,6 +8,10 @@
 
 **02 查证与对读**　[打开书架](https://rubyyii.github.io/Florian/打开工坊.html#2)　导入 01 的核对稿和同一原件，按版本和页码并排查证。每册上限 500 页，单个 PDF 上限 150 MiB。译文、试读候选与复核清单不会作为书架证据。
 
+**04 兵棋推演**　[打开索姆河战役](https://rubyyii.github.io/Florian/打开工坊.html#4) · [逐日核对英法德材料](https://rubyyii.github.io/Florian/示例/索姆河1916/逐日三方补查.html) · [读图说明](https://rubyyii.github.io/Florian/使用帮助.html#part4)
+
+从 1916 年 7 月 1 日至 11 月 18 日，在固定底图上按日、按小时或按地段查看 1,885 步记录。71 天有单日依据的局部图线，4 天只登记跨日合图，66 天仍缺图线。点「项目史料」可对读已载入工坊的原文和资料卡。下载版也可双击 [04_兵棋推演.html](04_兵棋推演.html)。
+
 **03 史料与图版**　[战役空间对读](https://rubyyii.github.io/Florian/03_战役空间对读.html) · [文字对读](https://rubyyii.github.io/Florian/03_战役空间对读.html#read) · [载入原图、预填和制图](手册/战役空间对读.md)
 
 **03 战役讲解**　[从全局看四渡赤水](https://rubyyii.github.io/Florian/打开工坊.html#3)　[叙永为什么撤围](https://rubyyii.github.io/Florian/打开工坊.html?view=campaign&step=3#3)　[垓下之战](https://rubyyii.github.io/Florian/打开工坊.html?view=campaign&case=gaixia#3)　[换成自己的战役](手册/战役讲解换例.md)
