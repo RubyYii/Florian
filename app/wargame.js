@@ -6,7 +6,7 @@
  // On disk Chrome requires local file access for the bundled scripts and styles.
  if(location.protocol==='file:')frame.sandbox.add('allow-same-origin');
  let cursor='', refs=[], mounted=false;
- // Only a date and a fixed replay token may cross between the two documents.
+ // The bookmark channel only accepts a date and a replay token.
  const valid=value=>{
    if(typeof value!=='string'||value.length>32)return false;
    const m=/^(1916-(?:(?:07|08|10)-(?:0[1-9]|[12]\d|3[01])|09-(?:0[1-9]|[12]\d|30)|11-(?:0[1-9]|1[0-8])))(?:\/(?:notes|atlas|h(?:[0-9]|1[0-9]|2[0-3])|[A-Z][A-Z0-9]{1,11}(?:\.\d+)?))?$/.exec(value);
@@ -19,9 +19,12 @@
    cursor=event.data.pos;open.setAttribute('href',address());
  });
  function visible(active){
-   if(!active){tell('pause');if(panel.open)panel.close();return}
-   if(!mounted){mounted=true;frame.src=address()}
-   else requestAnimationFrame(()=>tell('resize'));
+   if(!active){tell('pause');if(panel.open)panel.close();window.WarDesk?.hide();return}
+   if(!mounted){
+    mounted=true;
+    frame.onload=()=>window.WarDesk?.connect(frame);
+    frame.src=address();
+   }else {requestAnimationFrame(()=>tell('resize'));window.WarDesk?.refresh()}
  }
  function prepare(saved){
    failIf(saved!==undefined&&!valid(saved),'兵棋回放的日期或记录编号无效。');
@@ -34,7 +37,7 @@
     open.setAttribute('href',address());
    };
  }
- window.Wargame=Object.freeze({visible,prepare,snapshot:()=>cursor,pause:()=>tell('pause')});
+ window.Wargame=Object.freeze({visible,prepare,snapshot:()=>cursor,pause:()=>tell('pause'),readProject});
  function readProject(){
    const reader=Reader.snapshot();
    window.Shelf.observe?.();
@@ -53,14 +56,14 @@
        }
        const key=JSON.stringify([b.key,b.sha256,page.pdf,page.printed,page.text]);
        if(origin.has(key)){origin.get(key).label='01、02 · 已核原文';continue}
-       const item={label:desk===1?'01 · 已核原文':'02 · 书架原文',name:[b.title,b.edition,'PDF '+page.pdf,page.printed&&'印页 '+page.printed].filter(Boolean).join('　'),text:page.text};
+       const item={label:desk===1?'01 · 已核原文':'02 · 书架原文',name:[b.title,b.edition,'PDF '+page.pdf,page.printed&&'印页 '+page.printed].filter(Boolean).join('　'),text:page.text,hash:b.sha256,type:'quote'};
        list.push(item);origin.set(key,item);
      }
    }
    if(real)addPages(real,1);
    if(!shelf.pack)for(const book of shelf.books)addPages(book,2);
    for(const c of Sources.snapshot()){
-     list.push({label:'03 · 资料卡',name:[c.source,c.stage,c.date,c.place].filter(Boolean).join('　'),text:c.text||''});
+     list.push({label:'03 · 资料卡',name:[c.source,c.stage,c.date,c.place].filter(Boolean).join('　'),text:c.text||'',context:[c.date,c.place,c.size,c.land].filter(Boolean).join(' '),place:c.place,url:c.url,type:c.kind==='手录摘文'?'quote':'lead'});
    }
    return list;
  }

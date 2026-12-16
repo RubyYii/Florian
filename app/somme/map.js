@@ -11,13 +11,18 @@ let pages=[],which={};S.forEach((s,i)=>s.ids.forEach(k=>which[k]=i));
 const qbtn=act=>document.querySelector('[data-act="'+act+'"]'), hilite=(a,b)=>qbtn(a).classList.toggle('on',!!b);
 
 const visible=()=>extra?[]:step>=0?S[step].ids:hour>=0?D[day].ids.filter(k=>hourOf(R[k])===hour):D[day].ids;
-const hourOf=o=>{let m=o.t.match(/(\d{1,2}):(\d\d)/);return m?Number(m[1]):-1};
-const clockSummary=()=>step>=0?S[step].t:hour>=0?pad(hour)+':00–'+pad(hour)+':59':extra?'旁证':isAtlas()?'军师日览':'全日合看';
+// Keep the original catalog, film and source chronology intact. Personal
+// values affect the hour view, the marked counters and the comparison cards.
+let personal=new Map(),reviewPort=null;
+const viewTime=o=>personal.get(o.id)?.time||o.t;
+const hourOf=o=>{let m=viewTime(o).match(/(\d{1,2}):(\d\d)/);return m?Number(m[1]):-1};
+const stepClock=s=>s.ids.some(k=>personal.get(k)?.time)?'原载 '+s.t+' · 另有校时':s.t;
+const clockSummary=()=>step>=0?stepClock(S[step]):hour>=0?pad(hour)+':00–'+pad(hour)+':59':extra?'旁证':isAtlas()?'军师日览':'全日合看';
 const dd=i=>D[i].d.slice(5).replace('-','月')+'日', full=i=>'1916 年 '+Number(D[i].d.slice(5,7))+' 月 '+Number(D[i].d.slice(-2))+' 日';
 const describe=o=>unq(o.features.map(f=>codes[f.mode])).join(' · ')||o.why||'无定位';
 const sidestring=f=>((side[f.side]||'')+(f.unit?(f.side==='新'?'':' ')+f.unit:''))+(f.kind==='阵线'&&f.side==='界'?'':' · '+f.kind);
 function notify(s){$('toast').hidden=false;$('toast').textContent=s;clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('toast').hidden=true,3300)}
-function geom(o){return o.features.filter(f=>enabled[layer[f.mode]]).map(f=>({...f,id:o.id,t:o.t,mark:o.mark,place:o.place,origin:o.origin}))}
+function geom(o){return o.features.filter(f=>enabled[layer[f.mode]]).map(f=>({...f,id:o.id,t:viewTime(o),mark:o.mark,place:o.place,origin:o.origin}))}
 function flatten(f){return shapes.includes(f.mode)?f.coords.flat():f.coords}
 function proj([x,y]){return [W/2+(x-cx)*scale,H/2+(y-cy)*scale]}
 function bbox(a){if(!a.length)return;let x=a.map(p=>p[0]),y=a.map(p=>p[1]);return [Math.min(...x),Math.min(...y),Math.max(...x),Math.max(...y)]}
@@ -159,14 +164,16 @@ function draw(){
  else if(fs.some(f=>/合图/.test(f.mark)))nar='跨日合图 · 不可拆分为独立单日态势';
  else if(fs.some(f=>R[f.id].mapRole==='地物'))nar='订正版壕段只作地物参照，实控未核';
  if(board&&secondary.note&&!outside&&!isAtlas()&&!fs.some(f=>/合图/.test(f.mark)||R[f.id].mapRole==='地物'))nar=secondary.note;
- $('mapnote').textContent=nar;
+ $('mapnote').textContent=(!isAtlas()&&visible().some(k=>personal.has(k))?'个人校订 · 图形及原载步序未变　':'')+nar;
  report={atlas:secondary.n,atlasText:secondary.shown,count:bycount,declared:board?secondary.drawn:declared.length,rest:board?secondary.rest:rest,outside,scale,fs:fs.length,shown:unq(fs.map(f=>f.id)),compare:refs.length};
 }
 function showCard(o,active=false){
  let tags=unq(o.features.map(sidestring)),place=o.place||o.features.flatMap(f=>f.names||[]).join('、');
  let summary=(o.features.some(f=>f.mode==='label')?tags.length>5?tags.slice(0,4).join('　')+' 等 '+subset('label',[o]).length+' 个番号':tags.join('　'):tags.join('　'))||o.mark+'　'+place;
  let detail=(place&&tags.length?place+' · ':'')+describe(o);if(o.id==='G95')summary='英法德三方 · 开战部署与前沿';
+ const p=personal.get(o.id);
  let title=o.t+(o.seq?'　'+o.seq.join('/'):'');
+ if(p)title='原载 '+title+' ／ 个人校订 '+[p.time,p.people&&p.people+'人',p.note&&'有异说'].filter(Boolean).join(' · ');
  let units=o.features.filter(f=>f.mode==='label');let names=units.length?`<details ${o.id==='G95'&&step>=0&&!film?'open':''}><summary>原图 ${units.length} 个番号</summary><p>${unq(units.map(f=>f.side)).map(s=>esc(units.filter(f=>f.side===s).map(f=>sidestring(f).replace(' · 部署','')).join('、'))).join('<br>')}</p></details>`:'';return `<article data-card="${o.id}"><div class="line1"><b class="tm">${esc(title)}</b><span>${esc(o.mark)}</span><span class="ref">${esc(o.origin==='线'?'线索':o.origin+'源')} · ${o.id}</span></div><div class="who"><button class="rowlink" data-go="${o.id}" title="${o.extra?'查看出处':'单看这条记录'}">${esc(summary)}</button></div><p>${esc(o.text)}</p>${names}<div class="foot"><span>${esc(detail)}</span><button data-source="${o.id}">出处 ↗</button></div></article>`;
 }
 function clockTabs(){
@@ -177,17 +184,17 @@ function clockTabs(){
 function update(){
  const d=D[day], ids=visible(), today=step<0&&hour<0&&!extra, n=d.steps.indexOf(step)+1, gap=Z.stats.jointOnly.includes(d.d)?'仅跨日合图':d.lines.length?'有局部战线':d.grids.length?'只见阵线点':'战线缺证';
  $('date').textContent=full(day);$('picker').value=d.d;$('dayno').textContent=`第 ${day+1} / 141 天`;
- $('steptext').innerHTML=`<b>${gap}</b>　${d.ids.length} 条记录　${d.nclock} 条含钟点　<button data-act="checks" id="checks">三方补查 ↗</button>`;
+ $('steptext').innerHTML=`<b>${gap}</b>　${d.ids.length} 条记录　${personal.size?'原载 ':''}${d.nclock} 条含钟点　<button data-act="checks" id="checks">三方补查 ↗</button>`;
  hilite('overview',today&&!isAtlas());hilite('atlas',isAtlas());hilite('list',step>=0);hilite('hour',hour>=0);hilite('extra',extra);hilite('auto',follow);hilite('pin',pins);hilite('prevline',pins?.prev);
  qbtn('prev').disabled=day===0;qbtn('next').disabled=day===140;
  qbtn('pin').textContent=pins?'撤下对照':'固定图线';
  $('days').querySelector('.on')?.classList.remove('on');$('days').children[day].classList.add('on');
- $('tracklabel').textContent=step>=0?`本日 ${n} / ${d.steps.length} 步　·　${S[step].tag}`:hour>=0?'按原载小时检索':extra?'不计入回放':'日内合看 · 非同时态势';
+ $('tracklabel').textContent=step>=0?`本日 ${n} / ${d.steps.length} 步　·　${S[step].tag}`:hour>=0?(personal.size?'按个人版小时检索':'按原载小时检索'):extra?'不计入回放':'日内合看 · 非同时态势';
  clockTabs();
  let context='',list=ids;
  if(extra){list=d.extra;context='跨日、日期待核和刊发记录只供对读，均未据此落点或补线。'}
- else if(step>=0)context=`第 ${n} / ${d.steps.length} 步　·　${S[step].tag}　·　原载时制`;
- else if(hour>=0)context='按时间栏首个钟点归档，包含报告与约时。未换算各国时钟，时段不摊入每一小时。';
+ else if(step>=0)context=`第 ${n} / ${d.steps.length} 步　·　${S[step].tag}　·　原载时制`+(ids.some(k=>personal.has(k))?'。校订已标在卡片和算子上，分步仍按原载顺序。':'');
+ else if(hour>=0)context=(personal.size?'个人版按校订时刻归档，未改条目仍取原载首个钟点。':'按时间栏首个钟点归档，包含报告与约时。')+'未换算各国时钟，时段不摊入每一小时。';
  else context='汇集这一天的不同时间和出处。点记录标题逐步看，未记钟点的条目另列。';
  const warning=!list.length?(extra?'本日未另收旁证。':'本小时没有可归入的钟点记录。未据此判定没有行动。'):!extra&&!ids.some(k=>R[k].features.length)?'本步没有足够的空间依据。地图只显示地理底图。':'';
  let seen=false, group='';
@@ -199,6 +206,12 @@ function update(){
  }).join('');
  $('records').innerHTML=`<div class="desc">${esc(context)}</div>${warning?`<div class="warn">${esc(warning)}</div>`:''}${cards}`;
  $('records').scrollTop=0;
+ if(reviewPort&&!film&&!isAtlas())for(const card of $('records').querySelectorAll('[data-card]')){
+   const id=card.dataset.card,button=document.createElement('button');
+   button.textContent=personal.has(id)?'查看校订':'对读校正';
+   button.onclick=()=>{stop();reviewPort.postMessage({open:id})};
+   card.querySelector('.foot')?.append(button);
+ }
  const q=$('clips');q.hidden=film||extra||hour>=0||isAtlas();
  if(!q.hidden){
   q.innerHTML=d.steps.map((ix,n)=>{

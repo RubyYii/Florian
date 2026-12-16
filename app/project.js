@@ -18,6 +18,7 @@
  async function bundle(){
   const data={tab:+location.hash.slice(1)||1,reader:Reader.snapshot(),review:Reader.review(),shelf:Shelf.snapshot(),atlas:Atlas.snapshot(),crossings:Crossings.snapshot(),campaign:Campaign.snapshot(),sources:Sources.snapshot(),formation:Formation.snapshot(),chart:Alphabet.snapshot(),hypothesis:['ifBasis','ifChange','ifUnknown'].map(k=>$(k).value),files:[]},pdfs=[];
   const replay=window.Wargame?.snapshot();if(replay)data.somme=replay;
+  const corrections=window.WarDesk?.snapshot();if(corrections)data.sommeReview=corrections;
   for(const b of referenced(data)){
    if(data.files.some(r=>r.hash===b.sha256))continue;
    const f=file(b);failIf(!validFile(f)||data.files.length>=33,'缺少原件或超出 33 份、单份 150 MiB 的限制。');pdfs.push(f);data.files.push({hash:b.sha256,size:f.size})
@@ -50,6 +51,7 @@
  window.ProjectArchive=Object.freeze({inspect});
  async function open(f,version){
   const {d,map}=await inspect(f),restoreReplay=Wargame.prepare(d.somme);
+  const restoreReview=WarDesk.prepare(d.sommeReview);
   const notes=d.hypothesis||['','',''];failIf(!Array.isArray(notes)||notes.length!==3||notes.some(s=>typeof s!=='string'||s.length>1800),'假设笔记异常。');
   const restoreCrossings=Crossings.prepare(d.crossings),restoreCampaign=Campaign.prepare(d.campaign);
   await CampaignFormat.decode(d.campaign?.custom);
@@ -57,7 +59,7 @@
   const atlas=await Atlas.prepare(d.atlas),reader=await Reader.prepare(d.reader,map.get(d.reader.book.sha256),d.review);
   failIf(rev!==version,'载入期间有新修改，请先保存再打开。');
   if(dirty&&!confirm('将用打开的项目替换当前内容。未保存的更改会丢失，确认继续吗？'))return;
-  originals.clear();map.forEach((v,k)=>originals.set(k,v));reader();shelf();atlas();sources();formation();alphabet();restoreCrossings();restoreCampaign();['ifBasis','ifChange','ifUnknown'].forEach((k,i)=>$(k).value=notes[i]);restoreReplay();go(d.tab);
+  originals.clear();map.forEach((v,k)=>originals.set(k,v));reader();shelf();atlas();sources();formation();alphabet();restoreCrossings();restoreCampaign();['ifBasis','ifChange','ifUnknown'].forEach((k,i)=>$(k).value=notes[i]);restoreReview();restoreReplay();go(d.tab);
   $('m1-code').value='MY-'+String(Date.now()).slice(-6);dirty=false;rev++;status('已恢复项目 · '+f.name);notify('已核对文件完整性。原文和译稿仍需人工复核。')
  }
  async function act(op){

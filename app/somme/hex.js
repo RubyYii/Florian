@@ -103,7 +103,12 @@ const HexBoard=(()=>{
  const outline=f=>['area','object','atlas','line'].includes(f.mode);
  const word=f=>f.mode==='atlas'?'概图':f.mode==='line'?'线段':f.kind;
  const fullName=f=>f.unit?.startsWith(f.side)?f.unit:(side[f.side]||f.side)+' '+(f.unit||'番号未载');
- const lower=o=>field==='cell'?o.cell:field==='people'?quantity(o.f)?.[1]||'—':shortTime(o.f.t);
+ const lower=o=>{
+  const p=personal.get(o.f.id);
+  if(field==='cell')return o.cell;
+  if(field==='people')return p?.people?'校'+p.people:quantity(o.f)?.[1]||'—';
+  return p?.time?'校'+p.time:shortTime(o.f.t);
+ };
  function entries(fs){
   let all=[],marks='',n=0;
   const add=(f,index)=>{
@@ -204,7 +209,7 @@ const HexBoard=(()=>{
   const mid=group?group.length+'条':shortUnit(f);
   const base=group?cell:lower(o);
   const label=group?f.side+'方 · 格 '+cell+' · '+group.length+'条注记，点开逐条查阅':
-   fullName(f)+' · '+f.kind+' · '+f.t+' · '+evidence(f)+' · 格 '+cell+' · '+(quantity(f)?.[2]||'人数未核');
+   fullName(f)+' · '+f.kind+' · '+(personal.has(f.id)?'个人校订 · ':'')+f.t+' · '+evidence(f)+' · 格 '+cell+' · '+(personal.get(f.id)?.people?personal.get(f.id).people+'人':quantity(f)?.[2]||'人数未核');
   const text=(v,y,font,w,fill,weight)=>'<text y="'+y+'" font-size="'+Math.min(font,w/width(v))+'" fill="'+fill+'" font-weight="'+weight+'">'+esc(v)+'</text>';
   const pale='#fffcf1',fore=light?color:pale;
   const token='<g data-token="'+key+'" class="hex-token'+(group?' stack':'')+(light?' hollow':'')+'" transform="translate('+xy([slot.x,slot.y])+') scale('+r/40+')" role="button" tabindex="0" aria-label="'+esc(label)+'">'+
@@ -269,12 +274,14 @@ const HexBoard=(()=>{
   if(piles.has(key))return roster(piles.get(key));
   const o=items.find(t=>t.key===key);if(!o)return;
   const {f,cell,cells}=o,atlas=f.mode==='atlas',a=atlas?Z.atlas[day]:R[f.id],n=quantity(f);
+  const personalData=personal.get(f.id);
   const same=items.filter(t=>t!==o&&t.cell===cell);
   const source=atlas?href(a.url,'Carto1418 · '+a.title):'<button data-source="'+f.id+'">核对出处 · '+f.id+'</button> <button data-link="'+f.id+'">单看这条</button>';
   const adjacent=same.length?'<h3>同格注记 · 不代表同时在场</h3>'+same.map(t=>'<button data-token="'+t.key+'">'+esc(fullName(t.f)+'　'+t.f.t)+'</button>').join(' '):'';
   modal(fullName(f)+'　'+f.kind,'<p><b>'+D[day].d+'　'+esc(atlas?'仅到日':f.t)+'</b>　'+esc(evidence(f))+'</p>'+
     '<dl class="hex-info"><dt>图面格号</dt><dd>'+esc(cell)+(cells.length>1?'　该条另涉 '+esc(cells.filter(c=>c!==cell).join('、')):'')+'</dd>'+
-    '<dt>人数</dt><dd>'+esc(n?n[2]:'—　未核定，不能按满编人数补算。')+'</dd></dl><p>'+esc(why[f.mode])+'</p>'+
+    (personalData?'<dt>个人校订</dt><dd>'+esc([personalData.time,personalData.people&&personalData.people+' 人',personalData.note&&'有异说'].filter(Boolean).join(' · '))+'　原时刻 '+esc(a.t)+'</dd>':'')+
+    '<dt>原载人数</dt><dd>'+esc(n?n[2]:'—　未核定，不能按满编人数补算。')+'</dd></dl><p>'+esc(why[f.mode])+'</p>'+
     (atlas?'':'<p><b>'+esc(a.place||f.names?.join('、')||a.mark)+'</b>　'+esc(a.text)+'</p>')+
     '<p>'+source+'　<button data-act="roster">算子表</button></p>'+adjacent);
  }
@@ -305,5 +312,5 @@ const HexBoard=(()=>{
  $('map').addEventListener('focusout',()=>highlight({target:$('map')}));
  $('hex-field').onchange=()=>{field=$('hex-field').value;draw()};
  controls();
- return {get active(){return active},render,inspect,roster,help,switchTo,people,jumpToCount};
+ return {get active(){return active},render,inspect,roster,help,switchTo,people,jumpToCount,originalCount:id=>quantity({id})?.[1]||''};
 })();

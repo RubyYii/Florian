@@ -70,7 +70,7 @@ for(let column=2081;column<=2095;column+=2){
 }
 const sommePath='示例/索姆河1916/';
 const mapPage=sommePath+'索姆河_141天同图回放.html';
-for(const file of ['04_兵棋推演.html','app/wargame.css','app/wargame.js'])allowed.add(file);
+for(const file of ['04_兵棋推演.html','app/wargame.css','app/wargame.js','app/war-academic.js','app/war-archives.js','app/war-evidence.js','app/war-search.js','app/war-review.js','app/war-review.css'])allowed.add(file);
 for(const file of ['map.css','map.js','atlas.js','hex.js','relief.js','series.js','start.js'])allowed.add('app/somme/'+file);
 allowed.add(sommePath+'elevation.js');
 for(const file of ["141天地图索引.html", "七月二十六日四营部署.html", "九月三日穆凯农场.html", "九月十四日法军正午.html", "八月十四日德方晨图.html", "十月十日德军第29团.html", "德军日图_萨伊.html", "战时日记附图连看.html", "打开军师日览.html", "法德对读_萨伊.html", "澳德对读_穆凯农场.html", "索姆河_141天同图回放.html", "进退记录_穆凯农场.html", "逐日三方补查.html", "data.js"])allowed.add(sommePath+file);
@@ -109,10 +109,11 @@ function create(key='',runner=codex,probe=loggedIn,other=deepseek){
    if(file==='halle.html')data=data.toString('utf8').replace('href="index.html"','href="打开工坊.html#1"');
    if(file==='01_史料校译.html')data=data.toString('utf8').replace("connect-src 'none'","connect-src 'self'").replace('<head>','<head><meta name="local-assistant" content="yes">');
    if(file==='使用帮助.html')data=data.toString('utf8').replaceAll('href="手册/','href="https://rubyyii.github.io/Florian/手册/');
-   if(file==='打开工坊.html')data=data.toString('utf8').replace("connect-src https:","connect-src 'self' https:").replace('<head>','<head><meta name="local-assistant" content="yes">');
+   if(file==='打开工坊.html')data=data.toString('utf8').replace('img-src data: blob:', 'img-src data: blob: https://books.google.com/googlebooks/images/poweredby.png').replace("connect-src https:","connect-src 'self' https:").replace('<head>','<head><meta name="local-assistant" content="yes">');
    return reply(200,data,file.endsWith('.css')?'text/css':file.endsWith('.js')?'text/javascript; charset=utf-8':'text/html; charset=utf-8',file===mapPage)
   }
-  if(req.method!=='POST'||req.headers.origin!==origin||req.headers['x-florian']!=='preview'||!['run','status'].includes(file))return reply(403,{error:'只接受本机工具的确认。'});
+  if(req.method!=='POST'||req.headers.origin!==origin||req.headers['x-florian']!=='preview'||!['run','status','war-query'].includes(file))return reply(403,{error:'只接受本机工具的确认。'});
+  if(file==='war-query')return require('./war-licensed.cjs')(req,res,reply);
   try{
    if(file==='status'){
     let state;try{await probe();state='已检测到 ChatGPT 登录。'}catch(e){state=e.message}
@@ -147,6 +148,6 @@ if(require.main===module)(async()=>{
  const key=process.argv.includes('--deepseek')?await readSecret():'';
  const url=(await create(key).listen())+(process.argv.includes('--edition')?encodeURIComponent('01_史料校译.html'):'');
  console.log('史料工坊已在本机启动。只在你逐次确认后发送文字。关闭这个窗口可停止服务。请勿分享本机地址。\n'+url);
- if(win&&!process.argv.includes('--no-open'))cp.execFile('rundll32.exe',['url.dll,FileProtocolHandler',url],{windowsHide:true},()=>{})
+ if(win&&!process.argv.includes('--no-open'))cp.execFile('rundll32.exe',['url.dll,FileProtocolHandler',url],{windowsHide:true,env:Object.fromEntries(Object.entries(process.env).filter(([k])=>!/^FLORIAN_.*_API_KEY$/i.test(k)))},()=>{})
 })();
 module.exports={create,codex,loggedIn,deepseek};
