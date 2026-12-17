@@ -2,6 +2,7 @@
 const rootEl = id => document.getElementById(id);
 const el = (tag,text,cls) => { const v=document.createElement(tag);if(text!=null)v.textContent=text;if(cls)v.className=cls;return v;};
 const originals=new Map();
+const projectByteLimit=320*1024**2;
 function notify(message,error=false){
  const n=rootEl('notice');n.hidden=!message;n.classList.toggle('bad',error);n.textContent=message;clearTimeout(notify.time);
  if(message)notify.time=setTimeout(()=>{n.hidden=true},error?9000:4600)
@@ -52,11 +53,11 @@ async function jsonFile(f){
  try{data=JSON.parse((await f.text()).replace(/^\uFEFF/,''))}catch{throw Error('JSON 语法不正确。请检查双引号、逗号和 UTF-8 编码。')}
  return data
 }
-async function readBooks(list,mode){
+async function readBooks(list,mode,destination=originals){
  const files=Array.from(list),pdf=files.filter(f=>/\.pdf$/i.test(f.name)),js=files.filter(f=>/\.json$/i.test(f.name));
- failIf(!js.length||pdf.length!==js.length||files.length!==2*js.length||js.length>(mode==='raw-v1'?1:4),'请选择配对的 JSON 和 PDF。校读每次 1 对，书架一次可选 1 至 4 对。');
- const hashes=new Set(),keys=new Set(),result=[],verified=new Set();
- for(const f of pdf){failIf(f.size>150*1024**2,'单份 PDF 不超过 150 MiB。');const h=await digest(await f.arrayBuffer());hashes.add(h);originals.set(h,f)}
+ failIf(!js.length||pdf.length!==js.length||files.length!==2*js.length||(mode==='raw-v1'&&js.length!==1),'请选择配对的 JSON 和 PDF。校读每次 1 对，书架可同时选多对。');
+ const hashes=new Map(),keys=new Set(),result=[],verified=new Set();
+ for(const f of pdf){failIf(f.size>150*1024**2,'单份 PDF 不超过 150 MiB。');hashes.set(await digest(await f.arrayBuffer()),f)}
  for(const f of js){
    const o=await jsonFile(f),b=o?.book;
    failIf(o?.kind!==mode,mode==='raw-v1'?'请选 extract.py 的 raw.json 草稿。':'只读第一册导出的 checked.json 核对稿。');
@@ -66,6 +67,7 @@ async function readBooks(list,mode){
    failIf(verified.has(b.sha256)||keys.has(b.key),'文件或版本号重复。');
    verified.add(b.sha256);keys.add(b.key);result.push(b)
  }
+ for(const [hash,f] of hashes)destination.set(hash,f);
  return result
 }
 function original(book){

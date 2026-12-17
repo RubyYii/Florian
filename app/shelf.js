@@ -29,6 +29,8 @@ function entries(){
 function coverage(){
  observe();
  const hidden=[],notes=[];
+ const tooLarge=!pack&&books.reduce((n,b)=>n+(originals.get(b.sha256)?.size||0),0)>=projectByteLimit;
+ if(tooLarge)notes.push('书架原件已达 320 MiB，仍可本地检索和对读。当前书架无法整包保存，请保留原件和核对稿，按项目分开保存。');
  for(const b of scope()){
   const stale=b.pages.filter(p=>blocked(b,p));
   if(stale.length){
@@ -37,12 +39,13 @@ function coverage(){
   }
   if(b.selection)notes.push(b.key+' 收录 '+S.describe(b)+'。'+(S.segments(b)?'分段来自导入时的校译项目，修订后请重新导入。':'未入架页不参与查证。'));
  }
- $('coverage').hidden=!notes.length;$('coverage').textContent=notes.join('　');$('coverage').classList.toggle('error',!!hidden.length);
+ $('coverage').hidden=!notes.length;$('coverage').textContent=notes.join('　');$('coverage').classList.toggle('error',tooLarge||!!hidden.length);
  return hidden.join('|');
 }
 function choose(bs,practice,held=[]){
  const keep=new Set(held);
- for(const b of bs)if(books.includes(b)&&!practice){
+ const retained=!practice&&suspended.size?new Set(books):null;
+ if(retained)for(const b of bs)if(retained.has(b)){
   for(const p of b.pages){const id=S.id(b,p);if(suspended.has(id))keep.add(id)}
  }
  suspended=keep;
@@ -149,6 +152,7 @@ $('view').onclick=guarded(async()=>{
  finally{if(doc)await doc.destroy()}
 });
 function renderPins(){
+ if(!pins.length){$('cards').replaceChildren();$('pair').hidden=true;return}
  const map=new Map(entries().map(row=>[row.item.id,row]));
  pins=pins.filter(id=>map.has(id));$('cards').replaceChildren();$('pair').hidden=!pins.length;
  for(const id of pins){
@@ -204,15 +208,16 @@ $('getsource').onclick=()=>original(current());
 $('refcopy').onclick=guarded(()=>{failIf(!ok(current(),ix),'请重新选择已核原文。');return copy($('loc').textContent+'\n'+$('evi').textContent,$('refcopy'))});
 $('reset').onclick=()=>{if(confirm('返回虚构示例将移除当前书架，是否继续？'))choose(D.books,true)};
 setUpload('load',async files=>{
- const current=books,list=await readBooks(files,'checked-v1');
+ const current=books,pdfs=new Map(),list=await readBooks(files,'checked-v1',pdfs);
  const next=pack?[]:books.slice();
+ const byKey=new Map(next.map(b=>[b.key,b])),byHash=new Map(next.map(b=>[b.sha256,b]));
  for(const b of list){
-  const old=next.find(x=>x.key===b.key||x.sha256===b.sha256);
+  const old=byKey.get(b.key)||byHash.get(b.sha256);
   if(old){failIf(old.key!==b.key||old.sha256!==b.sha256,'该版本号或 PDF 已配对另一份资料。');failIf(JSON.stringify(old.pages)!==JSON.stringify(b.pages),'同一版本已有不同转写，请先分别保存项目。')}
   else {b.reading=await S.fingerprint(b);next.push(b)}
  }
  failIf(current!==books,'书架已变动，请重新选择。');
- failIf(next.length>32,'书架一次最多 32 份资料。请分项目保存。');
+ for(const [hash,file] of pdfs)originals.set(hash,file);
  choose(next,false);show('已加入书架。请用原文词查询，或按问题找依据。')
 });
 $('pack').onclick=guarded(async()=>{
@@ -233,7 +238,6 @@ window.shelfAdd=(b,file)=>{
   if((old.reading!==b.reading||old.pages.some(p=>blocked(old,p)))&&!confirm('将以本次已核范围替换同一底本的书架快照。原有 '+S.describe(old)+'，本次 '+S.describe(b)+'。未核内容不保留在书架。要保留旧稿请取消并先另存项目。继续？'))return false;
   next[index]=b;
  }else next.push(b);
- failIf(next.length>32,'本次最多使用 32 份资料。请导出并分组。');
  if(file)originals.set(b.sha256,file);
  choose(next,false);$('q').value=S.id(b,b.pages[0]);search();
  show('已转入书架，共 '+S.describe(b)+'。保存完整项目可保留核对稿与原件。');return true
@@ -261,7 +265,7 @@ window.Shelf={
  refresh(){if(lastCoverage!==coverage()){search();show()}},
  snapshot:()=>clone({books,pack,pins,...(suspended.size?{suspended:[...suspended]}:{}),scope:$('scope').value,q:$('q').value,active,ix,...($('match').value!=='wrap'?{match:$('match').value}:{})}),
  prepare(d){
-  failIf(!Array.isArray(d.books)||!d.books.length||d.books.length>32||typeof d.pack!=='boolean'||!Array.isArray(d.pins)||d.pins.length>2||d.pins.some(k=>typeof k!=='string')||typeof d.q!=='string'||d.q.length>160||!['wrap','exact','german','greek'].includes(d.match??'wrap'),'书架信息有误。');
+  failIf(!Array.isArray(d.books)||!d.books.length||typeof d.pack!=='boolean'||!Array.isArray(d.pins)||d.pins.length>2||d.pins.some(k=>typeof k!=='string')||typeof d.q!=='string'||d.q.length>160||!['wrap','exact','german','greek'].includes(d.match??'wrap'),'书架信息有误。');
   d.books.forEach(b=>checkBook(b,true,true));failIf(new Set(d.books.map(b=>b.key)).size!==d.books.length||new Set(d.books.map(b=>b.sha256)).size!==d.books.length||d.scope&&!d.books.some(b=>b.key===d.scope)||d.pack&&JSON.stringify(d.books)!==JSON.stringify(D.books),'书架版本不符。');
   if('suspended' in d){
    const ids=new Set(d.books.filter(b=>!S.segments(b)).flatMap(b=>b.pages.map(p=>S.id(b,p))));

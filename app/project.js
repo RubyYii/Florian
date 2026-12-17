@@ -1,6 +1,6 @@
 // 便携项目。12 字节标识和长度，UTF-8 清单，逐件原 PDF。导入校验完成后再整体切换。
 (()=>{
- const $=rootEl,enc=new TextEncoder(),max=320*1024**2;
+ const $=rootEl,enc=new TextEncoder(),max=projectByteLimit;
  let dirty=false,rev=0,working=false;
  const status=(s,bad=false)=>{$('projectMsg').textContent=s;$('projectMsg').classList.toggle('error',bad)};
  window.changed=()=>{dirty=true;rev++;window.ReviewLocal?.schedule();status('有未保存的更改，请保存项目后再关闭。')};
@@ -11,7 +11,7 @@
  document.addEventListener('click',e=>{if(e.target.closest('#m1-approve,#m1-send,#m1-reset,#m2-toMap,#m2-reset,#m3-reset,#m3-addEvent,#m3-popEvent,#m3-house,#m3-undoHouse,#m3-clear,#m3-whatif,#m3-baseMode'))changed()});
  function file(b){return originals.get(b.sha256)||((D.books.find(v=>v.sha256===b.sha256&&v.key===b.key))?new Blob([bytes(D.files[b.key])],{type:'application/pdf'}):null)}
  function referenced(d){
-  failIf(!d?.reader?.book||!Array.isArray(d?.shelf?.books)||!d.shelf.books.length||d.shelf.books.length>32||!d.atlas,'项目缺少书架、校读原件或地图。');
+  failIf(!d?.reader?.book||!Array.isArray(d?.shelf?.books)||!d.shelf.books.length||!d.atlas,'项目缺少书架、校读原件或地图。');
   const list=[d.reader.book,...d.shelf.books];list.forEach((b,i)=>checkBook(b,i!==0,i!==0));return list
  }
  function validFile(f){return !!f&&Number.isInteger(f.size)&&f.size>0&&f.size<=150*1024**2}
@@ -19,14 +19,19 @@
   const data={tab:+location.hash.slice(1)||1,reader:Reader.snapshot(),review:Reader.review(),shelf:Shelf.snapshot(),atlas:Atlas.snapshot(),crossings:Crossings.snapshot(),campaign:Campaign.snapshot(),sources:Sources.snapshot(),formation:Formation.snapshot(),chart:Alphabet.snapshot(),hypothesis:['ifBasis','ifChange','ifUnknown'].map(k=>$(k).value),files:[]},pdfs=[];
   const replay=window.Wargame?.snapshot();if(replay)data.somme=replay;
   const corrections=window.WarDesk?.snapshot();if(corrections)data.sommeReview=corrections;
+  const seen=new Set();
+  let size=12;
   for(const b of referenced(data)){
-   if(data.files.some(r=>r.hash===b.sha256))continue;
-   const f=file(b);failIf(!validFile(f)||data.files.length>=33,'缺少原件或超出 33 份、单份 150 MiB 的限制。');pdfs.push(f);data.files.push({hash:b.sha256,size:f.size})
+   if(seen.has(b.sha256))continue;
+   const f=file(b);failIf(!validFile(f),'缺少原件或单份 PDF 超过 150 MiB。');
+   seen.add(b.sha256);size+=f.size;
+   failIf(size>=max,'项目原件合计过大，无法保存到 320 MiB 的项目中。请分开保存。');
+   pdfs.push(f);data.files.push({hash:b.sha256,size:f.size})
   }
   const manifest=enc.encode(JSON.stringify({data,seal:await seal(data)})),head=new Uint8Array(12);
   head.set(enc.encode('FLORIAN2'));new DataView(head.buffer).setUint32(8,manifest.length,true);
-  const result=new Blob([head,manifest,...pdfs],{type:'application/octet-stream'});
-  failIf(result.size>max||manifest.length>110*1024**2,'项目过大，无法保存。请分别导出核对稿、译文与地图档案。');return result
+  failIf(size+manifest.length>max||manifest.length>110*1024**2,'项目超过 320 MiB 或清单超过 110 MiB，无法保存。请分别导出核对稿、译文与地图档案。');
+  return new Blob([head,manifest,...pdfs],{type:'application/octet-stream'})
  }
  // 只读检查封装和所有原件。跨项目收录不能切换编辑器或改动正在使用的书架。
  async function inspect(f){
@@ -36,7 +41,7 @@
   let offset=new DataView(head).getUint32(8,true)+12;
   failIf(offset>f.size||offset>110*1024**2+12,'项目清单异常。');
   const archive=JSON.parse(decoder.decode(await f.slice(12,offset).arrayBuffer())),d=archive.data;
-  failIf(!d||await seal(d)!==archive.seal||!Array.isArray(d.files)||d.files.length>33||![1,2,3,4].includes(d.tab),'项目内容变化或版本不受支持。');
+  failIf(!d||await seal(d)!==archive.seal||!Array.isArray(d.files)||![1,2,3,4].includes(d.tab),'项目内容变化或版本不受支持。');
   const refs=referenced(d);failIf(d.files.length!==new Set(refs.map(b=>b.sha256)).size,'项目记录与原件数量不一致。');
   const map=new Map();
   for(const r of d.files){

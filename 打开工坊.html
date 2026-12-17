@@ -163,7 +163,7 @@
 </div><div id="rc-check"></div><div class="row spread gap"><button class="strong" id="m1-approve">核对</button><span id="m1-count" class="small"></span></div>
 <div class="row"><button id="m1-send" class="strong" disabled>加入书架</button><button id="m1-partial" hidden>只加入已核页</button><button id="m1-checked" disabled>导出核对稿 JSON</button><button id="m1-html">导出阅读版 HTML</button><button id="m1-txt">导出 TXT</button></div>
 <details id="rc-local" class="rc-local"><summary>本机自动备份 · 默认关闭</summary><p>只保留最近一本的校读内容和原 PDF，不含书架、地图或独立参考图。只在当前浏览器保留，未加密。共用电脑请关闭。清除浏览器数据会删除备份，请定期另存项目。</p><button type="button" id="rc-arm">为本书开启</button><button type="button" id="rc-recover">恢复本机校读</button><button type="button" id="rc-forget">删除本机备份</button><span role="status" id="rc-local-msg"></span></details><p class="small" id="m1-exportHint"></p><p role="status" class="feedback" id="m1-feedback"></p></div></section>
-<section id="module2" hidden><h1>查证与对读</h1><p>输入原文词或页码编号，也可以请模型从当前范围内选出相关原句。</p><div class="lab" aria-label="原文检索练习">
+<section id="module2" hidden><h1>查证与对读</h1><p>书架不限份数，可同时添加多对核对稿和 PDF。保存项目时，原件与记录合计不超过 320 MiB。</p><div class="lab" aria-label="原文检索练习">
 <div class="labhead"><b>原文检索台</b><small id="m2-library"></small></div>
 <div class="row gap"><label class="choose strong">添加核对稿和 PDF<input id="m2-load" type="file" multiple accept=".json,.pdf"></label><label class="choose">从 .fedit 取已核段<input id="m2-edition" type="file" accept=".fedit"></label><button id="kb-shelf" type="button">跨项目查证</button><button id="m2-reset" hidden>返回示例</button><button id="m2-pack">导出范围内原文</button></div>
 <p class="small" id="m2-coverage" role="status" hidden></p>
@@ -269,7 +269,7 @@
 <script src="app/vendor/pdf-codecs.js"></script>
 <script src="app/detail-ocr.js"></script>
 <script src="app/samples.js"></script>
-<script src="app/common.js?v=04"></script>
+<script src="app/common.js?v=shelf2"></script>
 <script src="app/vendor/pdf-lib.min.js"></script>
 <script src="app/scan-curve.js?v=1"></script>
 <script src="app/ink-core.js"></script>
@@ -298,12 +298,12 @@
 <script src="app/shelf-source.js"></script>
 <script src="app/knowledge-store.js"></script><script src="app/knowledge-aid.js"></script><script src="app/knowledge-panel.js"></script>
 <script src="app/reader.js?v=integrated1"></script>
-<script src="app/shelf.js"></script>
+<script src="app/shelf.js?v=shelf2"></script>
 <script src="app/vendor/three.local.js?v=follow"></script>
 <script src="app/relief-gl.js"></script>
 <script src="app/terrain.js"></script>
 <script src="app/atlas.js"></script>
-<script src="app/project.js?v=review1"></script>
+<script src="app/project.js?v=shelf2"></script>
 <script src="app/assist.js"></script>
 <script src="app/designer.js"></script>
 <script src="app/formation.js"></script>
