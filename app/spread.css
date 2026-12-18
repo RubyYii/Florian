@@ -42,6 +42,31 @@
 #spMembers{gap:5px}
 #spRead{color:var(--pine);background:#f0f7f4;border-color:#a7c7bb}
 #spRead:disabled{opacity:.5}
+.sp-align-tools button{flex:1;padding-inline:5px}
+#spUndoAlign{font-size:13px}
+#spCompare{padding:20px 24px;margin:auto;width:min(982px,95vw);max-height:94dvh;overflow:auto;background:white;border:1px solid var(--rule);color:var(--ink)}
+#spCompare::backdrop{background:#1028239c}
+#spCompare .sp-row{justify-content:space-between;flex-wrap:wrap}
+#spreadDesk #spCompare select{width:auto;max-width:100%}
+#spreadDesk #spCompare p{font-size:14px;line-height:1.65;margin-top:13px}
+#spCompare .sa-state{color:var(--pine)}
+#spCompare .sa-pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:15px 0 12px}
+#spCompare section{padding:0;margin:0}
+#spCompare strong{font-size:14px}
+#spCompare canvas{display:block;width:100%;height:auto;margin-top:6px;border:1px solid var(--rule)}
+#spCompare :is(.sa-actions,.sa-place){display:flex;align-items:center;flex-wrap:wrap;gap:8px}
+#spCompare .sa-place{justify-content:center;font-size:13px}
+#spCompare .sa-place button{padding:4px 12px;font-size:13px}
+#spreadDesk #spCompare .sa-hint{font-size:13px;color:var(--muted);padding-top:10px;border-top:1px solid var(--rule)}
+#spCompare .sa-actions{margin-top:16px;justify-content:flex-end}
+@media(max-width:620px){
+ #spCompare{padding:13px}
+ #spCompare .sa-pair{grid-template-columns:1fr;gap:8px}
+ #spCompare canvas{width:auto;max-width:100%;max-height:20dvh;margin:4px auto 0}
+ #spCompare .sa-actions{position:sticky;bottom:-13px;background:white;padding:8px 0;margin-top:4px}
+ #spCompare .sa-place button{padding:4px 8px}
+ #spreadDesk #spCompare p{font-size:13px;margin-top:8px}
+}
 #spReading[open]{display:flex;align-items:center;gap:24px;margin:auto;padding:22px;border:1px solid var(--rule)}
 #spReading::backdrop{background:#15292599}
 #spReadout:not([hidden]){display:grid;gap:9px;padding:10px;background:#f6f7f3;border:1px solid var(--rule);border-radius:6px}

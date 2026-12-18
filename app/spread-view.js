@@ -2,6 +2,18 @@
 ((g)=>{
 'use strict';
 const I=g.Illustration,{need}=g.Edition;
+const alignmentURL=new URL('spread-align.js',document.currentScript.src).href;
+let aligning;
+function alignmentTool(){
+ if(g.SpreadAlign)return Promise.resolve(g.SpreadAlign);
+ if(!aligning)aligning=new Promise((resolve,reject)=>{
+  const script=document.createElement('script');
+  script.onload=()=>g.SpreadAlign?resolve(g.SpreadAlign):script.onerror();
+  script.onerror=()=>{script.remove();aligning=null;reject(Error('无法载入重叠对齐工具，请检查本机程序是否完整。'))};
+  script.src=alignmentURL;document.head.append(script)
+ });
+ return aligning
+}
 const el=(tag,txt='',cls='')=>{const e=document.createElement(tag);e.className=cls;e.textContent=txt;return e};
 // 试读按当前排法取原页，页界、标签和标记只叠在预览上。以实际整数像素分界反推原页框。
 async function readingRaster(plan,frames,sourceOf,signal){
@@ -64,6 +76,8 @@ function open({b,a,page,source,initial,cut,parent,apply,visit,save}){
  const $=k=>dlg.querySelector('#sp'+k),view=$('View'),world=$('World'),frames=new Map(),cache=new Map();
  let changed=false,scene=null,scale=1,base=1,solo=false,boundaries=true,draw=false,drag=null,area=null,seq=0,job=null,timer,loaded=false;
  let hits=[];
+ let previous=null,viewport=null;
+ const geometryKey=()=>JSON.stringify([draft.direction,draft.parts]);
  const say=(s,bad=false)=>{$('Msg').textContent=s;$('Msg').classList.toggle('warn',bad)};
  const safe=f=>async e=>{try{await f(e)}catch(err){if(dlg.open&&err.name!=='AbortError')say(err.message||'合看未完成',true)}};
  const btn=(text,fn,cls='')=>{const w=el('button',text,cls);w.onclick=safe(fn);return w};
@@ -85,6 +99,9 @@ function open({b,a,page,source,initial,cut,parent,apply,visit,save}){
  }
  function center(){
   const r=view.getBoundingClientRect();return point(r.left+view.clientWidth/2,r.top+view.clientHeight/2)
+ }
+ function rememberView(){
+  viewport={width:view.clientWidth,height:view.clientHeight,center:center()}
  }
  function mark(rect,cls,name=''){
   const w=el('div','',cls);put(w,rect[0]*scale,rect[1]*scale,(rect[2]-rect[0])*scale,(rect[3]-rect[1])*scale);
@@ -153,7 +170,7 @@ function open({b,a,page,source,initial,cut,parent,apply,visit,save}){
  function setScale(k,pos,offset){
   if(!scene)return;
   scale=Math.max(base,Math.min(k,base*256,8000000/Math.max(scene.width,scene.height)));
-  paint();move(...(pos||[scene.width/2,scene.height/2]),...(offset||[]));queue(10)
+  paint();move(...(pos||[scene.width/2,scene.height/2]),...(offset||[]));rememberView();queue(10)
  }
  function fit(){
   if(!scene)return;
@@ -192,12 +209,16 @@ function open({b,a,page,source,initial,cut,parent,apply,visit,save}){
   $('Area').hidden=!area;$('Controls').inert=!!area;$('Saved').hidden=!!area;
   $('Export').disabled=!loaded||plain()||!!area;
   $('Read').disabled=!loaded||plain()||!!area||draw;
+  $('Align').disabled=$('Read').disabled;
+  $('UndoAlign').hidden=!previous||plain();
+  $('UndoAlign').disabled=$('Read').disabled;
   world.classList.toggle('sp-pen',draw);view.classList.toggle('sp-pen',draw)
  }
  function stop(){
   drag=null;draw=false;world.querySelector('.sp-temp')?.remove();status()
  }
  async function refresh(after){
+  if(previous&&geometryKey()!==previous.key)previous=null;
   clearReading();
   const serial=++seq;clearTimeout(timer);job?.abort();scene=null;loaded=false;previews.clear();stop();
   world.replaceChildren();$('Jumps').replaceChildren();$('Quality').textContent='核对尺寸…';
@@ -216,10 +237,10 @@ function open({b,a,page,source,initial,cut,parent,apply,visit,save}){
   $('Adjust').querySelector('summary').textContent='第 '+number(active.pageId)+' 张 · 裁边与对齐';
   const box=$('Inputs');box.replaceChildren();
   const change=(name,k,value,min,max,apply)=>{
-   const field=el('label',name),w=el('input');w.id='sp'+k;w.type='number';w.step='0.1';w.min=min;w.max=max;w.value=value;
+   const field=el('label',name),w=el('input');w.id='sp'+k;w.type='number';w.step=k.startsWith('Crop')?'0.01':'0.1';w.min=min;w.max=max;w.value=value;
    w.onchange=safe(async()=>{
     const n=w.valueAsNumber;
-    if(!w.checkValidity()||!Number.isFinite(n)){w.value=value;throw Error('数值需在 '+min+' 与 '+max+' 之间，最多一位小数')}
+    if(!w.checkValidity()||!Number.isFinite(n)){w.value=value;throw Error('数值需在 '+min+' 与 '+max+' 之间，步长 '+w.step)}
     const prev=structuredClone(active);apply(n);
     try{I.compose(a.pages.map(p=>({pageId:p.pageId,frame:[1,1]})),draft)}
     catch(e){Object.assign(active,prev);w.value=value;throw e}
@@ -266,6 +287,36 @@ function open({b,a,page,source,initial,cut,parent,apply,visit,save}){
   const d=current();d.name=$('Name').value.trim();d.note=$('Note').value;
   need(d.name,'请填写合看名称');
   if(apply({draft:d,frames,area,connect,mutated:changed,single}))close()
+ }
+ // 分开预览和应用，采用前不更改排法或清除读数。已有图框沿用原页坐标和既有修订机制。
+ async function compareEdges(){
+  const plan=scene,key=geometryKey(),tool=await alignmentTool();
+  if(!dlg.open||!loaded||plain()||area||draw||scene!==plan||key!==geometryKey())return;
+  const result=await tool.open({parent:dlg,plan,frames,sourceOf,number,parts:draft.parts,active:active.pageId});
+  if(!result)return;
+  need(plan===scene&&key===geometryKey(),'排法已变，请重新对照。');
+  const {first,second,markY}=result;
+  const parts=draft.parts.map(p=>p.pageId===first.pageId?first:p.pageId===second.pageId?second:p);
+  const proposal=I.compose(a.pages.map(p=>({pageId:p.pageId,frame:frames.get(p.pageId)})),{...draft,parts});
+  for(const cut of initial?.cuts||[])for(const id of cut.figureIds){
+   const f=x.figures.get(id),q=proposal.boxes.find(s=>s.pageId===f.pageId);
+   need(q&&I.project(q,f.rect),'对齐后会裁掉已有局部「'+cut.name+'」的一部分原页框。请另建组合或手动调整。')
+  }
+  previous={parts:draft.parts,changed,name:draft.name,note:draft.note,active:active.pageId};
+  draft.parts=parts;active=second;changed=true;previous.key=geometryKey();
+  members();await refresh(()=>{
+   const q=scene.boxes.find(v=>v.pageId===first.pageId),vertical=scene.tall;
+   const axis=vertical?q.y+q.h:q.x+q.w;
+   const along=vertical?q.x+(markY-q.l)*q.fw:q.y+(markY-q.t)*q.fh;
+   setScale(Math.max(base*2.3,(vertical?view.clientWidth:view.clientHeight)/460),vertical?[along,axis]:[axis,along])
+  });
+  say('已调整本次合看。请检查接缝和相邻页，满意后再点「保留组合」。可撤回本次对齐。')
+ }
+ async function undoAlign(){
+  need(previous&&previous.key===geometryKey(),'排法已变。');
+  draft.parts=previous.parts;active=draft.parts.find(p=>p.pageId===previous.active);
+  changed=previous.changed||draft.name!==previous.name||draft.note!==previous.note;
+  previous=null;members();await refresh();say('已撤回对齐，恢复之前的排法。')
  }
  // 临时试读不改变页图、合看组合、已校稿或图文关联。改变几何排法即撤下读数。
  function clearReading(){
@@ -431,7 +482,9 @@ function open({b,a,page,source,initial,cut,parent,apply,visit,save}){
  const output=btn('导出合看图',preview);output.id='spExport';$('Close').before(output);
  const read=btn('跨页试读',readSpread),readout=el('div');
  read.id='spRead';read.title='按当前排法临时识读竖排题字';read.hidden=!(g.HanPicture&&g.HanEnhance&&g.HanGrid);
- readout.id='spReadout';readout.hidden=true;$('Controls').prepend(read,readout);
+ const join=btn('重叠对齐',compareEdges),undo=btn('撤回本次对齐',undoAlign),tools=el('div','','sp-row sp-align-tools');
+ join.id='spAlign';join.title='两张原件有重复画面时，先看对齐建议';undo.id='spUndoAlign';undo.hidden=true;tools.append(join,read);
+ readout.id='spReadout';readout.hidden=true;$('Controls').prepend(tools,undo,readout);
  $('Name').value=draft.name;$('Note').value=draft.note;
  $('Name').oninput=$('Note').oninput=()=>{changed=true};
  for(const [v,s] of Object.entries(I.directions))$('Dir').add(new Option(s,v));
@@ -453,7 +506,10 @@ function open({b,a,page,source,initial,cut,parent,apply,visit,save}){
  }
  view.onwheel=e=>{if(scene&&e.ctrlKey){e.preventDefault();zoomAt(e,e.deltaY<0?1.25:.8)}};
  view.ondblclick=e=>{if(scene&&!draw)zoomAt(e,2)};
- view.onscroll=()=>queue();
+ view.onscroll=()=>{
+  if(scene&&viewport?.width===view.clientWidth&&viewport?.height===view.clientHeight)rememberView();
+  queue()
+ };
  view.onpointerdown=e=>{
   if(!scene||drag||e.button!==0||!draw&&e.pointerType==='touch')return;
   view.setPointerCapture(e.pointerId);drag={id:e.pointerId,x:e.clientX,y:e.clientY,u:view.scrollLeft,v:view.scrollTop,start:point(e.clientX,e.clientY)};
@@ -483,8 +539,9 @@ function open({b,a,page,source,initial,cut,parent,apply,visit,save}){
  const observer=new ResizeObserver(()=>{
   if(!scene)return;
   const next=Math.min(Math.max(50,view.clientWidth-30)/scene.width,Math.max(50,view.clientHeight-30)/scene.height);
-  if(Math.abs(next-base)<1e-7)return;
-  const k=scale/base,cp=center();fit();if(k>1)setScale(k*base,cp)
+  if(Math.abs(next-base)<1e-7&&viewport?.width===view.clientWidth&&viewport?.height===view.clientHeight)return;
+  // 宽窄屏切换时 scrollLeft 可能已被浏览器截短，使用上一次稳定视口的原页中心。
+  const k=scale/base,cp=viewport?.center||center();base=next;setScale(k*base,k>1?cp:null)
  });
  dlg.showModal();members();saved();observer.observe(view);
  safe(()=>refresh(cut?()=>focusCut(cut):null))()

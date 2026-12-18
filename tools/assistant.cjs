@@ -43,7 +43,7 @@ async function deepseek(prompt,key,request=fetch){
 }
 const allowed=new Set(['打开工坊.html','使用帮助.html','app/workbench.css','app/vendor/fraktur.css','app/vendor/pdf-lib.min.js','app/vendor/pdf-source.js','app/vendor/three.local.js','app/vendor/ocr.local.js',...['common','reader','samples','shelf','atlas','terrain','relief-gl','project','start','assist','designer','ocr','history','formation','alphabet'].map(x=>'app/'+x+'.js')]);
 allowed.add('app/biography.js');
-for(const file of ['spread-view.js','spread.css'])allowed.add('app/'+file);
+for(const file of ['spread-view.js','spread-align.js','spread.css'])allowed.add('app/'+file);
 for(const file of ['illustration-core.js','illustration-demo.js','illustration-panel.js','illustration.css'])allowed.add('app/'+file);
 for(const f of ['project-files.js','recovery.js','project-center.js','project-center.css'])allowed.add('app/'+f);
 for(const f of ['knowledge.js','knowledge-ui.js','knowledge.css','knowledge-store.js','knowledge-aid.js','knowledge-panel.js','knowledge-panel.css'])allowed.add('app/'+f);
