@@ -4,7 +4,8 @@ const $=s=>document.getElementById(s),C=Edition, {need}=C;
 const local=location.hostname==='127.0.0.1'&&document.querySelector('[name=local-assistant]');
 $('mode').textContent=local?'本机智能版':location.protocol==='file:'?'本机离线':'网页版';
 let b,files=[],pdfs=new Map(),index=0,slot=0,zoom=1,serial=0,rev=0,dirty=false,busy=false;
-let drawing=null,run=null,first=true;
+let drawing=null,run=null,first=true,illustration=null;
+const I=Illustration;
 const pg=()=>b.pages[index],cur=()=>pg().units[slot],active=()=>({p:pg(),u:cur(),i:index});
 const op=(f)=>async(...args)=>{try{await f(...args)}catch(e){tell(e.message||'操作未完成',true)}};
 const tell=(s,bad=false)=>{const e=$('panel').open?$('err'):$('msg');e.textContent=s;e.classList.toggle('warn',bad)};
@@ -30,7 +31,18 @@ async function wait(fn){
  need(!busy,'正在处理上次操作');busy=true;$('modal').inert=true;$('close').disabled=true;
  try{return await fn()}finally{busy=false;$('modal').inert=false;$('close').disabled=false}
 }
-function touch(){rev++;dirty=true;copies.schedule();$('dirty').textContent='有未保存更改'}
+function artStatus(){
+ const n=illustration?.links.filter(l=>l.state==='需复核').length||0;
+ $('illustrate').disabled=!b;
+ $('illustrate').textContent=n?'图文互证 · '+n+' 待复核':'图文互证';
+ $('illustrate').classList.toggle('warn',!!n);
+ $('illustrate').title=illustration?illustration.figures.length+' 幅图，'+illustration.links.length+' 条关联，'+n+' 条需复核':'框图、连句与核对图文';
+ $('save').textContent=illustration?'保存图文项目':'保存项目'
+}
+function touch(){
+ if(illustration&&I.sync(b,illustration))artStatus();
+ rev++;dirty=true;copies.schedule();$('dirty').textContent='有未保存更改'
+}
 window.addEventListener('beforeunload',e=>{if(dirty||busy||run){e.preventDefault();e.returnValue=''}});
 function save(blob,name){
  const a=node('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),40000)
@@ -128,13 +140,13 @@ async function opened(selected){
  }
  return {b:data,files:list}
 }
-async function sheet(p,docs=pdfs,arr=files){
+async function sheet(p,docs=pdfs,arr=files,readRaw=true){
  const c=node('canvas');
  if(docs.has(p.file)){
   const page=await docs.get(p.file).getPage(p.n),bounds=page.getViewport({scale:1}),vp=page.getViewport({scale:2400/Math.max(bounds.width,bounds.height)});
   c.width=Math.ceil(vp.width);c.height=Math.ceil(vp.height);
   await page.render({canvasContext:c.getContext('2d'),viewport:vp}).promise;
-  if(!p.raw)try{
+  if(readRaw&&!p.raw)try{
    const tc=await page.getTextContent();
    const raw=tc.items.map(x=>(x.str||'')+(x.hasEOL?'\n':' ')).join('').trim();p.raw=C.clean(raw)?raw:''
   }catch{}
@@ -145,8 +157,46 @@ async function sheet(p,docs=pdfs,arr=files){
  }
  return c
 }
+// 单页预览尺寸与图文框使用同一参考系。合看仅在可见范围内重新从原件采样。
+async function spreadSource(p){
+ const doc=pdfs.get(p.file),blob=files[p.file];
+ const pdf=doc?await doc.getPage(p.n):null;
+ const img=pdf?null:await createImageBitmap(blob);
+ const raw=pdf?pdf.getViewport({scale:1}):img,W=raw.width,H=raw.height;img?.close();
+ const ratio=pdf?2400/Math.max(W,H):Math.min(1,4600/Math.max(W,H));
+ const ref=pdf?pdf.getViewport({scale:ratio}):{width:W*ratio,height:H*ratio};
+ const frame=[Math.ceil(ref.width),Math.ceil(ref.height)];
+ return {frame,native:pdf?null:[W,H],async read([x,y,w,h],cw,ch,signal){
+  signal.throwIfAborted();
+  const k=Math.min(1,3072/Math.max(cw,ch),Math.sqrt(4500000/(cw*ch)),pdf?1:Math.max(W*w/cw,H*h/ch));
+  const c=node('canvas');c.width=Math.max(1,Math.ceil(cw*k));c.height=Math.max(1,Math.ceil(ch*k));
+  // 到达原像素后按整数边界裁取，避免半像素偏移把细线平均成灰底。
+  const L=Math.max(0,Math.floor(W*x)),T=Math.max(0,Math.floor(H*y));
+  const sw=Math.min(W,Math.ceil(W*(x+w)))-L,sh=Math.min(H,Math.ceil(H*(y+h)))-T;
+  const native=!pdf&&cw>=W*w&&ch>=H*h&&sw>0&&sh>0&&sw<=3072&&sh<=3072&&sw*sh<=4500000;
+  if(native){c.width=sw;c.height=sh;c.rawBounds=[L/W,T/H,sw/W,sh/H];c.style.imageRendering='pixelated'}
+  const ctx=c.getContext('2d');need(ctx,'浏览器无法分配局部画布，请缩小显示。');
+  if(pdf){
+   const scale=c.width/(w*W),vp=pdf.getViewport({scale});
+   const yScale=c.height/(h*vp.height);
+   const task=pdf.render({canvasContext:ctx,viewport:vp,transform:[1,0,0,yScale,-x*vp.width,-y*vp.height*yScale]});
+   const abort=()=>task.cancel();signal.addEventListener('abort',abort,{once:true});
+   try{await task.promise}finally{signal.removeEventListener('abort',abort)}
+  }else{
+   const im=await createImageBitmap(blob);
+   try{
+    signal.throwIfAborted();
+    if(native){ctx.imageSmoothingEnabled=false;ctx.drawImage(im,L,T,sw,sh,0,0,sw,sh)}
+    else ctx.drawImage(im,x*W,y*H,w*W,h*H,0,0,c.width,c.height)
+   }finally{im.close()}
+  }
+  signal.throwIfAborted();return c
+ }}
+}
 async function install(x){
  const docs=x.docs||new Map();C.validate(x.b);
+ const art=x.illustration||null;
+ if(art)I.validate(x.b,art);
  for(const [i,f] of x.b.files.entries())if(f.type==='pdf'&&!docs.has(i))docs.set(i,await pdf(x.files[i]));
  for(const [i,f] of x.b.files.entries()){
   const pp=x.b.pages.filter(p=>p.file===i);
@@ -156,9 +206,22 @@ async function install(x){
    if(!x.docs){const im=await createImageBitmap(x.files[i]);im.close()}
   }
  }
+ if(art){
+  for(const p of art.pages)if(p.frame){
+   let w,h;
+   if(docs.has(p.fileIndex)){
+    const page=await docs.get(p.fileIndex).getPage(p.physicalPage),r=page.getViewport({scale:1});
+    const v=page.getViewport({scale:2400/Math.max(r.width,r.height)});w=v.width;h=v.height
+   }else{
+    const img=await createImageBitmap(x.files[p.fileIndex]);
+    const k=Math.min(1,4600/Math.max(img.width,img.height));w=img.width*k;h=img.height*k;img.close()
+   }
+   need(p.frame[0]===Math.ceil(w)&&p.frame[1]===Math.ceil(h),'图文页尺寸与原件不符，未替换当前项目')
+  }
+ }
  const canvas=await sheet(x.b.pages[0],docs,x.files);
  if(copies.enabled)copies.stop();
- const old=pdfs;pdfs=docs;b=x.b;files=x.files;
+ const old=pdfs;pdfs=docs;b=x.b;files=x.files;illustration=art;artStatus();
  old.forEach(d=>d.destroy().catch(()=>{}));rev++;dirty=false;index=slot=0;zoom=1;
  $('find').value='';$('filter').selectedIndex=0;$('dirty').textContent='';
  display(canvas);await go(0,0,true);
@@ -271,7 +334,7 @@ const library=KnowledgePanel.bind({id:'kb-editor',ink:(...args)=>critical.varian
   const edits=changes.flatMap(x=>x.edits);
   const list=[...new Set(edits.map(e=>e.before+' → '+e.after))];
   if(!confirm('另存 '+changes.length+' 段、'+edits.length+' 处译名调整。当前项目不变。副本包含原件、旧译和参照出处。\n'+list.slice(0,20).join('\n')+(list.length>20?'\n其余见清单。':'')))return;
-  const blob=await C.pack(copy,files);await check();save(blob,base()+'_跨书统一待核.fedit');
+  const blob=await C.pack(copy,files,I.fork(illustration));await check();save(blob,base()+'_跨书统一待核.fedit');
   tell('已请求下载参校副本，当前稿未变。请复查译名及上下文。')
  },apply(a){
   const u=cur();need(C.clean(a.draft)&&C.markersKept(u.text,a.draft),'译稿过长或缺少推读标记');
@@ -425,7 +488,8 @@ on('arrange',()=>{
    r.append(node('span',(i+1)+'　'+q.kind+' '+q.text.slice(0,20)),button('↑',()=>move(-1)),button('↓',()=>move(1)),button('移除',()=>{
     need(p.units.length>1,'每页至少保留一个区域。可用“重画本段”调整边界。');
     need(!C.all(b).some(v=>v.u.parent===q.id),'此段仍被引用，先调整相关注释。');
-    if(!confirm('移除这个区域及其校译文字、逐字记录和字样？原图仍会保留。'))return;
+    const n=I.affected(illustration,q.id);
+    if(!confirm('移除这个区域及其校译文字、逐字记录和字样？原图仍会保留。'+(n?'\n同时撤回 '+n+' 条图文关联，旧引文留在图文历史。':'')))return;
     C.log(b,q,'移除区域',q.text+'\n'+q.zh);p.units.splice(i,1);slot=Math.max(0,p.units.indexOf(u));touch();loadEditor();close()
    },'danger'));add(r)
   })
@@ -438,11 +502,20 @@ function sourcePanel(forHan){
  const take=async demo=>{
   if(dirty&&!confirm('将切换资料，尚未保存的改动会丢失。确定继续？'))return;
   tell('正在本机读取和校验…');
-  await wait(async()=>{const x=demo?await sample():await opened([...input.files]);await install(x)});
-  close();tell('已打开 '+b.title+'，共 '+b.pages.length+' 张。原件不会自动上传。')
-  if(!demo&&forHan&&cur().kind!=='空白')$('hanProof').click()
+  await wait(async()=>{
+   const x=demo==='spread'?await SpreadDemo():demo==='art'?await IllustrationDemo():demo?await sample():await opened([...input.files]);
+   if(x.illustration&&illustration?.projectId===x.illustration.projectId&&illustration.revision===x.illustration.revision&&
+    (JSON.stringify(x.illustration)!==JSON.stringify(illustration)||JSON.stringify(b)!==JSON.stringify(x.b)))
+    need(confirm('同一项目修订存在不同内容。建议先取消，保存当前稿，再用另一窗口对照。仍要切换吗？'),'已保留当前稿');
+   await install(x)
+  });
+  const n=illustration?.links.filter(l=>l.state==='需复核').length;
+  close();tell('已打开 '+b.title+'，共 '+b.pages.length+' 张。'+(n?n+' 条图文关联需复核。':'原件不会自动上传。'));
+  if(demo==='spread')openArt(true);
+  else if(demo==='art')$('illustrate').click();
+  else if(!demo&&forHan&&cur().kind!=='空白')$('hanProof').click()
  };
- add(row(button('打开所选',()=>take(false),'solid'),button('练习用书',()=>take(true))),para('打开新资料会替换当前工作区。未保存时请先取消并保存项目。旧项目中的书架等其他模块和核验状态不会导入。'))
+ add(row(button('打开所选',()=>take(false),'solid'),button('练习用书',()=>take(true)),button('图文练习',()=>take('art')),button('跨页大图练习',()=>take('spread'))),para('打开新资料会替换当前工作区。未保存时请先取消并保存项目。旧项目中的书架等其他模块和核验状态不会导入。'))
 }
 on('meta',()=>{
  panel('底本与术语');const t=field('书名',b.title),v=field('版本或来源',b.edition),g=field('一行一条，如 Freiheit=自由',b.terms,'area',20000);
@@ -460,7 +533,7 @@ const copies=FlorianRecovery.create({
  kind:'edition',
  async capture(){
   need(b&&files.length,'请先载入校译原件。');
-  const book=b,items=files,blob=await C.pack(book,items);
+   const book=b,items=files,blob=await C.pack(book,items,illustration);
   const size=blob.size-items.reduce((s,f)=>s+f.size,0);
   return {title:book.title+' · '+book.pages.length+' 图',record:blob.slice(0,size),
    files:items.map((blob,i)=>({blob,hash:book.files[i].sha}))}
@@ -490,12 +563,31 @@ on('editorBackup',()=>{
  copies.mount(host,'为当前校译项目开启自动备份')
 });
 on('save',async()=>{
- const version=rev,title=base(),blob=await C.pack(b,files);
- save(blob,title+'.fedit');if(version===rev){dirty=false;$('dirty').textContent='已请求保存'}
+ const version=rev,title=base()+(illustration?'_图文':''),blob=await C.pack(b,files,illustration);
+ save(blob,title+'.fedit');
+ if(version===rev){
+  if(illustration&&dirty){
+   // 浏览器没有下载完成回执。直到读者核对文件前，切换资料和离开页面仍要提醒。
+   const checked=button('已核对下载',()=>{
+    if(version!==rev)return;
+    dirty=false;$('dirty').textContent='已人工核对下载'
+   },'flat');checked.id='downloadChecked';
+   $('dirty').replaceChildren('下载待核 ',checked)
+  }else{dirty=false;$('dirty').textContent='已请求保存'}
+ }
  tell('已请求下载项目，含原始文件，请检查下载列表并妥善保存。')
 });
 on('export',()=>{
  panel('导出纯文本');add(para('工作稿保留未决项和来源。全部复核后才可导出复核稿。需要继续编辑时，请使用“保存项目”。'));
+ if(illustration){
+  const a=illustration;
+  if(a.spreads?.length)add(para('旧版副本还会省略 '+a.spreads.length+' 组跨页排法和页缝定位。'));
+  add(node('h3','旧版兼容'),para('仅校译副本会省去 '+a.figures.length+' 幅图框、'+a.links.length+' 条关联、'+a.links.filter(l=>l.claim).length+' 条判断和 '+a.history.length+' 条图文变更。原件和校译稿保留。'),
+   button('导出仅校译副本',async()=>{
+    if(!confirm('旧版副本不含图文记录。请另存并保管完整图文版。继续导出？'))return;
+    const name=base();save(await C.pack(b,files),name+'_仅校译.fedit');close();tell('已请求下载兼容副本，当前图文稿未变。')
+   }))
+ }
  add(node('h3','按层导出'),para('三层沿用同一页码与段号。仅列已有文字的片段，底本无独立存稿时注明遮蔽预览。'));
  const choices=row();choices.className+=' layer-files';
  for(const [id,name] of Object.entries(C.layerNames)){
@@ -532,6 +624,7 @@ on('guide',()=>{
  node('h3','1　打开与定位'),para('用“打开资料”选择图片、PDF 或校译项目。点顶栏书名登记版本和术语。图序与原书印页分开，印页不明写“未标”。'),
  node('h3','2　转写与存疑'),para('可直接双读整页，也可先选正文、原注、异文等类型，再点“框选新段”拖框。首次框选会替换未录入的空框。若已有文字请重画本段，避免重复。注释和续注可关联其他页。展开“原始读数”比对。'),
  node('h3','中文古籍、碑帖和书法'),para('先框一块同版式正文，点「中文逐字校读」。核对行列、繁简、拓片底色后识别。行草可手框，缺字填 □。人工字样、对照稿、OCR 和试读分存。保留字格后再保存项目。'),
+ node('h3','图谱、插图和题记'),para('从“打开资料 → 图文练习”看两页自编桥图。点“图文互证”圈图、选句并登记关联。关联与研究判断分别复核。只保留图框也可以。返回后另存图文版，检查下载列表。旧版工坊请使用“导出”里的仅校译副本。'),
  node('h3','重墨、希腊文与跨页脚注'),para('「重墨逐行」先看分行预览，勾回有用的残行。「希腊文」可在本段框选混排的词并对照不同读数。先在校读稿选中文字，才会出现局部替换按钮。「跨页合读」对照脚注原图、查找相邻页候选并保留页界。'),
  node('h3','3　翻译与复核'),para('完成原文核对后可以手译或试译。批量试译只选已核且没有译文的段落，每次最多八段，发送前查看完整内容。AI 复校仅能读文字。普通窗口可以复制任务、粘贴返回结果。没有自动外发。'),
  node('h3','4　保存与接续'),para('保存项目会下载一份含原件的 .fedit 文件。请自行保管，关闭前确认文件已经落盘。再次打开后可以接着识别或复核。请保留最初的 .florian 文件。'))
@@ -656,6 +749,23 @@ function ai(mode,many=false){
  add(row(button('检查并预览',()=>propose(t.value,'导入的候选'))),results)
 }
 on('translate',()=>ai('translate'));on('batch',()=>ai('translate',true));on('audit',()=>ai('audit'));
+on('illustrate',()=>openArt(false));
+function openArt(startSpread){
+ need(b&&!run&&!busy,'请先停止识别或等待载入。');drawOff();serial++;
+ const version=rev;
+ IllustrationPanel.open({b,illustration,index,slot,base:base(),download,save,spreadSource,startSpread,sheet:p=>sheet(p,pdfs,files,false),
+  async finish(next,i,j){
+   need(rev===version,'底稿发生变化，请取消后重新进入。');
+   if(next){
+    I.validate(b,next);
+    if((!illustration||next.schema===2&&illustration.schema!==2)&&!confirm('保留后请另存为“'+base()+'_图文.fedit”。'+(next.schema===2?'跨页记录需使用当前新版。':'')+'旧版工坊只能打开“导出”中的仅校译副本。继续吗？'))return false;
+    illustration=next;artStatus();touch()
+   }
+   if(i!==index||j!==slot)await go(i,j);
+   if(next)tell('图文改动已保留在工作区。请点「保存图文项目」并检查下载。');
+   return true
+  }})
+}
 on('hanProof',()=>{
  need(b&&!busy&&!run,'请先结束当前识别或等待载入。');drawOff();
  const v=active();need(v.u.kind!=='空白','请先选择有文字的段落。');
@@ -676,7 +786,11 @@ $('open').disabled=true;
   first=false;const buf=Uint8Array.from(atob(saved.textContent.trim()),c=>c.charCodeAt(0));
   await install(await C.unpack(new Blob([buf])));saved.remove();
   if(cur().han)$('hanProof').click();else tell('本机试校样张。第 2 张有跨页续注和注号差异。编辑后请另存项目。')
- }else if(location.hash==='#han'){
+  }else if(location.hash==='#spread'){
+   first=false;await install(await SpreadDemo());openArt(true)
+  }else if(location.hash==='#illustration'){
+   first=false;await install(await IllustrationDemo());$('illustrate').click()
+  }else if(location.hash==='#han'){
   first=false;await install(await HanProof.practice());$('hanProof').click()
  }else{
   await install(await sample());

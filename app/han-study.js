@@ -228,7 +228,11 @@ function neighbor(c){
 }
 function column(h,k){
  if(h.ends){
-  const j=h.ends.findIndex(e=>e>k);return [h.ends[j-1]||0,h.ends[j]]
+  const j=h.ends.findIndex(e=>e>k),start=h.ends[j-1]||0,end=h.ends[j];
+  let l=k,r=k+1;
+  while(l>start&&h.cells[l-1].mini===h.cells[k].mini)l--;
+  while(r<end&&h.cells[r].mini===h.cells[k].mini)r++;
+  return [l,r]
  }
  if(h.free)return [k,k+1]; // 手框顺序没有列证据
  const l=Math.floor(k/h.rows)*h.rows;return [l,l+h.rows]

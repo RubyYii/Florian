@@ -266,7 +266,9 @@ function context(h,at,useTrials=true){
    let i=0;
    while(i<5){
     const t=at+(i+1)*d,r=k+(i+1)*d;
-    if(!q[t]||!q[r]||r===at||t===k||!safe(doc[r])||doc[r]!==query(q[t]))break;
+    if(!q[t]||!q[r]||r===at||t===k||q[t].mini!==q[at].mini||q[r].mini!==q[k].mini||
+       (q[at].mini&&position(h,t)[0]!==position(h,at)[0])||(q[k].mini&&position(h,r)[0]!==position(h,k)[0])||
+       !safe(doc[r])||doc[r]!==query(q[t]))break;
     i++
    }
    return i
@@ -286,11 +288,13 @@ function position(h,k){
  while(lo<hi){const mid=(lo+hi)>>1;if(h.ends[mid]<=k)lo=mid+1;else hi=mid}
  return [lo+1,1+k-(h.ends[lo-1]||0)]
 }
+function side(c){return c?.mini==='R'?'小字右行':c?.mini==='L'?'小字左行':''}
 function csv(h){
  const [x,y]=clip(h,h.pw,h.ph);
+ const mini=h.cells.some(c=>c.mini);
  const field=s=>{let t=String(s??'');if(/^\s*[=+@-]/.test(t))t="'"+t;return '"'+t.replaceAll('"','""')+'"'};
  const header='原件SHA256,物理页,段号,页宽,页高,底色,方向,行或列,格,左,上,右,下,对照稿,整段OCR,模型,逐格模型,逐格甲,逐格乙,比对字体,字模候选,人工字样,试读,其他候选,标疑,校记,增强模型,增强首选,增强备选,增强弱读,同读起格,同读止格';
- return [header,...h.cells.map((c,i)=>[h.sha,h.page,h.id,h.pw,h.ph,h.tone==='white'?'黑底':'浅底',h.ends?'竖排分列':h.free?'手框':h.dir==='v'?'竖排':'横排',...position(h,i),...c.b.map((v,j)=>v+(j%2?y:x)),c.r,c.a,c.model,c.lang,c.s,c.s2,c.face,c.forms,c.ok,c.t,c.alt,c.flag?'是':'',c.note,c.pp?(c.pp.engine==='server'?'PP-OCRv5_server_rec':'PP-OCRv5_mobile_rec'):'',lead(c),c.pp?[...c.pp.chars].slice(1).join('／'):'',c.pp?.weak?'是':'',c.pp?c.pp.first+1:'',c.pp?.last].map(field).join(','))].join('\r\n')
+ return [header+(mini?',版面位置':''),...h.cells.map((c,i)=>[h.sha,h.page,h.id,h.pw,h.ph,h.tone==='white'?'黑底':'浅底',h.ends?'竖排分列':h.free?'手框':h.dir==='v'?'竖排':'横排',...position(h,i),...c.b.map((v,j)=>v+(j%2?y:x)),c.r,c.a,c.model,c.lang,c.s,c.s2,c.face,c.forms,c.ok,c.t,c.alt,c.flag?'是':'',c.note,c.pp?(c.pp.engine==='server'?'PP-OCRv5_server_rec':'PP-OCRv5_mobile_rec'):'',lead(c),c.pp?[...c.pp.chars].slice(1).join('／'):'',c.pp?.weak?'是':'',c.pp?c.pp.first+1:'',c.pp?.last,...(mini?[side(c)]:[])].map(field).join(','))].join('\r\n')
 }
-g.HanGrid={position,lead,invalidate,clip,scan,grid,reference,align,feature,sample,shape,context,readings,read,preview,safe,csv};
+g.HanGrid={position,side,lead,invalidate,clip,scan,grid,reference,align,feature,sample,shape,context,readings,read,preview,safe,csv};
 })(globalThis);

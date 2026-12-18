@@ -267,12 +267,14 @@ function manual(b,p,u,action){
 }
 const digest=async v=>Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',v)),x=>x.toString(16).padStart(2,'0')).join('');
 const enc=new TextEncoder();
-async function pack(b,files){
+async function pack(b,files,illustration=null){
  validate(b);
- const data=enc.encode(JSON.stringify(b));
+ const full=illustration!==null;
+ if(full)g.Illustration.validate(b,illustration);
+ const data=enc.encode(JSON.stringify(full?{v:2,edition:b,illustration}:b));
  need(data.length<=120*1024*1024,'文字记录超过 120 MiB，请分卷');
  need(files.length===b.files.length&&files.every((f,i)=>f.size===b.files[i].size),'原件不齐');
- const header=enc.encode('FLED0001'+String(data.length).padStart(10,'0')+await digest(data));
+ const header=enc.encode((full?'FLED0002':'FLED0001')+String(data.length).padStart(10,'0')+await digest(data));
  return new Blob([header,data,...files],{type:'application/octet-stream'})
 }
 // 词框和原生字框均以本段原图的百万分比保存。新版记录另核对文件指纹及物理页。
@@ -546,6 +548,7 @@ function validateHan(u,page,sha){
  for(const [i,c] of h.cells.entries()){
   if(h.ends&&i===h.ends[column])column++;
   need(c&&inkRect(c.b)&&c.b[2]<=h.w&&c.b[3]<=h.h,'逐字字框超出本段');
+  if(c.mini!==undefined)need(h.ends&&!h.lines&&['R','L'].includes(c.mini),'小字行标记无效');
   for(const k of ['r','a','t','ok','s','s2']){
    const t=c[k];if(t===undefined||t==='')continue;
    need(clean(t,2)&&[...t].length===1&&!/[\p{C}\s]/u.test(t)&&(k==='r'||!['□','_','〔','〕','⟦','⟧'].includes(t)),'逐字记录只能填一个有效字');
@@ -557,6 +560,7 @@ function validateHan(u,page,sha){
     a.first>=0&&a.first<=i&&i<a.last&&a.last<=h.cells.length&&a.last-a.first<=9&&
     (a.engine===undefined||a.engine==='server')&&
     (!h.ends||a.first>=(h.ends[column-1]||0)&&a.last<=h.ends[column])&&
+    h.cells.slice(a.first,a.last).every(v=>v?.mini===c.mini)&&
     Math.floor(a.first/h.rows)===Math.floor((a.last-1)/h.rows),'逐字增强识别的候选或来源范围无效');
   }
   if(c.near!==undefined){
@@ -611,12 +615,14 @@ function validate(b,oldTranslations=null){
 }
 async function unpack(f){
  const head=await f.slice(0,82).text();
- need(/^FLED0001\d{10}[a-f0-9]{64}$/.test(head),'请选择 .fedit 校译项目');
+ need(/^FLED000[12]\d{10}[a-f0-9]{64}$/.test(head),'请选择 .fedit 校译项目，或检查项目版本');
  const n=+head.slice(8,18);let pos=82+n;
  need(n<=120*1024**2&&pos<=f.size,'记录长度无效');
  const data=await f.slice(82,pos).arrayBuffer();
  need(await digest(data)===head.slice(18),'校译记录校验未通过，请使用完好的版本');
- const b=JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(data)),oldTranslations=[];validate(b,oldTranslations);
+ const record=JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(data)),oldTranslations=[],full=head.startsWith('FLED0002');
+ need(!full||record?.v===2&&record.illustration&&g.Illustration,'图文清单缺失或版本不受支持');
+ const b=full?record.edition:record;validate(b,oldTranslations);
  for(const u of oldTranslations){
   reset(u,false);log(b,u,'旧译留有多余或残缺的推读标记，保留原译待核')
  }
@@ -628,7 +634,10 @@ async function unpack(f){
   files.push(x);pos+=r.size
  }
  need(pos===f.size,'项目中含有未登记的材料');
- return {b,files}
+ if(!full)return {b,files};
+ const illustration=record.illustration;
+ const invalidated=g.Illustration.validate(b,illustration);
+ return {b,files,illustration,invalidated}
 }
 function locator(b,v){
  const {p,i,u}=v;

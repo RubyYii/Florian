@@ -65,6 +65,7 @@ const template=`
    <select id="hp-lang" aria-label="识别字形"><option value="tra">繁体</option><option value="sim">简体</option></select>
    <select id="hp-tone" aria-label="纸墨明暗"><option value="ink">浅底深字</option><option value="white">拓片 · 黑底白字</option></select>
    <button id="hp-page" class="solid" title="自动找竖排列和字框，按右起列序识别。重建本段字格，原图和正文不变。">竖排整页</button>
+   <button id="hp-picture" title="先预览浅色纸上的竖排题跋，选定区域或补列后再识读">图谱分栏</button>
    <button id="hp-cursive" title="重新按整页分列，比较合并、拆字、移界和本机列读。整列结果只供试读。">草书整列</button>
    <select id="hp-grade" aria-label="整页和增强识别速度" title="自动模式在竖排分列后不超过 120 格时精读，其余快速。精读耗时较长，识别中可以停止。"><option value="auto">自动选速</option><option value="fast">快速</option><option value="fine">精读</option></select>
    <button id="hp-layout">调整切格</button><button id="hp-free">书法手框</button>
@@ -73,6 +74,7 @@ const template=`
    <div class="hp-bar"><label><span id="hp-names">列</span>数 <input id="hp-cols" type="number" min="1" max="5000"></label>
    <label>每<span id="hp-each">列</span> <input id="hp-rows" type="number" min="1" max="5000"> 字</label>
    <label><input type="checkbox" id="hp-fit" checked>贴合字缝</label><button id="hp-reset">按数量重切</button><button id="hp-auto">自动估算</button></div>
+   <button id="hp-plain" title="仅使用原有的竖排分栏，不自动查找图谱题跋">普通分栏识读</button>
    <small>重切会重建本段字格。夹注、界栏或大小字混排可先分段。匾额、行草可按阅读顺序逐个手框。</small>
   </div>
   <div class="hp-tools"><strong id="hp-size"></strong><div class="hp-fill"></div>
@@ -81,7 +83,7 @@ const template=`
   </div>
   <div id="hp-stage"><div id="hp-paper"><canvas id="hp-map" tabindex="0" aria-label="点选原图字格，方向键移到相邻字"></canvas><div id="hp-mark" hidden></div></div></div>
   <div class="hp-tools"><button id="hp-prev" aria-label="上一字">←</button><strong id="hp-place"></strong><button id="hp-next" aria-label="下一字">→</button>
-   <button id="hp-doubt">下一疑字</button><div class="hp-fill"></div><button id="hp-strip">逐字表</button><button id="hp-ref">对照稿</button></div>
+   <button id="hp-doubt">下一疑字</button><button id="hp-alternate" hidden title="逐个核对没有弱读提示、仍有备选的未核字">下一备选</button><div class="hp-fill"></div><button id="hp-strip">逐字表</button><button id="hp-ref">对照稿</button></div>
   <div id="hp-list" hidden></div>
   <div id="hp-import" hidden><small id="hp-spec"></small><textarea id="hp-input" rows="3" maxlength="15000" aria-label="按字格对位的对照稿"></textarea>
    <div class="hp-tools"><button id="hp-apply">对位到字格</button><button id="hp-hide">取消</button><small>只作参考，不进入忠实稿。</small></div></div>
@@ -89,6 +91,11 @@ const template=`
  <div class="hp-right">
   <div class="hp-focus"><div id="hp-glyph"></div><div class="hp-fill"><div class="hp-tools"><strong>原字</strong><span id="hp-xy"></span><button id="hp-png">存原字图</button></div>
    <div id="hp-reads"></div><div id="hp-pp" class="hp-tools" hidden></div><div class="hp-tools"><button id="hp-enhance" class="solid" title="本机 PP-OCRv5，按相邻字框复读本段，简繁混识">增强识别</button><button id="hp-one">本字双读</button><button id="hp-all">整段识别</button><button id="hp-batch">逐格双读</button></div></div></div>
+  <div class="hp-block" id="hp-speeds" hidden>
+   <div class="hp-tools"><button id="hp-compare" title="仅重新识读本列，对照快速和精读首选，不替换任何读数">本列对读</button>
+    <small id="hp-compareInfo"></small><button id="hp-compareNext" hidden>下一处不同</button></div>
+   <div id="hp-compareChoices" class="hp-tools"></div>
+  </div>
   <div class="hp-block" id="hp-joint" hidden></div>
   <div class="hp-block hp-study">
    <div class="hp-tools"><strong>逐字检索</strong><select id="hp-script" aria-label="字形库"><option value="auto">篆隶草</option><option value="0">篆书</option><option value="1">隶书</option><option value="2">草书</option></select>
@@ -135,11 +142,13 @@ function open(host){
  const guard=fn=>async(...args)=>{try{await fn(...args)}catch(e){report(e)}};
  const on=(id,fn)=>$(id).onclick=guard(fn);
  const chip=(s,fn,title='')=>{const b=make('button',s);b.type='button';b.title=title;b.onclick=guard(fn);return b};
- const focused=()=>grid.cells[at],where=k=>place(grid,k);
+ const focused=()=>grid.cells[at],where=k=>place(grid,k)+(G.side(grid.cells[k])?' · '+G.side(grid.cells[k]):'');
  const conflict=c=>new Set([c.r,...G.readings(c)].filter(s=>G.safe(s))).size>1;
+ const alternate=c=>!c.ok&&c.r!=='_'&&c.pp&&!c.pp.weak&&[...c.pp.chars].length>1;
+ $('picture').hidden=!window.HanPicture;
  const uncertain=c=>!!c.flag||!c.ok&&(c.t||c.r==='□'||(c.r!=='_'&&c.pp?.weak)||(c.r!=='_'&&(!G.safe(G.read(c))||conflict(c))));
  let at=Math.max(0,grid.cells.findIndex(uncertain)),zoom=1,mode='',drag=null,dirty=false,job=null,pending=false;
- let features=[],extra=[];
+ let features=[],extra=[],comparison=null;
  let skipAfterDraw=false;
  const [ox,oy]=G.clip(u,pw,ph),[start,end]=selection,base=u.text,prior=base.slice(start,end);
  const supply=['□','〔缺〕'].includes(prior)&&!base.startsWith('〔推读·',start);
@@ -159,6 +168,7 @@ function open(host){
   $('free').textContent=grid.free?'重新手框':'书法手框';nudge()
  }
  function geometry(){
+  comparison=null;
   const budget={left:Math.max(w*h*2,2000000)};
   features=grid.cells.map(c=>G.sample(scan,c.b,budget));controls();
   $('list').hidden=$('import').hidden=true
@@ -170,8 +180,8 @@ function open(host){
    const [x,y,r,b]=c.b,active=k===at;
    if(active)return;
    const alert=c.flag||c.t||c.r==='□'||c.pp?.weak||conflict(c);
-   ctx.strokeStyle=c.ok?'#078960':alert?'#b55826bd':grid.tone==='white'?'#a3e9d763':'#32695a43';
-   ctx.lineWidth=sw*((c.ok||alert) ? .95 : .45);ctx.strokeRect(x+.5,y+.5,r-x-1,b-y-1)
+   ctx.strokeStyle=c.ok?'#078960':c.mini?'#6e449a':alert?'#b55826bd':grid.tone==='white'?'#a3e9d763':'#32695a43';
+   ctx.lineWidth=sw*((c.ok||alert||c.mini) ? .95 : .45);ctx.strokeRect(x+.5,y+.5,r-x-1,b-y-1)
   });
   const [x,y,r,b]=focused().b;
   ctx.strokeStyle='white';ctx.lineWidth=sw*3.5;ctx.strokeRect(x,y,r-x,b-y);
@@ -226,6 +236,8 @@ function open(host){
   line.replaceChildren();choices.replaceChildren();
   for(let k=Math.max(0,at-9);k<=Math.min(grid.cells.length-1,at+9);k++){
    const a=grid.cells[k],trial=use&&!a.ok&&a.t;
+   if(a.mini&&(a.mini!==grid.cells[k-1]?.mini||k===Math.max(0,at-9)))line.append(make('small',G.side(a)));
+   else if(!a.mini&&grid.cells[k-1]?.mini)line.append(make('small','／'));
    const t=chip((use?G.preview:G.read)(a)||'　',()=>select(k),where(k)+(trial?' · 试读':''));
    if(trial)t.className='hp-try';if(k===at)t.classList.add('hp-current');line.append(t)
   }
@@ -352,6 +364,42 @@ function open(host){
   if(hasRaw&&sharedOnly)panel.append(make('small','当前只显示列读与字格相符的字。□ 可点选核对，候选仍保留。'));
   panel.append(detail)
  }
+ // 对读缓存只用于本次预览，不写回 OCR、字样、对照稿或正文。任一字框变化后即丢弃。
+ function showComparison(){
+  const section=$('speeds'),info=$('compareInfo'),choices=$('compareChoices'),next=$('compareNext');
+  section.hidden=!grid.ends;choices.replaceChildren();next.hidden=true;
+  if(section.hidden)return;
+  const q=comparison;
+  if(!q||at<q.start||at>=q.end){
+   info.textContent='并排看快速与精读的首选，不改原读数。';return
+  }
+  const k=at-q.start;
+  info.textContent='本列 '+(q.end-q.start)+' 格，'+q.diff.length+' 格首选不同或缺读。';
+  next.hidden=!q.diff.length;
+  for(const [label,pp] of [['快速',q.fast[k]],['精读',q.fine[k]]]){
+   const ch=G.lead({pp});
+   choices.append(make('small',label+(pp?.weak?' · 弱读':'')));
+   choices.append(ch?chip(ch,()=>hint(ch),'仅填试读，原读数不变'):make('span','□'))
+  }
+  choices.append(make('small','仅本次显示，点字放入试读。'))
+ }
+ on('compareNext',()=>{
+  const list=comparison?.diff;
+  if(list?.length)select(list.find(k=>k>at)??list[0])
+ });
+ on('compare',()=>lock(async()=>{
+  need(grid.ends,'请先分列。');
+  const i=grid.ends.findIndex(end=>end>at),start=grid.ends[i-1]||0,end=grid.ends[i],rows=end-start;
+  const part={cells:grid.cells.slice(start,end).map(c=>({b:c.b.slice(),mini:c.mini})),ends:[rows],rows,tone:grid.tone};
+  job=new AbortController();
+  const run=fine=>HanEnhance.run(src,part,job.signal,(k,n)=>msg('本列对读 · '+(fine?'精读':'快速')+' '+k+' / '+n+' 格 · 可停止'),fine);
+  msg('正在对照本列，原读数不变…');
+  const fast=await run(false),fine=await run(true),diff=[];
+  job.signal.throwIfAborted();
+  for(let k=0;k<rows;k++)if(!fast[k]||!fine[k]||G.lead({pp:fast[k]})!==G.lead({pp:fine[k]}))diff.push(start+k);
+  comparison={start,end,fast,fine,diff};
+  select(diff[0]??at);msg('已对读第 '+(i+1)+' 列。两种模型也可能同时读错，请对照原图。')
+ },true));
  function render(){
   const c=focused(),[x,y,r,b]=c.b;
   $('place').textContent=where(at);$('prev').disabled=at===0;$('next').disabled=at===grid.cells.length-1;
@@ -361,6 +409,7 @@ function open(host){
   const parts=[[c.a,'整段',c.model],[c.s,'甲',c.lang==='tra'?'chi_tra':'chi_sim'],[c.s2,'乙',c.lang==='tra'?'hant':'hans']];
   for(const [s,label,model] of parts)if(s)$('reads').append(chip(label+' '+s,()=>hint(s),model+' · 放入试读'));
   const enhanced=$('pp');enhanced.replaceChildren();enhanced.hidden=!c.pp;
+  $('alternate').hidden=!grid.cells.some(alternate);
   if(c.pp){
    enhanced.append(make('small',c.pp.weak?'增强 · 弱读':'增强首选',c.pp.weak?'warn':''));
    for(const [j,ch] of [...c.pp.chars].entries()){
@@ -372,7 +421,7 @@ function open(host){
   if(conflict(c))$('reads').append(make('small','有异读','warn'));
   $('reads').title=c.model||'';$('revoke').hidden=!c.ok;
   for(const [id,key] of [['alt','alt'],['trial','t'],['note','note'],['verified','ok']])$(id).value=c[key]||'';
-  $('flag').checked=!!c.flag;mapDraw();visual();showFonts();showLine();study();context();list()
+  $('flag').checked=!!c.flag;mapDraw();visual();showFonts();showLine();showComparison();study();context();list()
  }
  function select(k){
   if(k<0||k>=grid.cells.length)return;
@@ -426,7 +475,7 @@ function open(host){
   if(mode==='add'){
    need(grid.cells.length<5000,'本段最多 5000 格。');
    need(grid.rows<4601,'字框已达到保存上限。');
-   delete grid.lines;grid.cells.push({b});at=grid.rows++;if(grid.ends)grid.ends[grid.ends.length-1]=grid.rows;features.push(G.sample(scan,b));controls();touch();render();reveal(false);return
+   comparison=null;delete grid.lines;grid.cells.push({b});at=grid.rows++;if(grid.ends)grid.ends[grid.ends.length-1]=grid.rows;features.push(G.sample(scan,b));controls();touch();render();reveal(false);return
   }
   const isLine=mode==='line',num=isLine?grid.rows:1,first=isLine?Math.floor(at/num)*num:at,vert=grid.dir==='v';
   need((vert?hh:ww)>=num*2,'所框范围太窄，请拖出完整的一列或一行。');
@@ -478,6 +527,12 @@ function open(host){
    if(uncertain(grid.cells[k])){select(k);return}
   }
   msg('没有其他标疑、缺字、试读或对照分歧。')
+ });
+ on('alternate',()=>{
+  for(let step=1;step<=grid.cells.length;step++){
+   const k=(at+step)%grid.cells.length;
+   if(alternate(grid.cells[k])){select(k);msg('有备选，未标弱读。请对照原字和前后文，点选候选只会放入试读。');return}
+  }
  });
  function listToggle(){$('list').hidden=!$('list').hidden;$('import').hidden=true;list();reveal(false)}
  on('strip',listToggle);
@@ -592,13 +647,28 @@ function open(host){
  const localLines=!!document.querySelector('meta[name="local-cursive"]');
  $('cursive').title+=localLines?' 仅将各列图像交给本机笔脉。':' 直接打开时仅比较字格。';
  on('page',()=>readPage(false));on('cursive',()=>readPage(true));
- async function readPage(joined){
-  if(!discard())return;
+ on('picture',()=>readPage(false,'choose'));on('plain',()=>readPage(false,'plain'));
+ async function readPage(joined,route='auto'){
+  const choose=route==='choose';
+  if(!choose&&!discard())return;
   await lock(async()=>{
    job=new AbortController();msg('正在按原图寻找竖排文字和各列字距…');
    await new Promise(resolve=>setTimeout(resolve,0));job.signal.throwIfAborted();
-   const page=HanPage.layout(HanPage.scan(src));
-   if(!page.rows){msg('未检出可靠字列。保留原有字格，未写入识别结果。请检查方向或尝试手框。',true);return}
+   let page,illustrated=choose;
+   if(choose){
+    const groups=await HanPicture.find(src,job.signal,msg);
+    job.signal.throwIfAborted();$('stop').hidden=true;
+    page=await HanPicture.pick(d,src,groups,$('grade').value);
+    if(!page||!discard()){msg('已取消选列，原字格未改动。');return}
+    $('stop').hidden=false
+   }else{
+    page=HanPage.layout(HanPage.scan(src));
+    if(route==='auto'&&whole&&!joined&&window.HanPicture){
+     const result=await HanPicture.resolve(src,page,job.signal,msg);
+     page=result.page;illustrated=result.detected
+    }
+   }
+   if(!page.rows){msg('未检出可靠字列。保留原有字格。'+(illustrated?'可点「图谱分栏」补列，或在「调整切格」中用普通分栏识读。':'请检查方向或尝试手框。'),true);return}
    const fine=precision(page),kind=fine?'精读':'快速';
    msg('已找到 '+page.ends.length+' 列、'+page.rows+' 格。载入本机'+kind+'模型…');
    let readings,summary='';
@@ -622,7 +692,8 @@ function open(host){
    job.signal.throwIfAborted();C.validateHan({...u,han:next},p.n,sha);
    grid=next;scan=fresh;at=0;touch();geometry();drawMode('');render();
    fitted=true;fitView();$('setup').hidden=true;
-   msg((whole?'整页':'本段')+'完成 · '+kind+' · '+page.ends.length+' 列 '+page.rows+' 格，候选 '+total+' 格，其中弱读 '+weak+' 格。'+detail+summary+'请先核对列序和字框。')
+   const more=page.cells.filter(alternate).length;
+   msg((whole?'整页':'本段')+'完成 · '+(illustrated?'图谱分栏 · ':'')+kind+' · '+page.ends.length+' 列 '+page.rows+' 格，候选 '+total+' 格，其中弱读 '+weak+' 格。'+(more?'另有 '+more+' 格未标弱读但有备选。':'')+detail+summary+(illustrated?'请核对列序、漏列和夹注。':'请先核对列序和字框。'))
   },true)
  }
  on('enhance',async()=>{
@@ -656,7 +727,11 @@ function open(host){
  on('export',()=>{check();host.download(G.csv(grid),name()+'_字格.csv')});
  on('txt',()=>{
   check();
-  const lines=read=>grid.cells.map((c,k)=>(k&&G.position(grid,k)[1]===1?'\n':'')+(read(c)||'　')).join('');
+  const lines=read=>grid.cells.map((c,k)=>{
+   const start=!k||G.position(grid,k)[1]===1,prev=grid.cells[k-1],next=grid.cells[k+1];
+   const open=c.mini&&(start||c.mini!==prev?.mini),close=c.mini&&(!next||c.mini!==next.mini||G.position(grid,k+1)[1]===1);
+   return (k&&start?'\n':'')+(open?'〔'+G.side(c)+'〕':'')+(read(c)||'　')+(close?'〔行止〕':'')
+  }).join('');
   const notes=grid.cells.flatMap((c,k)=>c.t||c.note||c.flag||c.alt||c.forms||c.pp?[where(k)+'　'+[c.flag?'存疑':'',c.t?'试读「'+c.t+'」':'',c.alt,c.pp?(c.pp.engine==='server'?'精读·':'快速·')+(c.pp.weak?'增强弱读 ':'增强候选 ')+[...c.pp.chars].join('／'):'',c.forms?'字模 '+c.face+' '+c.forms:'',c.note].filter(Boolean).join('　')]:[]);
   host.download([name(),'SHA-256 '+sha,'人工字样稿 · 未核处以 □ 表示',lines(c=>c.ok||'□'),'对照稿 · 未经核定',lines(c=>c.r==='_'?'　':c.r||'□'),'整段 OCR 候选',lines(c=>c.a||'□'),'逐格甲候选',lines(c=>c.s||'□'),'逐格乙候选',lines(c=>c.s2||'□'),'增强首选 · PP-OCRv5 · 弱读留缺，详见逐字校记',lines(c=>c.pp&&!c.pp.weak?G.lead(c):'□'),'试读预览 · 未核的底字含对照稿或 OCR',lines(c=>c.ok||(c.t?'〔推读·'+c.t+'〕':G.read(c))),'逐字校记',notes.join('\n')].join('\n\n'),name()+'_逐字对照.txt')
  });

@@ -43,6 +43,8 @@ async function deepseek(prompt,key,request=fetch){
 }
 const allowed=new Set(['打开工坊.html','使用帮助.html','app/workbench.css','app/vendor/fraktur.css','app/vendor/pdf-lib.min.js','app/vendor/pdf-source.js','app/vendor/three.local.js','app/vendor/ocr.local.js',...['common','reader','samples','shelf','atlas','terrain','relief-gl','project','start','assist','designer','ocr','history','formation','alphabet'].map(x=>'app/'+x+'.js')]);
 allowed.add('app/biography.js');
+for(const file of ['spread-view.js','spread.css'])allowed.add('app/'+file);
+for(const file of ['illustration-core.js','illustration-demo.js','illustration-panel.js','illustration.css'])allowed.add('app/'+file);
 for(const f of ['project-files.js','recovery.js','project-center.js','project-center.css'])allowed.add('app/'+f);
 for(const f of ['knowledge.js','knowledge-ui.js','knowledge.css','knowledge-store.js','knowledge-aid.js','knowledge-panel.js','knowledge-panel.css'])allowed.add('app/'+f);
 for(const f of ['external-sources.js','external-panel.js','external-panel.css'])allowed.add('app/'+f);
@@ -50,6 +52,8 @@ allowed.add('app/vendor/pdf-codecs.js');
 for(const file of ['vendor/dta19','vendor/dta19-forms','german-lm','german-context'])allowed.add('app/'+file+'.js');
 for(const part of ['detail-ocr','source-search','shelf-source','critical-read','reading-choice','german-forms','german-sentence','word-choice','book-glyph','line-read','critical-ui'])allowed.add('app/'+part+'.js');
 allowed.add('app/scan-curve.js');
+allowed.add('app/han-picture.js');
+allowed.add('app/vendor/han-detect.js');
 allowed.add('03_战役空间对读.html');
 for(const file of ['script-proof.js','script-proof.css'])allowed.add('app/'+file);
 for(const f of ['book-check.js','book-check.css','book-queue.js','book-queue.css','review-log.js','review-panel.js','review-local.js','proof-risk.js','review.css'])allowed.add('app/'+f);
