@@ -77,10 +77,18 @@ async function run(){
   assert(await loop.evaluate(()=>new Set([...document.querySelectorAll('[id]')].map(e=>e.id)).size===document.querySelectorAll('[id]').length),'duplicate workbench id');
   assert.equal(await loop.locator('a[href="01_史料校译.html"]').count(),1);
   assert.equal(await loop.locator('a[href="03_战役空间对读.html"]').count(),1);
+  // Prevent a return to one network round trip per parser-blocking script on Pages.
+  const checkScripts=async p=>{
+   const scripts=await p.locator('script[src^="app/"]').evaluateAll(nodes=>nodes.map(s=>({src:s.src,defer:s.defer,async:s.async})));
+   assert(scripts.length>0);
+   for(const script of scripts)assert(script.defer&&!script.async,script.src);
+  };
+  await checkScripts(loop);
   for(const [name,selector] of [['01_史料校译.html','#leaf'],['03_战役空间对读.html','body'],['字形对照.html','#gx-view .gx-key'],['使用帮助.html','#part1']]){
    await loop.goto(local+encodeURIComponent(name));await loop.waitForSelector(selector,{state:'attached'});assert((await loop.innerText('body')).trim().length>80,name);
+   if(name==='01_史料校译.html')await checkScripts(loop);
   }
-  for(const name of ['.env','tools/assistant.cjs','backups/test','published.fedit','private/notes.json','data.florian','app/collation/空表.tsv']){
+  for(const name of ['.env','tools/assistant.cjs','backups/test','published.fedit','private/notes.json','data.florian','part.flpart','book.flindex','app/collation/空表.tsv']){
    assert.equal((await fetch(local+encodeURIComponent(name))).status,403,name);
   }
   assert.deepEqual(bad,[]);console.log('PASS offline navigation, unique DOM ids, local service entry points and private path exclusions');

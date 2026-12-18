@@ -29,8 +29,8 @@ function entries(){
 function coverage(){
  observe();
  const hidden=[],notes=[];
- const tooLarge=!pack&&books.reduce((n,b)=>n+(originals.get(b.sha256)?.size||0),0)>=projectByteLimit;
- if(tooLarge)notes.push('书架原件已达 320 MiB，仍可本地检索和对读。当前书架无法整包保存，请保留原件和核对稿，按项目分开保存。');
+ const tooLarge=window.ProjectArchive?.warning(books);
+ if(tooLarge)notes.push(tooLarge);
  for(const b of scope()){
   const stale=b.pages.filter(p=>blocked(b,p));
   if(stale.length){
@@ -39,7 +39,7 @@ function coverage(){
   }
   if(b.selection)notes.push(b.key+' 收录 '+S.describe(b)+'。'+(S.segments(b)?'分段来自导入时的校译项目，修订后请重新导入。':'未入架页不参与查证。'));
  }
- $('coverage').hidden=!notes.length;$('coverage').textContent=notes.join('　');$('coverage').classList.toggle('error',tooLarge||!!hidden.length);
+ $('coverage').hidden=!notes.length;$('coverage').textContent=notes.join('　');$('coverage').classList.toggle('error',!!tooLarge||!!hidden.length);
  return hidden.join('|');
 }
 function choose(bs,practice,held=[]){

@@ -11,6 +11,7 @@ function button(text,fn,cls){
 function controls(){
  for(const id of ['current','files','confirm','cancel','refresh','export','close'])$(id).disabled=busy;
  $('manage').hidden=!!pending.length;
+ $('external').hidden=!!pending.length;$('external').disabled=busy;
  for(const input of $('drafts').querySelectorAll('input'))input.disabled=busy;
  $('files').disabled=$('current').disabled=busy||!loaded||!!pending.length;
  $('export').disabled=busy||!projects.length;
@@ -85,7 +86,16 @@ function excerpt(host,p,r,m,full){
   source.append(el('p',r.id+'　PDF SHA-256　'+r.sha+'\n校读稿 SHA-256　'+r.reading,'small'));
   if(r.region?.parent)source.append(el('p','关联段　'+r.region.parent,'small'));
   showSource(line,r)
- }else if(r.url)source.append(el('p',r.url,'small'));
+ }else if(r.url){
+  source.append(el('p',r.url,'small'));
+  if(r.kind==='待核旁证'&&window.ExternalSources){
+   const site=ExternalSources.sites.find(s=>r.loc.startsWith(s.short+' · '));
+   if(site)try{
+    const a=el('a',r.url.startsWith('http:')?'回原站核对（HTTP 未加密）↗':'回原站核对 ↗');a.href=ExternalSources.permalink(site.id,r.url);
+    a.target='_blank';a.rel='noopener noreferrer';line.append(a)
+   }catch{} // 旧备份与手填参照表中的其他网址仍按纯文字显示。
+  }
+ }
  const clip=button('复制原文与出处',()=>copy(cite(p,r),clip));if(['03','参照'].includes(r.origin))clip.textContent='复制材料与出处';
  line.append(clip);source.append(line);box.append(source);host.append(box)
 }
@@ -254,6 +264,9 @@ $('manage').onclick=()=>{
  $('settings').querySelector('summary').focus({preventScroll:true})
 };
 $('open').onclick=()=>open();
+$('external').onclick=()=>ExternalPanel.open($('q').value,()=>task(async()=>{
+ await refresh();status('已刷新书目。筛选「待核旁证」可查看外部资料。')
+}));
 $('shelf').onclick=()=>open(rootEl('m2-q').value,rootEl('m2-match').value);
 $('war').onclick=()=>{rootEl('war-notes').close();open(rootEl('war-query').value)};
 $('close').onclick=()=>dlg.close();

@@ -1,0 +1,62 @@
+.fp{padding:0;border:1px solid #b3c7bc;border-radius:12px;color:#203f38;background:#fffef9;width:min(752px,96vw);max-width:96vw;max-height:91dvh;box-shadow:0 16px 68px #102b2740;overflow:hidden;line-height:1.65}
+.fp[open]{display:flex;flex-direction:column}
+.fp::backdrop{background:#142d2d85}
+.fp .fp-head,.fp .fp-total,.fp .fp-method,.fp .fp-legend,.fp .fp-actions,.fp .fp-nav,.fr-version{display:flex;align-items:center;flex-wrap:wrap;gap:8px 14px}
+.fp .fp-head,.fp .fp-total,.fp .fp-legend{justify-content:space-between}
+.fp .fp-head{border-bottom:1px solid #d3ded5;padding:15px 24px;background:#f6f7f0;flex-shrink:0}
+.fp .fp-head span{font-size:12px;color:#556f60;letter-spacing:.09em}
+.fp h2{font:700 23px/1.4 var(--serif,serif);color:#153f35;margin:2px 0}
+.fp .fp-body{padding:20px 24px;overflow:auto;overscroll-behavior:contain;min-height:0}
+.fp h3{margin:0;color:#153f35;font-size:16px}
+.fp p,.fp aside,.fr-msg,.fr-version small{margin:4px 0;font-size:14px;color:#465f57}
+.fp .fp-foot{border-top:1px solid #d3ded5;background:#f6f7f0;padding:10px 24px;font-size:14px;max-height:7.5em;overflow:auto;flex-shrink:0}
+.fp .fp-total strong{font:700 27px/1.25 Georgia,serif;font-variant-numeric:tabular-nums}
+.fp .fp-total #storeBudget{margin-left:.5em;color:#587069;font-size:15px}
+.fp .fp-total #storeHealth{font-size:14px;font-weight:700;color:#166353}
+.fp #storeTrack{height:8px;margin:12px 0 7px;display:flex;overflow:hidden;border-radius:8px;background:#e4e9e2}
+.fp #storeTrack i{background:#206f5c}
+.fp #storeTrack i+i{background:#b36b2d}
+.fp .fp-legend{font-size:14px;color:#405e55;font-variant-numeric:tabular-nums}
+.fp .fp-legend span:before{content:'';display:inline-block;background:#206f5c;margin-right:7px;width:9px;height:9px;border-radius:50%}
+.fp .fp-legend span+span:before{background:#b36b2d}
+.fp .fp-nav{padding:14px 0 12px;border-bottom:1px solid #b6c7bd}
+.fp .fp-method{padding:13px 0;border-bottom:1px solid #d9e1d9}
+.fp .fp-method>div:first-child{flex:1 1 270px}
+.fp .fp-method .row{gap:6px}
+.fp .fp-method p{margin:3px 0 0}
+.fp details{font-size:14px;margin:10px 0;border:0;padding:0}
+.fp summary{color:#145f53;font-weight:600;cursor:pointer}
+.fp .fp-body aside,.fp #storeParts{padding:10px 13px;margin:12px 0 0;background:#f1f4ee;border-radius:6px}
+.fp #storeParts button{margin:5px 6px 2px 0;font-variant-numeric:tabular-nums}
+.fp #storeHistory h3{margin-top:16px}
+.fp .error,.fp #storeHealth.error,.desk .error,.fr-msg.error,#projectCenter.error,#editorBackup.error{color:#8d341c;background:#ffefe5;border-color:#ba7966}
+.fp button:focus-visible,.fp .choose:focus-within,#projectCenter:focus-visible{outline:3px solid #acc5ad;outline-offset:2px}
+.fp :is(button,.choose,select){min-height:37px}
+.fp [hidden]{display:none!important}
+.fp #storeList{max-height:15em;overflow:auto}
+.fr-version{border-top:1px solid #dae0d8;padding:8px 0;gap:6px}
+.fr-version>div{min-width:110px;flex:1 1 140px;font-size:14px;overflow-wrap:anywhere}
+.fr-version small{font-size:13px}
+.fr-list{max-height:18em;overflow:auto}
+.fr-msg:empty{display:none}
+.fr-toggle{width:17px;height:17px;margin:4px 6px 4px 0;vertical-align:middle;accent-color:#175949}
+.fr-toggle:checked{outline-offset:2px}
+#storeAutos label,#storeLibrary label,#editorVersions label{display:inline-flex;align-items:center;font-size:15px;margin:4px 12px 4px 0}
+#projectCenter{font-variant-numeric:tabular-nums;gap:5px}
+#projectCenter span{font-size:.94em;font-weight:500}
+#projectMsg{overflow-wrap:anywhere}
+@media(max-width:620px){.fp .fp-body,.fp .fp-head,.fp .fp-foot{padding:12px 14px}.fp .fp-nav{gap:6px}.fp :is(button,.choose,select){font-size:14px;padding:7px 10px;min-height:42px}.fp .fp-total strong{font-size:23px}.fp h2{font-size:20px}.fp .fp-legend{gap:2px;font-size:13px}.fr-version>div{flex-basis:100%}.fp .fp-method{padding:10px 0}}
+
+#kb-practice{background:#f1f5ef;border-left:3px solid #236750;padding:12px 16px;margin:10px 0 14px;line-height:1.65}
+#kb-practice p,#kb-practice-results span{font-size:14px;color:#39574e;margin:3px 0 8px}
+#kb-practice-results>div{display:flex;gap:3px 12px;align-items:baseline;flex-wrap:wrap;padding:7px 0 0;border-top:1px solid #c7d5c7;margin-top:8px}
+#kb-practice-results b{font-size:15px}
+#kb-practice-results span{margin:0}
+#projectSize{margin-left:.4em}
+#projectCenter[data-backup=on]::after{content:"备份已开";font-size:12px;font-weight:500;color:#185448;margin-left:.6em}
+#projectCenter[data-backup=failed]::after{content:"备份异常";font-size:13px;color:#953718;margin-left:.6em}
+
+#kb #kb-practice button[aria-pressed=true]{background:#165747;color:#fff}
+#projectCenter{display:inline-flex;align-items:center;flex-wrap:wrap;max-width:100%}
+#projectCenter:hover[data-backup]::after{color:inherit}
+.fp input[type=file]{max-width:100%}

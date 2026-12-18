@@ -1,5 +1,9 @@
 backups/
 *.florian
+*.flpart
+*.flindex
+知识库备份-*.json
+跨项目知识库_*.json
 资料版本*.json
 .gemini-agent/
 *.traineddata

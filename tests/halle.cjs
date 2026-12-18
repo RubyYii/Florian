@@ -37,7 +37,7 @@ if(out)fs.mkdirSync(out,{recursive:true});
   }));
   p.setDefaultTimeout(7500);p.on('pageerror',e=>errors.push(e.message));
   p.on('request',r=>{if(/^https?:/.test(r.url()))errors.push(r.url())});
-  await p.goto(local('index.html'));await shot('home');await click('.cta [href="halle.html"]');
+  await p.goto(local('index.html'));await shot('home');await click('article [href="halle.html"]');
   await visible('.entryImg');await fit();await shot('hall');
   assert.equal(await $('.strip a').count(),8);
   assert.equal(await $('.who').count(),3);

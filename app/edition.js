@@ -2,7 +2,7 @@
 'use strict';
 const $=s=>document.getElementById(s),C=Edition, {need}=C;
 const local=location.hostname==='127.0.0.1'&&document.querySelector('[name=local-assistant]');
-$('mode').textContent=local?'本机智能版':'本机离线';
+$('mode').textContent=local?'本机智能版':location.protocol==='file:'?'本机离线':'网页版';
 let b,files=[],pdfs=new Map(),index=0,slot=0,zoom=1,serial=0,rev=0,dirty=false,busy=false;
 let drawing=null,run=null,first=true;
 const pg=()=>b.pages[index],cur=()=>pg().units[slot],active=()=>({p:pg(),u:cur(),i:index});
@@ -30,7 +30,7 @@ async function wait(fn){
  need(!busy,'正在处理上次操作');busy=true;$('modal').inert=true;$('close').disabled=true;
  try{return await fn()}finally{busy=false;$('modal').inert=false;$('close').disabled=false}
 }
-function touch(){rev++;dirty=true;$('dirty').textContent='有未保存更改'}
+function touch(){rev++;dirty=true;copies.schedule();$('dirty').textContent='有未保存更改'}
 window.addEventListener('beforeunload',e=>{if(dirty||busy||run){e.preventDefault();e.returnValue=''}});
 function save(blob,name){
  const a=node('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),40000)
@@ -157,6 +157,7 @@ async function install(x){
   }
  }
  const canvas=await sheet(x.b.pages[0],docs,x.files);
+ if(copies.enabled)copies.stop();
  const old=pdfs;pdfs=docs;b=x.b;files=x.files;
  old.forEach(d=>d.destroy().catch(()=>{}));rev++;dirty=false;index=slot=0;zoom=1;
  $('find').value='';$('filter').selectedIndex=0;$('dirty').textContent='';
@@ -455,6 +456,39 @@ on('meta',()=>{
   }close()
  },'solid'),node('h3','当前原件完整指纹'),node('pre',b.files[pg().file].name+'\n'+b.files[pg().file].sha))
 });
+const copies=FlorianRecovery.create({
+ kind:'edition',
+ async capture(){
+  need(b&&files.length,'请先载入校译原件。');
+  const book=b,items=files,blob=await C.pack(book,items);
+  const size=blob.size-items.reduce((s,f)=>s+f.size,0);
+  return {title:book.title+' · '+book.pages.length+' 图',record:blob.slice(0,size),
+   files:items.map((blob,i)=>({blob,hash:book.files[i].sha}))}
+ },
+ async restore(load){
+  need(!busy&&!run,'请先停止识别。');
+  if(dirty&&!confirm('将替换当前校译项目，尚未保存的编辑会丢失。继续恢复吗？'))return;
+  const at=rev;
+  await wait(async()=>{
+   const {record,files:parts}=await load(),x=await C.unpack(new Blob([record,...parts]));
+   need(at===rev,'校译稿已发生变化，请重新选择。');await install(x)
+  });
+  close();dirty=true;$('dirty').textContent='从备份恢复，请另存';tell('已核对原件并恢复校译项目。请另存 .fedit。')
+ },
+ report:(s,warning)=>{
+  $('editorBackup').classList.toggle('error',warning);
+  $('editorBackup').title=s;
+  $('editorBackup').textContent=warning?'备份异常':copies.enabled?'备份已开':'本机备份';
+  if(warning)tell('本机备份未完成。'+s,true)
+ }
+});
+on('editorBackup',()=>{
+ need(!run&&!busy,'请先结束识别。');panel('分段校译 · 本机备份');
+ const host=node('div');host.id='editorVersions';
+ add(para('开启后保留本次最近三个版本。相同的 PDF 或图像只保存一份。正式校译稿、字框和已登记的校记会随项目保存，尚未采用的弹窗建议须单独导出。'),
+ para('仅限此浏览器与站点。打开其他项目或关闭窗口后停止。清理浏览器、重启智能版或换机前请另存 .fedit，不宜在共用电脑开启。'),host);
+ copies.mount(host,'为当前校译项目开启自动备份')
+});
 on('save',async()=>{
  const version=rev,title=base(),blob=await C.pack(b,files);
  save(blob,title+'.fedit');if(version===rev){dirty=false;$('dirty').textContent='已请求保存'}
@@ -644,6 +678,16 @@ $('open').disabled=true;
   if(cur().han)$('hanProof').click();else tell('本机试校样张。第 2 张有跨页续注和注号差异。编辑后请另存项目。')
  }else if(location.hash==='#han'){
   first=false;await install(await HanProof.practice());$('hanProof').click()
- }else await install(await sample())
+ }else{
+  await install(await sample());
+  const task=new URLSearchParams(location.search).get('start');
+  if(task==='read'){
+   await go(0,1);
+   $('crossRead').click()
+  }else if(task==='translate'){
+   const field=$('zh');field.focus();field.scrollIntoView({block:'center'});
+   tell('自拟练习。可对照原件修改中文译稿，点「保存项目」下载 .fedit。AI 试译需要本机智能版。')
+  }
+ }
 }catch(e){tell('初始材料未载入，仍可打开资料。'+e.message,true)}finally{$('open').disabled=false}})();
 })();

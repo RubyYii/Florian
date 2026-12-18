@@ -190,6 +190,17 @@ async function commit(plan){
  }).then(count=>{if(count)KnowledgeStore.notify();return count})
 }
 const remove=project=>commit([{key:project.key,was:project.version}]);
+// 只向旁证集追加。不把同名的原文项目当作外部资料集替换。
+async function appendReference(name,row){
+ projectName(name);
+ failIf(row?.origin!=='参照'||row.kind!=='待核旁证','只可追加待核旁证。');
+ KnowledgeAid.validate(row);
+ const existing=await list(),prior=existing.find(p=>p.key===key(name)),rows=prior?.rows||[];
+ failIf(rows.some(r=>r.origin!=='参照'||r.kind!=='待核旁证'),'已有同名项目包含其他类型的材料。请换个项目名。');
+ if(rows.some(r=>['url','title','loc','text'].every(k=>r[k]===row[k])))return false;
+ const item=await project([...rows,row],'外部资料',name);
+ return !!await commit(plan(existing,[item]))
+}
 async function backup(list){
  const projects=list.map(({name,rows})=>({name,rows}));
  const data={kind:'florian-library-v1',projects,seal:await seal(projects)};
@@ -227,5 +238,5 @@ function search(list,scope,type,q,mode){
  }
  return all
 }
-window.Knowledge=Object.freeze({current,fromFile,description,list,plan,commit,remove,backup,search});
+window.Knowledge=Object.freeze({current,fromFile,description,list,plan,commit,remove,backup,search,appendReference});
 })();

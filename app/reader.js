@@ -382,6 +382,7 @@ panel=ReviewPanel.mount({
 });
 panel.refresh();
 window.Reader={
+ projectSource:()=>({key:book.key,sha256:book.sha256}),
  review:()=>clone(data),
  shelfStale:(source,p)=>{
   if((sample&&!source.sampleReading)||source.key!==book.key||source.sha256!==book.sha256||source.selection?.type==='segments')return false;

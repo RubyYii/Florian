@@ -10,17 +10,48 @@ em{font-size:14px;color:#9a4026;font-weight:bold;letter-spacing:.15em;font-style
 .cta{display:flex;gap:10px;margin-top:24px;flex-wrap:wrap}.cta a{display:inline-block;color:white;text-decoration:none;background:#10594d;font-size:16px;padding:11px 21px;border-radius:5px;border:1px solid #10594d}.cta a+a{background:transparent;color:#10594d}a:hover{color:#963c24}.cta a:hover{background:#123c36;color:white}
 article{border-top:1px solid #cbd5cd;padding:25px 0;gap:25px}article strong{font:italic 40px Georgia;color:#9a4026}article div:first-of-type{flex:1}h2{font-size:24px;color:#1b332f;line-height:1.4;margin-bottom:7px}article p{font-size:16px}.actions{gap:21px;font-size:16px}.how{background:#e9eee5;padding:29px 35px;margin:20px 0}.how p+p{margin-top:14px}footer{font-size:14px;min-height:75px;color:#53665c}
 @media(max-width:800px){header,main,footer{padding-inline:21px}.hero{grid-template-columns:1fr;gap:24px;padding:28px 0}header{height:66px}.hero p{max-width:none}article{display:grid;grid-template-columns:32px 1fr;gap:12px 16px;align-items:start}.actions{grid-column:2;justify-content:start;gap:20px}article strong{font-size:27px}h2{font-size:21px}.how{padding:22px 17px}header b{font-size:19px}footer{display:block;padding-block:14px}.cta a{padding:10px 14px;font-size:15px}}
+
+.hero{grid-template-columns:.88fr 1.12fr;padding:41px 0;gap:48px}
+.hero h1{font-size:clamp(31px,3.8vw,47px);letter-spacing:.02em;margin:8px 0 14px}
+.intro .local,.quick p{margin-top:14px;max-width:none;font-size:14px;line-height:1.65}
+.intro .local{max-width:26em}.local span,.quick p a{white-space:nowrap}.quick{min-width:0}
+.quick h2{font-size:18px;letter-spacing:.04em;margin-bottom:10px}
+.jump{display:grid;grid-template-columns:1fr 1fr;border-top:2px solid #225f53;column-gap:18px}
+.jump a{display:block;padding:13px 18px 12px 3px;border-bottom:1px solid #bdccc2;text-decoration:none;position:relative;line-height:1.5;min-width:0}
+.jump a:after{content:"";display:block;width:7px;height:7px;border-right:1.6px solid #9a4026;border-top:1.6px solid #9a4026;transform:rotate(45deg);position:absolute;right:7px;top:23px}
+.jump a:hover,.jump a:focus-visible{background:#e9eee5;color:#89351e}
+.jump strong{font-size:17px}.jump span{display:block;font-weight:400;font-size:14px;color:#495f55;margin-top:3px}
+.showcase{display:grid;grid-template-columns:.88fr 1.12fr;align-items:center;gap:48px;border-top:1px solid #b6c8c0;padding:28px 0}
+.showcase h2{font-size:30px;margin:8px 0 12px}.showcase p{font-size:16px;text-wrap:pretty}
+.showcase figure{grid-row:1;grid-column:1}.showcase figcaption{font-size:13px}
+a:focus-visible{outline:3px solid #963c24;outline-offset:3px}
+@media(max-width:1000px){.hero,.showcase{gap:24px}.jump{column-gap:12px}.jump span{font-size:13px}}
+@media(max-width:800px){.hero,.showcase{grid-template-columns:1fr;gap:23px;padding:23px 0}.intro .local{max-width:none}.intro .cta{margin-top:17px}.quick p,.intro .local{margin-top:10px}.showcase figure{grid-row:2}.showcase h2{font-size:25px}.jump a{padding:11px 3px 10px 0}.jump a:after{top:18px}.jump strong{font-size:16px}}
+@media(max-width:480px){header,main,footer{padding-inline:16px}header b{font-size:18px}nav{font-size:13px}header{gap:6px;height:58px}.hero{padding-top:17px}.hero h1{font-size:29px;margin:4px 0 8px}.hero p{font-size:15px}.intro .local,.quick p{font-size:13px}.jump span{font-size:12px}.intro .cta a{padding:8px 14px}.quick h2{margin-bottom:7px}.jump a:after{right:4px;width:6px;height:6px}.jump strong{font-size:15px}.actions{gap:12px;flex-wrap:wrap}.actions a{font-size:15px}article{grid-template-columns:26px 1fr;gap:12px}}
+@media(max-width:365px){header,main,footer{padding-inline:12px}nav{font-size:12px;gap:7px}header b{letter-spacing:0}.jump a:after{display:none}.jump{column-gap:8px}.jump strong{font-size:14px}.intro .cta a{padding-inline:10px}.actions{gap:8px}}
 </style></head><body>
 <header><b>史料工坊</b><nav><a href="使用帮助.html">使用帮助</a><a href="使用帮助.html#learn">开发教学</a><a href="https://github.com/RubyYii/Florian">GitHub ↗</a></nav></header>
-<main><div class="hero"><div><em>个人史料工作台　/　FLORIAN</em>
-<h1>从原文到地图，<br>每一步都能回查</h1>
-<p>识别旧刊，对照译文，比较不同的记载。把有出处的事件放上时间线，将原件、笔记和地图一起保存到电脑。</p>
-<div class="cta"><a href="打开工坊.html#1">打开工坊</a><a href="halle.html">哈勒年鉴示例</a><a href="https://github.com/RubyYii/Florian/archive/refs/heads/main.zip">下载完整项目 ↓</a></div></div>
-<figure><div class="crop" style="aspect-ratio:16/9"><video style="display:block;width:100%;height:100%" playsinline controls preload="metadata" poster="chishui-preview.jpg?v=scene" src="示例/四渡赤水_分段示意.mp4?v=scene" aria-label="四渡赤水，40 秒无声短片，三维跟拍方向示意">请打开<a href="示例/四渡赤水_分段示意.mp4">无声短片</a>。</video></div><figcaption>四渡赤水 · 40 秒三维跟拍　<a href="打开工坊.html?view=forces#3">看局部态势</a>　<a href="打开工坊.html?view=forces&amp;scene=2#3">进入叙永城</a>　<a href="示例/四渡赤水_双方态势.mp4">60 秒态势片</a>　<a href="示例/四渡赤水_剪辑与地图素材.zip" download>下载剪辑包</a></figcaption></figure></div>
+<main><div class="hero"><div class="intro"><em>个人史料工作台　/　FLORIAN</em>
+<h1>从一页原件开始</h1>
+<p>对照书影校字，为译文保留页码和脚注。比较不同记载，把有出处的事件放上地图。</p>
+<div class="cta"><a href="打开工坊.html#1">打开工坊</a><a href="https://github.com/RubyYii/Florian/archive/refs/heads/main.zip">下载完整项目 ↓</a></div>
+<p class="local">网页可试用。处理私人材料请下载、解压，再双击<span>「打开工坊.html」</span>。</p></div>
+<section class="quick" aria-labelledby="tasks"><h2 id="tasks">选一件事试试</h2>
+<div class="jump">
+<a id="try-read" href="01_史料校译.html?start=read"><strong>校读旧刊</strong><span>对照德文原注与下页续文</span></a>
+<a id="try-han" href="01_史料校译.html#han"><strong>辨认古籍与书法</strong><span>看字格，比较候选字形</span></a>
+<a id="try-translate" href="01_史料校译.html?start=translate"><strong>核对译文</strong><span>对着德文修改中文试译</span></a>
+<a id="try-search" href="打开工坊.html?start=search#2"><strong>跨书查原文</strong><span>比较两份渡口记载</span></a>
+<a id="try-library" href="打开工坊.html?start=library#2"><strong>建跨项目知识库</strong><span>从人物、术语参照表开始</span></a>
+<a id="try-storage" href="打开工坊.html?start=storage#2"><strong>找回项目</strong><span>打开存档，查看本机备份</span></a>
+</div><p>用自拟材料练习。AI 试译需<a href="使用帮助.html#model">本机智能版</a>。</p></section>
+</div>
+<section class="showcase" aria-label="战役示例"><div><em>历史地图　/　示例</em><h2>在地图上读四渡赤水</h2><p>看完 40 秒行军示意，打开战役地图。切换同一渡口的记载，核对日期和路线。</p><div class="cta"><a href="打开工坊.html?view=forces#3">看局部态势</a><a href="打开工坊.html?view=forces&amp;scene=2#3">进入叙永城</a></div></div>
+<figure><div class="crop" style="aspect-ratio:16/9"><video style="display:block;width:100%;height:100%" playsinline controls preload="none" poster="chishui-preview.jpg?v=scene" src="示例/四渡赤水_分段示意.mp4?v=scene" aria-label="四渡赤水，40 秒无声短片，三维跟拍方向示意">请打开<a href="示例/四渡赤水_分段示意.mp4">无声短片</a>。</video></div><figcaption>三维跟拍示意　<a href="示例/四渡赤水_双方态势.mp4">60 秒态势片</a>　<a href="示例/四渡赤水_剪辑与地图素材.zip" download>下载剪辑包</a></figcaption></figure></section>
 <article><strong>01</strong><div><h2>原件与译文对照</h2><p>从<a href="halle.html">《哈勒年鉴》</a>查评者、看原刊，也能校正双栏扫描页、逐词核对。用<a href="01_史料校译.html">史料校译</a>把正文和脚注分别连回书影。</p><p>双栏识别练习　<a href="打开工坊.html?demo=ara#1">阿拉伯语 · 埃及</a>　<a href="打开工坊.html?demo=fas#1">波斯语 · 伊朗</a></p></div><div class="actions"><a href="打开工坊.html#1">校读资料</a><a href="使用帮助.html#part1">怎么用</a></div></article>
-<article><strong>02</strong><div><h2>带出处的书架</h2><p>按原词和页码查找，保留前后页。把两个版本摆在一起，回到原页检查分歧。每册支持 500 页。</p></div><div class="actions"><a href="打开工坊.html#2">查原文</a><a href="使用帮助.html#part2">怎么用</a></div></article>
+<article><strong>02</strong><div><h2>带出处的书架</h2><p>按原词和页码跨书查找，并排对读两个版本，点引文回到原页。书架不限份数，每册最多 500 页。</p><p>在跨项目知识库里整理人名、术语和旁证。<a href="使用帮助.html#external">查看 14 个外部资料入口</a>。</p></div><div class="actions"><a href="打开工坊.html#2">查原文</a><a href="使用帮助.html#part2">怎么用</a></div></article>
 <article><strong>03</strong><div><h2>战役全局与历史地图</h2><p>从双方的目标读懂四渡赤水。看两次东渡后的不同去向，点进叙永城景与原文。也可以切换垓下之战，换用自己的资料。用<a href="03_战役空间对读.html">战役空间对读</a>核对原图和引文。</p></div><div class="actions"><a href="打开工坊.html#3">看战役全局</a><a href="使用帮助.html#part3">怎么用</a></div></article>
 <article><strong>04</strong><div><h2>兵棋推演</h2><p>在同一张地图回看 1916 年索姆河战役的 141 天。按小时查部队记录，叠看两次战线，回到日记和原图。缺少依据的地段与时刻留空。</p><p><a href="示例/索姆河1916/法德对读_萨伊.html">萨伊 · 法德对读</a>　<a href="示例/索姆河1916/逐日三方补查.html">逐日查出处</a></p></div><div class="actions"><a href="打开工坊.html#4">进入兵棋推演</a><a href="使用帮助.html#part4">怎么用</a></div></article>
-<div id="start" class="how"><h2>在自己的电脑上使用</h2><p>解压下载包，双击“打开工坊.html”。日常操作无需安装编程工具。关闭前点“保存项目”，下次用“打开项目”找回 .florian 文件。</p>
+<div id="start" class="how"><h2>在自己的电脑上使用</h2><p>解压下载包，双击“打开工坊.html”。日常操作无需安装编程工具。关闭前点“保存项目”，下次用“打开项目”找回 .florian 文件。项目超过 320 MiB 时，点“容量与备份”分卷保存。独立的「史料校译」存为 .fedit，知识库另行备份。</p>
 <p>公开网页可以试用本地功能。私人资料请用下载版。翻译、语义校勘与模型选句需在自己电脑上启用 <a href="使用帮助.html#model">智能版</a>，优先用本人登录的 Codex。公开资料搜索需主动确认。</p></div></main>
 <footer><span>史料工坊　·　个人版 2.0 RC1</span><a href="使用帮助.html#learn">想自己改功能？另见三册 Codex 开发教学 ↗</a></footer></html>

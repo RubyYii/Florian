@@ -1,0 +1,59 @@
+#sx-open{background:#f1f7f2;color:#165747;border-color:#8cac9f}
+#sx-open:hover{background:#dfefe5}
+#sx{--ink:#193e35;--jade:#155748;--line:#cbd7ce;--dim:#50675d;--tint:#f3f6ef;background:#fffefa;color:var(--ink);border:1px solid #9bb1a5;border-radius:10px;margin:auto;width:min(1020px,96vw);max-width:96vw;max-height:92vh;max-height:92dvh;padding:0 clamp(16px,2.3vw,30px) 22px;overflow:auto;overscroll-behavior:contain;line-height:1.6;font-size:16px;overflow-wrap:anywhere;box-shadow:0 16px 60px #15291e40;scroll-padding-top:90px}
+#sx::backdrop{background:#0e251f80}
+#sx [hidden]{display:none!important}
+#sx :is(button,.choose,input,select,textarea){min-width:0;max-width:100%;font-size:15px;letter-spacing:0;min-height:39px}
+#sx :is(button,.choose){border:1px solid #a9bdb3;color:var(--jade);background:white;padding:6px 12px;font-weight:600;white-space:normal}
+#sx :is(.strong,button[aria-pressed=true]){background:var(--jade);border-color:var(--jade);color:white}
+#sx :is(button,.choose):hover:not(.strong,[aria-pressed=true],:disabled){background:#e5f1e9}
+#sx .sx-top,#sx .sx-line{display:flex;align-items:center;flex-wrap:wrap;gap:8px}
+#sx .sx-top{position:sticky;top:0;z-index:2;justify-content:space-between;background:#fffefa;border-bottom:2px solid var(--jade);padding:14px 0 12px}
+#sx h2{font-size:clamp(22px,3vw,28px);color:var(--jade);letter-spacing:.04em;margin:0}
+#sx .sx-grid{display:grid;grid-template-columns:255px minmax(0,1fr);gap:clamp(16px,2.4vw,32px);margin-top:18px;align-items:start}
+#sx .sx-mobile{display:none}
+#sx-sites{display:grid;gap:3px;position:sticky;top:76px;max-height:calc(92dvh - 110px);overflow-y:auto;overscroll-behavior:contain;padding:5px;margin:-5px}
+#sx #sx-sites button{display:flex;align-items:center;justify-content:space-between;gap:4px;text-align:left;line-height:1.4;padding:6px 9px;font-size:14px}
+#sx #sx-sites button:not([aria-pressed=true]):not(:hover){background:var(--tint);border-color:transparent}
+#sx-sites small{display:block;font-weight:400;white-space:nowrap;color:var(--dim)}
+#sx #sx-sites [aria-pressed=true] small{color:#e2f4e8}
+#sx-main{min-width:0}
+#sx h3{margin:0 0 4px;font:600 clamp(21px,2vw,26px)/1.4 Georgia,"Songti SC",serif;color:var(--ink)}
+#sx p{margin:6px 0 14px;line-height:1.7;font-size:15px}
+#sx small,#sx-network,#sx-from{font-size:14px;color:var(--dim)}
+#sx #sx-sites small{font-size:13px}
+#sx-guide{margin-top:24px;border-top:1px solid var(--line);padding-top:20px;color:var(--dim)}
+#sx-guide h4{font-size:16px;margin:0;color:var(--jade)}
+#sx-guide p{margin:5px 0}
+#sx-examples{margin-bottom:22px}
+#sx #sx-examples button{background:var(--tint);border-color:var(--line);font:16px Georgia,serif;padding:5px 12px}
+#sx #sx-q{flex:1 1 220px;font-size:16px;color:#102e2b}
+#sx #sx-q::placeholder{color:#68736f}
+#sx-options{display:flex;gap:10px;align-items:center;margin-bottom:10px;flex-wrap:wrap}
+#sx-links{margin-top:12px}
+#sx #sx-links button{font-size:14px}
+#sx .sx-actions{margin-block:12px}
+#sx-import{margin-top:12px}
+#sx-status:not(:empty),#sx-message:not(:empty){font-size:15px;background:#e7f2ea;border-left:3px solid #4e846d;margin:15px 0 10px;padding:8px 12px}
+#sx-message:not(:empty),#sx-status.sx-error{background:#fff1df;color:#763719;border-color:#a95a2a}
+#sx-status button{margin-left:10px;min-height:30px;padding:4px 8px;font-size:14px}
+#sx-page input{width:6em}
+#sx-results article{border-top:1px solid var(--line);padding:16px 0}
+#sx-results h4{font:600 18px/1.5 Georgia,"Songti SC",serif;margin:0}
+#sx-results .sx-excerpt{font:17px/1.65 Georgia,"Songti SC",serif;white-space:pre-wrap;max-height:16em;overflow:auto}
+#sx-review{padding:16px;border-radius:6px;border:1px solid #dac9ae;background:#fbf7ee}
+#sx-review h3{color:#80511f}
+#sx-review label{display:block;font-size:14px;color:#435d52;font-weight:600;margin:8px 0}
+#sx-review :is(input,textarea),#sx-site{display:block;width:100%;margin-top:3px;font-weight:400;color:var(--ink)}
+@media(max-width:720px),(max-height:735px){
+ #sx .sx-grid{display:block;margin-top:12px}
+ #sx .sx-mobile{display:block;margin:0 0 16px;color:var(--dim);font-size:14px}
+ #sx-sites{display:none}
+}
+@media(max-width:720px){
+ #sx{width:100vw;max-width:100vw;max-height:96dvh;padding:0 14px 18px}
+ #sx .sx-top{padding:9px 0}
+ #sx :is(button,select,input,.choose){min-height:44px}
+ #sx-review{padding:12px}
+ #sx-q{flex-basis:100%}
+}
