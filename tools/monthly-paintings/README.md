@@ -4,6 +4,14 @@
 
 本例沿用 [VULCA 论文](https://aclanthology.org/2025.findings-emnlp.103v2.pdf) 中的月令图与观察视角问题。试测另选了图版、问题和模型，未逐幅核定原论文输入，不能用来复现论文分数。核对键和图框未经独立专家标注。
 
+## 互动展页
+
+[下载公开体验版](https://github.com/RubyYii/Florian/raw/refs/heads/feature/illustrated-spreads-20261218/tools/monthly-paintings/exhibit/index.html) 或直接在本地打开 [exhibit/index.html](exhibit/index.html)。文件已内嵌两幅局部与两张定位缩图。先在四月图中选择人物所处的位置，再切换匹配和错配的旁注。三月图关注的是檐下窗框。左、右方向键换图，数字键 1 至 3 选择，回车核对。
+
+图版包括 [清畫院畫十二月月令圖三月　軸](https://digitalarchive.npm.gov.tw/Collection/Detail/6740?dep=P) 和 [四月　軸](https://digitalarchive.npm.gov.tw/Collection/Detail/6741?dep=P)，國立故宮博物院，臺北，[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) @ www.npm.gov.tw。文件取自[来源清单](pilot/材料/来源.json)中 T03 和 T04 的维基共享资源图版，经局部裁取、缩小及补边。页面内保留了出处。公开页使用预设的观察题和参考判断，未嵌入研究原图、模型回答或试测结果。
+
+[完整展页源码](exhibit/)包括网页模板、样式、交互、组装脚本和浏览器测试。完成下方两套材料准备后，按文末说明构建。无需构建即可使用公开页。
+
 ## 准备
 
 在本目录运行命令。实测环境为 Node.js 24、Python 3.12、Pillow 13、sharp。浏览器检查另需 Playwright 和 Chrome。请保持 Python 断言开启。可在独立环境安装依赖。
@@ -58,3 +66,21 @@ node pilot/脚本/离线实开.cjs
 核验检查脚本与图像摘要、题本、模型版本和记录完整性。通过后查看 `pilot/记录/逐条复核.csv` 与 `pilot/打开两馆对照.html`。选择题按条件分别统计，短评单列。页面按实际回答计算变化，可点题号查看原答。若另备 `pilot/记录/短评逐条初核.json`，按模型名、题号两层键保存每条短评的四个字符串，依次为可回看的原句、待核原句、理由、建议改写。没有初核时仅展示原答。
 
 六个局部重复用于多个条件。统计只能帮助定位这些图上的差异。短评需回到送入模型的画面逐句核对，试测数据不代表古画识别总体准确率。
+
+## 从源码组装展页
+
+在当前目录执行。公开页仅需要完成两馆题本的两个准备步骤，按固定的四个 SHA-256 校验缩图。使用不同版本的图像处理库可能产生不同的 JPEG 字节。遇到不一致时先核对图源和选区，保留已发布的版本。
+
+~~~sh
+node exhibit/公开页.cjs
+node exhibit/公开页实测.cjs chrome
+~~~
+
+完整研究版还需要十二轴导读、完整两轮试测记录、核验结果和与短评原句逐条相符的初核文件。准备好后运行下列命令。两个目录参数可换成已有的导读和试测目录。
+
+~~~sh
+node exhibit/组装.cjs guide pilot
+node exhibit/浏览器.cjs chrome
+~~~
+
+生成的研究页位于本机的 `exhibit/local/月令图·互动展.html`。内含十二轴画廊、两馆局部、模型实测回答及短评初核。该目录及所有截图、原始记录均由 Git 忽略。请勿用本机成品替换公开入口。试测档案只回放历史记录，页面不调用模型。

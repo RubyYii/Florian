@@ -16,3 +16,8 @@
 /pilot/原图/
 /pilot/记录/
 /pilot/核验/
+
+# 仅收录人工核查过的展示页和模板。内嵌研究数据的本机生成物保持忽略。
+!exhibit/展页.html
+!exhibit/index.html
+/exhibit/local/
