@@ -6,7 +6,7 @@
 
 ## 互动展页
 
-[下载公开体验版](https://github.com/RubyYii/Florian/raw/refs/heads/feature/illustrated-spreads-20261218/tools/monthly-paintings/exhibit/index.html) 或直接在本地打开 [exhibit/index.html](exhibit/index.html)。文件已内嵌两幅局部与两张定位缩图。先在四月图中选择人物所处的位置，再切换匹配和错配的旁注。三月图关注的是檐下窗框。左、右方向键换图，数字键 1 至 3 选择，回车核对。
+打开 [exhibit/index.html](exhibit/index.html) 的 GitHub 文件页，点击右上角的 **Download raw file**，再双击下载的 HTML。若已克隆仓库，可直接在本地打开该文件。文件已内嵌两幅局部与两张定位缩图。先在四月图中选择人物所处的位置，再切换匹配和错配的旁注。三月图关注的是檐下窗框。左、右方向键换图，数字键 1 至 3 选择，回车核对。
 
 图版包括 [清畫院畫十二月月令圖三月　軸](https://digitalarchive.npm.gov.tw/Collection/Detail/6740?dep=P) 和 [四月　軸](https://digitalarchive.npm.gov.tw/Collection/Detail/6741?dep=P)，國立故宮博物院，臺北，[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) @ www.npm.gov.tw。文件取自[来源清单](pilot/材料/来源.json)中 T03 和 T04 的维基共享资源图版，经局部裁取、缩小及补边。页面内保留了出处。公开页使用预设的观察题和参考判断，未嵌入研究原图、模型回答或试测结果。
 
