@@ -2,6 +2,18 @@
 ((g)=>{
 'use strict';
 const I=g.Illustration,E=g.Edition,{need}=E;
+const matchURL=new URL('illustration-match.js',document.currentScript.src).href;
+let matching;
+function matchTool(){
+ if(g.IllustrationMatch)return Promise.resolve(g.IllustrationMatch);
+ if(!matching)matching=new Promise((resolve,reject)=>{
+  const script=document.createElement('script');
+  script.onload=()=>g.IllustrationMatch?resolve(g.IllustrationMatch):script.onerror();
+  script.onerror=()=>{script.remove();matching=null;reject(Error('无法载入配对助手，请检查本机程序是否完整。'))};
+  script.src=matchURL;document.head.append(script)
+ });
+ return matching
+}
 const el=(tag,text='',cls='')=>{const e=document.createElement(tag);e.className=cls;e.textContent=text;return e};
 function open(host){
  const {b}=host,dlg=el('dialog');dlg.id='figDesk';dlg.setAttribute('aria-label','图文互证');
@@ -212,6 +224,37 @@ function open(host){
   body.append(w)
  }
  $('Draw').after(btn('跨页大图',()=>spread(a.spreads?.find(s=>s.parts.some(p=>p.pageId===pageRef().pageId))),'','Spread'));
+ async function match(){
+  need(sheet,'请等原页载入后再配对。');
+  stopDraw();
+  const seq=ticket,ref=pageRef(),source=sheet;
+  $('Match').disabled=true;
+  try{
+   const tool=await matchTool();if(!dlg.open||ticket!==seq)return;
+   const cuts=(a.spreads||[]).flatMap(s=>s.cuts.map(c=>({
+    label:s.name+' · '+c.name+'（'+c.figureIds.length+' 页）',ids:c.figureIds,
+    load:signal=>tool.readCut(s,c,x,a.pages,host.spreadSource,signal)
+   })));
+   const plan=await tool.open({sheet:source,page:page+1,ref,save:host.save,cuts,
+    units:b.pages[page].units.filter(u=>u.kind!=='空白').map(u=>({
+     id:u.id,box:u.box,witness:u.witness,text:u.text,ready:I.ready(x,u)
+    })),figures:a.figures.filter(f=>f.pageId===ref.pageId)});
+   if(!plan||!dlg.open||seq!==ticket||sheet!==source)return;
+   const q=plan.quote,t=q?I.anchor(x,q.unitId,q.layer,q.start,q.end):null;
+   if(t&&!askReset())return;
+   const keys=plan.items.filter(f=>f.id).map(f=>f.id),fresh=plan.items.filter(f=>!f.id);
+   if(fresh.length)commit(()=>{
+    for(const f of fresh)keys.push(I.setFigure(b,a,ref.pageId,[sheet.width,sheet.height],f.rect,'','','局部').id)
+   });
+   if(t){
+    reset();selected=keys;quotes=[t];focusQuote=t;unit=t.unitId;sourceLayer=t.layer;touchForm();render('Edit');
+    say('图和原句已选，尚未登记。请核对位置、补充依据，或清空选择。')
+   }else{
+    render('Figures');say('新增 '+fresh.length+' 个图框，可重画或撤销。没有登记关联。')
+   }
+  }finally{$('Match').disabled=false}
+ }
+ $('Figures').before(btn('配对',match,'','Match'));
  function figures(){
   body.append(row(el('h3','全书图框 · '+a.figures.length),btn('去选句 →',()=>render('Texts'),'solid','ToText')));
   if(!a.figures.length)body.append(el('h3','先在原件上圈出一幅图'),hint('点「圈图」后拖动。整幅与局部可分别框选。没有文字也可以只保存图框。'));
@@ -295,6 +338,8 @@ function open(host){
   }
   for(const fid of selected){const f=x.figures.get(fid);if(f)body.append(btn('图　'+figName(f),()=>jumpFigure(f),'flat fi-jump'))}
   body.append(quoteRows(true));
+  if(g.IllustrationMatch&&quotes.length===1&&quotes[0].layer!=='zh'&&!old)
+   body.append(hint('核查提示 · '+g.IllustrationMatch.cues(quotes[0].quote).join(' ')));
   function field(s,k,n=2){
    const t=input(form[k],2000,k,n);
    t.oninput=()=>{form[k]=t.value;formDirty=true;tabs();if(k==='basis'){form.checked=false;$('Checked').checked=false}form.approved=false;$('Approved').checked=false};

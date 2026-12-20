@@ -2,6 +2,9 @@
 (() => {
   'use strict';
   const bundled=new Set(Object.keys(ScriptProof.names));
+  // 样本入口可能与主页面不在同一目录。随包模型以引擎脚本所在目录为准。
+  const scriptURL=document.currentScript?.src;
+  const vendor=scriptURL?new URL('vendor/',scriptURL).href:'app/vendor/';
   const scripts = new Map(), pool = new Map();
   let active = null, idle;
   const stopped = () => new DOMException('已停止本次识别。', 'AbortError');
@@ -90,10 +93,10 @@
   async function acquire(job, code) {
     current(job);
     if (pool.has(code)) return pool.get(code);
-    if (!window.FlorianOCR) await load('app/vendor/ocr.local.js');
+    if (!window.FlorianOCR) await load(vendor+'ocr.local.js');
     current(job);
     const db = window.FlorianOCR;
-    if (!db[code]) await load('app/vendor/lang/' + code + '.js');
+    if (!db[code]) await load(vendor+'lang/' + code + '.js');
     current(job);
     if (!db[code] || !db.worker) throw Error('没有找到语言数据 ' + code);
     const client = createClient(code);
