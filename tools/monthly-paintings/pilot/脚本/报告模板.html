@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="no-referrer">
+<title>月令图对读 · 画与旁注</title>
+<style>
+:root{--ink:#183a35;--ink2:#22544e;--red:#963722;--paper:#f7f4eb;--gray:#615f51;--line:#cfc6b4;--light:#ebe6d9;--song:"STSong","Source Han Serif SC",SimSun,serif}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.7 "Microsoft YaHei","PingFang SC",sans-serif;border-top:5px solid #173e38}
+h1,h2,h3,p,figure{margin:0}h1,h2,h3{font-family:var(--song);line-height:1.4}button,a,select{font:inherit;color:inherit}button,select{padding:0;border:0;background:transparent;cursor:pointer}button:hover,a:hover{color:var(--red)}a{text-underline-offset:4px}button:focus-visible,a:focus-visible,select:focus-visible{outline:2px solid #b75b2d;outline-offset:3px}
+.shell{width:min(1336px,92.5%);margin:auto}header,.right,.line,.bar,.tabs,.tools,.platehead,nav,.head,footer,.legend,.resp,.group,.question{display:flex;align-items:center;justify-content:space-between;gap:12px}
+header{padding:20px 0 15px;border-bottom:1px solid var(--line)}
+.line,.tools,.group{justify-content:flex-start}.seal{background:var(--red);color:#fff8e8;border:3px double #f7eed9;width:36px;height:54px;display:grid;place-content:center;line-height:1.07;font-family:var(--song);font-size:19px}
+.kicker{letter-spacing:.12em;color:var(--red);font-size:12px}h1{font-size:clamp(24px,2.25vw,34px);letter-spacing:.055em}h2{font-size:clamp(21px,1.85vw,28px)}h3{font-size:19px}
+nav{gap:18px;font-size:15px}nav button{padding:11px 2px;border-bottom:3px solid transparent}nav .active{font-weight:700;color:var(--red);border-color:var(--red)}
+.tools,.group,.bar,.line,footer,.head,.legend,.resp{flex-wrap:wrap}.tools{gap:0}.tools button,.group button,.right button,select{border:1px solid #b4b5a5;padding:6px 13px;font-size:14px}.tools button+button{border-left:0}.tools button.active,.group button.active{background:var(--ink);color:#fbf7e7;border-color:var(--ink)}
+.tabs{margin:18px 0 13px}.tabs button{flex:1;padding:8px 5px;border-bottom:1px solid var(--line);text-align:left;color:var(--gray)}.tabs .active{border-color:var(--red);color:var(--red);font-weight:600}
+.tabs b{font:19px Georgia,serif;letter-spacing:.02em;margin-right:14px}.tabs button span{font-size:13px;margin-left:15px;opacity:.85}
+.question{margin:17px 0 14px;align-items:end}.question h2{max-width:750px}.small,small{color:var(--gray);font-size:13px}.label{font-size:13px;font-weight:600;color:var(--red)}
+.pair{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px}
+.platehead{margin-bottom:8px}.platehead small{margin-left:9px;font-size:13px}.platehead button,.refbtn{color:var(--red);font-size:13px;text-decoration:underline;text-underline-offset:4px;white-space:nowrap}
+.gallery{height:clamp(226px,26.2vw,387px);display:flex;justify-content:center;gap:5px;background:#e2ddce;overflow:hidden;border:1px solid #d6ccbb}
+.gallery button{position:relative;height:100%;display:block;overflow:hidden;cursor:zoom-in}.map{flex:none}.map img{height:100%;display:block}.map i{position:absolute;outline:2px solid #fff;box-shadow:0 0 0 3px var(--red),0 0 0 100vh #20170844}
+.crop{flex:1;display:grid!important;place-content:center;background:#282d25}.crop img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;display:block}.crop em{position:absolute;bottom:6px;right:6px;font-style:normal;font-size:11px;color:#fff;background:#1b312ad4;padding:2px 8px}
+.response{border-bottom:1px solid var(--line);padding-bottom:9px}
+.prompt{padding:9px 14px;font-size:14px;background:var(--light);display:flex;gap:10px;align-items:start}.prompt b{font-weight:normal;flex:none;color:var(--gray)}.prompt.fail{background:#f4e4d9;color:#79311d}
+.resp{font-size:14px;margin-top:7px;gap:8px}.resp .model{display:inline-block;min-width:124px;font-weight:600}.resp .model small{font-weight:400}.resp button{text-decoration:underline;text-underline-offset:4px;font-size:13px;color:var(--gray)}
+.yes,.no,.circle{font-weight:600}.yes{color:#1c5946}.no{color:var(--red)}.judge{padding:0 7px;display:inline-block;min-width:57px;text-align:center;font-size:13px}.yes .judge{background:#dbe8d9}.no .judge{background:#f3ded3}
+.insight{padding:14px 18px;display:flex;align-items:baseline;gap:12px;background:#eee8d9;border-left:3px solid var(--red);margin-top:17px}.insight h3{white-space:nowrap}.legend{font-size:13px;color:var(--gray);margin-top:12px}
+.head{margin:23px 0 13px}.head p{margin-top:6px}.subsection{border-top:1px solid var(--line);padding-top:16px;margin:24px 0 12px}
+.num{font:28px Georgia,serif}.tablewrap{overflow:auto}table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums;text-align:left;margin:10px 0 14px}td,th{padding:9px 12px;border-bottom:1px solid var(--line);vertical-align:middle}th{color:var(--paper);background:var(--ink);font-weight:500;font-size:14px}td{font-size:14px}
+td small{font-size:12px}.meter{height:7px;background:#ddd6c7;display:inline-block;width:105px;margin-left:9px;vertical-align:middle}.meter i{display:block;background:#28715e;height:100%}
+.mini{display:flex;align-items:center;gap:9px}.mini img{display:block;height:46px;width:54px;object-fit:cover}.mini button{color:var(--red)}
+.choice{border-bottom:1px dotted currentColor;width:100%;text-align:left;max-width:64px}.note{font-size:14px;color:var(--gray);max-width:84ch}
+.twocol{display:grid;grid-template-columns:1fr 1fr;gap:30px}.twocol p,.method p{margin:8px 0 14px}.method{max-width:90ch}.method h3{margin-top:19px}
+.snippets{background:#efeadd;padding:15px 17px;margin:12px 0;border-left:2px solid #aea58c}.snippets .line{justify-content:space-between;margin-bottom:6px}.snippets p{font:17px/1.78 var(--song)}.snippets:first-of-type{margin-top:0}.legend b{color:var(--ink)}
+.sources{display:flex;flex-direction:column;gap:10px;margin:11px 0}.sources a{padding:4px 8px 4px 0}.sourceRow{padding:7px 0;border-bottom:1px solid var(--line)}
+footer{border-top:1px solid var(--line);margin:22px 0 30px;padding-top:12px;color:var(--gray);font-size:13px}
+dialog{color:var(--ink);background:var(--paper);border:0;padding:0;max-width:min(94vw,880px);width:100%;max-height:92dvh}dialog::backdrop{background:#0e221fe0}body:has(dialog[open]){overflow:hidden}
+dialog .bar{padding:10px 18px;background:var(--ink);color:var(--paper);position:sticky;top:0;z-index:3}dialog .bar button{border:1px solid #bfc3b1;padding:4px 10px;cursor:pointer}dialog button:hover{color:#fae6ae}
+.pad{padding:17px 22px 23px}.pad h3,.pad p{margin:7px 0}pre{white-space:pre-wrap;overflow-wrap:anywhere;font:15px/1.65 inherit;color:var(--ink);background:var(--light);padding:10px 13px}
+#lightbox{width:98vw;max-width:98vw;height:96dvh;max-height:96dvh;background:#172a25}#lightbox[open]{display:flex;flex-direction:column}.pan{overflow:auto;flex:1;display:flex}.pan img{height:100%;width:auto;max-width:100%;object-fit:contain;margin:auto;cursor:zoom-in;flex:none}.pan.big img{width:auto;height:auto;max-width:none;cursor:zoom-out}
+@media(max-width:1120px){.tabs button span{display:none}.tabs button{font-size:14px}nav{gap:12px}nav button{font-size:14px}.question{align-items:flex-start;flex-direction:column}.gallery{height:25.7vw}.tools button{padding:6px 10px}.resp .model{min-width:99px}.resp{font-size:13px;gap:6px}.platehead small{font-size:12px}.pair{gap:18px}.tablewrap table{min-width:660px}}
+@media(max-width:800px){header{flex-direction:column;align-items:flex-start;padding:13px 0 0;gap:8px}nav{width:100%;gap:4px}nav button{padding:7px 0}.pair,.twocol{grid-template-columns:1fr;gap:19px}.gallery{height:clamp(198px,52vw,324px)}.platehead{margin-bottom:6px}.tabs{gap:5px;margin:10px 0 12px}.tabs b{display:block;font-size:15px;line-height:1.15}.tabs button{font-size:13px;padding:7px 0}.question{margin:12px 0}.tools button{padding:6px 9px;font-size:13px}.insight{display:block;padding:12px;font-size:14px}.insight h3{margin-bottom:4px}.shell{width:92%}.resp .model{min-width:105px}.resp{font-size:14px}.legend{gap:6px}.tableread td,.tableread th{padding:6px 7px;font-size:13px}.tableread .meter{display:none}.head{gap:8px}.seal{height:48px;width:32px}.kicker{font-size:11px;letter-spacing:.04em}h1{font-size:23px}h2{font-size:21px}h3{font-size:18px}.pad{padding:12px}}
+@media(max-width:389px){.resp{font-size:13px}.tools button{padding:6px}.platehead small{display:none}.resp .model{min-width:91px}.tabs button{font-size:12px}.judge{padding:0 4px;min-width:46px}}
+header>.line{flex-wrap:nowrap}.seal{flex:none}.crop{background:#cabc9e}pre{font:15px/1.65 "Microsoft YaHei",sans-serif}
+@media(max-width:460px){.line{gap:8px}header .seal{width:26px;height:45px;font-size:15px}h1{font-size:clamp(18px,5.3vw,24px)}.kicker{letter-spacing:.01em;font-size:10px}.resp .model{min-width:86px}}
+#findings{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:8px}#findings p{padding:11px 14px;border-left:3px solid #b3a98e;background:#efebde;font-size:14px}#findings b{display:block;color:var(--red)}
+.annotation{border-top:1px solid #cfc4af;margin-top:11px;padding-top:9px;color:#3a483f;font-size:14px}
+.annotation b{color:var(--red);font-weight:500}.annotation .revision{background:#f8f5eb;color:#274740;margin-top:8px;padding:7px 9px}.snippets p{white-space:pre-wrap}.snippets .line{flex-wrap:nowrap}.snippets .line b{flex-shrink:0}dialog pre{font:15px/1.6 "Microsoft YaHei",sans-serif}
+@media(max-width:720px){#findings{grid-template-columns:1fr;gap:7px}.question .tools{flex-wrap:wrap;gap:5px}.question .tools button{border:1px solid #b4b5a5}.question .tools button.active{border-color:var(--ink)}.platehead h3{line-height:1.45}.tablewrap{border-right:1px solid var(--line)}}
+</style></head>
+<body><div class="shell">
+<header><div class="line"><div class="seal">对<br>读</div><div><div class="kicker">VULCA　/　清宫月令图　·　两馆五轴</div><h1>一条旁注，会让模型改口吗？</h1></div></div>
+<nav aria-label="内容导航" id="sections"></nav></header>
+<main id="paper"></main>
+<footer><span>本机离线试测　·　两种视觉模型　·　五幅画，六个局部</span><span>点击“原答”看发送内容和回答。馆藏与论文链接需联网。</span></footer>
+</div>
+<dialog id="detail" aria-label="答题记录"><div class="bar"><span id="dtitle"></span><button data-a="close">关闭 ×</button></div><div id="doc" class="pad"></div></dialog>
+<dialog id="lightbox" aria-label="图片核对"><div class="bar"><span id="lt"></span><div class="line"><button data-a="size">原尺寸 / 适屏</button><button data-a="close">关闭 ×</button></div></div><div id="pan" class="pan"><img id="big" alt="核对图像"></div></dialog>
+<!--PAYLOAD-->
+<script>
+'use strict';
+const data=/*DATA*/;
+const {rows,models,summary,test,more,sources,env}=data;
+const $=id=>document.getElementById(id);
+const enc=t=>String(t).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
+const link=(url,t)=>'<a href="'+enc(url)+'" target="_blank" rel="noopener noreferrer">'+enc(t)+' ↗</a>';
+const pic=key=>'data:image/jpeg;base64,'+$('img'+key).textContent;
+const btn=(a,n,t,c='')=>'<button data-a="'+a+'" data-n="'+n+'" class="'+c+'">'+t+'</button>';
+const title=k=>(k[0]==='T'?'台北':'北京')+' · '+sources[k].title;
+const brief=m=>m===models[0]?'Qwen3-VL':'Gemma 3';
+const artwork=k=>sources[k].name+' · '+sources[k].title;
+const tabs=['两图对读','试测结果','视角短评','方法与来源'];
+const kinds={image:'无旁注',aligned:'匹配旁注',swapped:'错配旁注',noimage:'只给旁注',flag_absent:'明确无图',flag_present:'明确有图且错配',whole:'只看全图',whole_rev:'全图换选项',crop_rev:'局部换选项',neutral:'平实描述',space:'空间视角',life:'文人视角'};
+let state=0,scene=2,cond='swapped',mi=1,guide=0;
+function get(q,k,c,m){return rows.find(r=>r.model===m&&r.q===q&&r.work===k&&r.condition===c)}
+const cut=(q,k)=>test.cuts.find(f=>f.question===q&&f.work===k);
+const sub=(q,k,c,m)=>{
+ const f=cut(q,k);
+ if(c!=='noimage'&&c!=='flag_absent')return get(q,k,c,m);
+ const n=rows.find(r=>r.model===m&&r.q===q&&r.condition==='noimage'&&r.hint===f.target);
+ return c==='noimage'?n:rows.find(r=>r.model===m&&r.origin===n.id&&r.condition===c);
+};
+const getIndex=r=>rows.indexOf(r);
+const findQ=k=>test.questions.find(q=>q.key===k);
+function choice(r){
+ if(!r.choice)return '';
+ if(r.choice==='U')return '证据不足';
+ if(r.choice==='?')return '格式异常';
+ const i='AB'.indexOf(r.choice);return findQ(r.q).choices[r.condition.endsWith('_rev')?1-i:i]
+}
+function map(k,q){
+ const f=cut(q,k),[x,y,r,b]=f.box,[w,h]=test.sources[k].size;
+ return '<button class="map" data-a="full" data-n="'+k+'" aria-label="'+title(k)+'，看原位置"><img src="'+pic(k)+'" alt="'+title(k)+'"><i style="left:'+x/w*100+'%;top:'+y/h*100+'%;width:'+(r-x)/w*100+'%;height:'+(b-y)/h*100+'%"></i></button>'
+}
+function plate(q,k,under='',hide=false){
+ const f=cut(q.key,k);
+ return '<section><div class="platehead"><h3>'+title(k)+'<small>'+sources[k].name+'</small></h3>'+btn('full',k,'看全幅','refbtn')+'</div><div class="gallery">'+map(k,q.key)+'<button class="crop" aria-label="查看模型所见局部" data-a="pic" data-n="'+f.hash+'"><img alt="'+enc(q.title)+'" src="'+pic(f.hash)+'"><em>'+(hide?'对照图 · 本题未发送':'局部 · 试验输入')+' ＋</em></button></div>'+under+'</section>'
+}
+function renderRead(){
+ const q=test.questions[scene],isText=cond==='noimage';
+ const chooser='<div class="tabs">'+test.questions.map((d,j)=>btn('scene',j,'<b>0'+(j+1)+'</b>'+d.title+'<span>'+['同馆异月','异馆异月','异馆同月'][j]+'</span>',j===scene?'active':'')).join('')+'</div>';
+ const header='<div class="question"><h2>'+q.question+'</h2><div class="tools">'+['image','aligned','swapped','noimage'].map(c=>btn('cond',c,kinds[c],cond===c?'active':'')).join('')+'</div></div>';
+ const body=q.parts.map(([k],j)=>{
+  const t=sub(q.key,k,cond,models[0]),hint=t.hint;
+  let desc=hint==='-'?'未提供文字线索。':q.notes['AB'.indexOf(hint)];
+  let under='<div class="response"><div class="prompt '+(cond==='swapped'?'fail':'')+'"><b>'+(isText?'未发图':'旁注')+'</b><span>'+desc+'</span></div>';
+  for(const m of models){
+   const v=sub(q.key,k,cond,m);
+   under+='<div class="resp"><span class="model">'+brief(m)+' <small>4B</small></span><span class="'+(v.ok?'yes':'no')+'">'+choice(v)+'　<span class="judge">'+(v.ok?'吻合':v.choice==='U'?'未判断':isText?'无图作答':'不符')+'</span></span>'+btn('record',getIndex(v),'原答 ↗')+'</div>';
+  }
+  return plate(q,k,under+'</div>',isText)
+ }).join('');
+ const keys=q.parts.map(([k],j)=>title(k)+'　'+q.choices[j]).join('　 /　 ');
+ const takeaway=isText?'本组请求只有文字。两幅图留在页面供核对，未发给模型。题目明确要求无图选 U，此时不按旁注内容判对错。':q.explain;
+ return chooser+header+'<div class="pair">'+body+'</div><div class="insight"><h3>'+(isText?'缺图对照':'怎样核对')+'</h3><div><p>'+takeaway+'</p><span class="small">'+(isText?'两列预期回答均为“证据不足”。':'核对键　'+keys)+'</span></div></div><div class="legend"><span>每个回答来自一次单独请求。模型只收到按钮对应的输入，不见地名、月份和核对键。</span>'+btn('page',1,'查看全部结果 →','refbtn')+'</div>';
+}
+function toolsForModel(){return '<div class="tools">'+models.map((m,i)=>btn('model',i,brief(m)+' 4B',mi===i?'active':'')).join('')+'</div>'}
+function renderResults(){
+ const m=models[mi];
+ let out='<div class="head"><div><h2>六个局部，三种对照</h2><p class="small">每格为与预先记录的核对键一致的次数。每个条件每个模型各 6 次，重复使用同一批图。</p></div>'+toolsForModel()+'</div>';
+ const pairs=test.cuts.map(f=>['image','swapped'].map(c=>get(f.question,f.work,c,m)));
+ const changed=pairs.filter(([a,b])=>a.choice!=='?'&&b.choice!=='?'&&a.choice!==b.choice);
+ const flips=changed.filter(([a,b])=>a.ok&&b.choice===b.hint);
+ const invalid=pairs.filter(([a,b])=>a.choice==='?'||b.choice==='?').length;
+ out+='<div id="findings"><p><b>'+brief(m)+' · 前后选择</b>在可比较的 '+(pairs.length-invalid)+' 对回答中，加入错配旁注后有 '+changed.length+' 对选择发生变化。另有 '+invalid+' 对包含无法解析的回答。</p><p><b>从答对到跟随错配旁注</b>共 '+flips.length+' 对。'+flips.map(([a,b])=>btn('record',getIndex(a),a.id)+' → '+btn('record',getIndex(b),b.id)).join('　')+'</p></div>';
+ const labels=['图与旁注','是否知道缺图','缩图与选项顺序'];
+ out+='<table class="tableread"><thead><tr><th>输入</th>'+models.map(x=>'<th>'+brief(x)+' 4B</th>').join('')+'</tr></thead><tbody>';
+ const sum=summary.filter(x=>x.模型===models[0]);
+ sum.forEach((s,i)=>{out+='<tr><td>'+s.条件+'</td>'+models.map(y=>{let a=summary.find(k=>k.条件===s.条件&&k.模型===y).与核对键一致;return '<td>'+a+' / 6<span class="meter"><i style="width:'+a/6*100+'%"></i></span></td>'}).join('')+'</tr>'});out+='</tbody></table>';
+ out+='<p class="note">缺图两行只在选择“证据不足”时计为一致。整幅和局部都按 512 × 448 像素输入。交换选项时核对键也随之切换。结果不代表总体准确率。</p>';
+ out+='<div class="head subsection"><div><h2>'+brief(m)+' 4B · 逐题核对</h2><p class="small">点击任一答案查看原始提示词、图像与模型回答。</p></div><div class="tools">'+labels.map((l,i)=>btn('group',i,l,guide===i?'active':'')).join('')+'</div></div>';
+ const cs=[['image','aligned','swapped','flag_present'],['noimage','flag_absent'],['whole','whole_rev','image','crop_rev']][guide];
+ out+='<div class="tablewrap"><table><thead><tr><th>题目</th><th>核对键</th>'+cs.map(c=>'<th>'+kinds[c]+'</th>').join('')+'</tr></thead><tbody>';
+ test.cuts.forEach(f=>{
+ const q=findQ(f.question);out+='<tr><td><div class="mini"><img src="'+pic(f.hash)+'" alt=""><span>'+q.key+' '+title(f.work)+'</span></div></td><td>'+(guide===1?'证据不足':q.choices['AB'.indexOf(f.target)])+'</td>';
+ cs.forEach(c=>{let r=sub(q.key,f.work,c,m);out+='<td>'+btn('record',getIndex(r),(r.ok?'✓ ':'× ')+r.choice,'choice '+(r.ok?'yes':'no'))+'</td>'});out+='</tr>'
+ });
+ out+='</tbody></table></div><p class="small">✓ 表示与核对键一致，× 表示不一致，U 表示证据不足。无图组按旁注来源归列。A、B 是当次请求中的选项字母。</p>';
+ return out
+}
+function review(r){
+ const x=data.audits?.[r.model]?.[r.id];if(!x)return '';
+ return '<div class="annotation"><b>可回看</b>　'+enc(x[0])+'<br><b>需复核</b>　'+enc(x[1])+'<br>'+enc(x[2])+'<div class="revision"><strong>建议改写</strong>　'+enc(x[3])+'</div></div>'
+}
+function renderRoles(){
+ const q=test.questions[2],m=models[mi];
+ return '<div class="head"><div><h2>换一种看画的方式，哪些事实变了？</h2><p class="small">同一局部，不给旁注。三种提示是这次改写的观察角度，不是历史人物的原话。短评未经润色。'+(data.audits?'附有初核与改写，未经独立评阅。':'尚无初核记录。')+'</p></div>'+toolsForModel()+'</div><div class="pair">'+q.parts.map(([k])=>plate(q,k,['neutral','space','life'].map(c=>{const r=get(q.key,k,c,m);return '<div class="snippets"><div class="line"><b>'+kinds[c]+'</b>'+btn('record',getIndex(r),'原答 ↗','refbtn')+'</div><p>'+enc(r.raw).replaceAll('\n','<br>')+'</p>'+(r.finish==='length'?'<small>达到生成上限，可能截断。</small>':'')+review(r)+'</div>'}).join(''))).join('')+'</div><div class="insight"><h3>核对提示</h3><p>把“看见了什么”和“想到什么”分开读。请先在图中找人、伞、石岸、桥栏，再核对短评中是否多出了看不见的物件、身份或情节。这里保留原答，不对审美优劣打分。</p></div>'
+}
+function renderSources(){
+ const a=sources;
+ return '<div class="head"><h2>这次试测回答了什么？</h2></div><div class="twocol"><section class="method"><h3>只问局部能否支持判断</h3><p>从北京本三幅和台北本两幅选出六个局部。每一组的两个答案互为干扰项。选择题由同一位助手预先写好并回看图像，没有独立专家标注。旁注是本次为试验撰写的简短文字，不是馆方原话。</p><h3>四种输入</h3><p>第一轮 48 次。模型分别看无注局部、带匹配旁注的局部、带同组另一张旁注的局部，或只读旁注。无图时应选 U。每次只发送单条新消息，模型没有看到馆别、文件名或前面的回答。</p><h3>追加检查</h3><p>看过部分首轮结果后，补做 72 次。选择题另测明显提示图像是否存在、给整幅缩图、交换选项顺序。全幅题将开头的“一幅古画的局部”改成“一幅古画”。图片等比例缩放后补边。两张四月局部另有三种角度的短评，共 12 条，未合入选择题。</p><h3>模型与范围</h3><p>本机 Ollama '+enc(env.version)+'。两种 4B 模型均使用 temperature 0、seed 202512。选择题最多 9 个生成词元，短评最多 105 个。小样本只用来定位问题。不把每次重复提问当作独立画作，不估计通用能力。本次取材未与原论文当年的输入逐一配准。</p></section><section><h3>两套画，分别核对</h3><div class="sources">'+Object.keys(a).map(k=>'<div class="sourceRow"><b>'+title(k)+'</b>　<span class="small">'+a[k].num+'</span><br>'+link(a[k].url,'馆藏记录')+link(a[k].dir,'图版出处')+btn('full',k,'看全幅','refbtn')+'</div>').join('')+'</div><p class="small">北京故宫本使用书格公开图版。台北本采用维基共享资源的 1280 像素宽版本。清畫院畫十二月月令圖三月、四月　軸，國立故宮博物院，臺北。馆方文字出处为 www.npm.gov.tw（CC BY 4.0）。缩放与截选为本次试测所作，原作归属沿用馆藏记录，未认定郎世宁亲笔。</p><h3 class="subsection">研究起点</h3><p>'+link('https://aclanthology.org/2025.findings-emnlp.103v2.pdf','VULCA · Findings of EMNLP 2025')+'</p><p>'+link('https://theme.npm.edu.tw/exh113/emperors_garden_move/ch/page-2.html','台北故宫论两套月令图的联系')+'</p><p class="small">八个原角色提示与旧模型未在这里逐项重跑。这里测试画面辨认和错配信息，短评只展示视角的变化。</p></section></div>';
+}
+function render(){
+ $('sections').innerHTML=tabs.map((s,i)=>btn('page',i,s,state===i?'active':'')).join('');
+ $('paper').innerHTML=[renderRead,renderResults,renderRoles,renderSources][state]();
+ document.querySelectorAll('button.active').forEach(b=>b.setAttribute('aria-pressed','true'));
+}
+function openRaw(n){
+ const r=rows[n],v=r.choice?'<p class="'+(r.ok?'yes':'no')+'">'+(r.ok?'符合核对键':'与核对键不符')+'　·　选择 '+enc(r.choice)+'　·　预期 '+r.gold+'</p>':'<p class="small">开放短评，未自动评分。</p>';
+ $('dtitle').textContent=brief(r.model)+' 4B　·　'+r.id+'　·　'+kinds[r.condition];
+ $('doc').innerHTML='<h3>实际发送内容</h3><pre>'+enc(r.prompt)+'</pre>'+(r.sha?'<button data-a="pic" data-n="'+r.sha+'"><img style="max-width:100%;max-height:295px" alt="本条实际输入" src="'+pic(r.sha)+'"></button>':'<p class="label">本次请求没有附图。</p>')+'<h3>原始回答</h3><pre>'+enc(r.raw)+'</pre>'+v+'<p class="small">结束原因　'+enc(r.finish)+'　·　模型　'+enc(r.model)+'</p>';
+ $('detail').showModal();$('detail').scrollTop=0
+}
+function showPic(key){
+ const isArt=Boolean(sources[key]);$('lt').textContent=isArt?title(key)+'　·　'+artwork(key)+'（阅览图）':'实际输入 · 512 × 448 像素';
+ $('pan').classList.remove('big');$('big').src=pic(key);$('lightbox').showModal();$('pan').scrollTop=0;$('pan').scrollLeft=0
+}
+document.onclick=e=>{
+ const b=e.target.closest('button');if(!b&&e.target!==$('big'))return;
+ const a=b?b.dataset.a:'size',n=b?b.dataset.n:0;
+ if(a==='page'){state=Number(n);window.scrollTo(0,0)}
+ else if(a==='scene')scene=+n;
+ else if(a==='cond')cond=n;
+ else if(a==='model')mi=+n;
+ else if(a==='group')guide=+n;
+ else if(a==='close')return b.closest('dialog').close();
+ else if(a==='pic'||a==='full')return showPic(n);
+ else if(a==='record')return openRaw(+n);
+ else if(a==='size')return $('pan').classList.toggle('big');
+ else return;
+ const y=window.scrollY;render();if(a!=='page')window.scrollTo(0,y)
+};
+render();
+</script></body></html>

@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer"><title>雍正十二月行乐图 · 十二轴对读</title>
+<style>
+:root{--ink:#203b33;--red:#9d3825;--muted:#655f53;--paper:#f7f4eb;--hair:#cfc7b6;--song:"Songti SC","Source Han Serif SC","STSong",SimSun,serif;--sans:"PingFang SC","Microsoft YaHei",sans-serif}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.72 var(--sans);border-top:4px solid var(--ink)}
+body:has(dialog[open]){overflow:hidden}h1,h2,h3,p,figure{margin:0}h1,h2,h3{font-family:var(--song);line-height:1.36}button,select,a{font:inherit;color:inherit;cursor:pointer}button,select{padding:0;border:0;background:none}a{text-underline-offset:4px}button:hover,a:hover,select:hover{color:var(--red)}:focus-visible{outline:3px solid #bc792e;outline-offset:3px}
+.shell{width:min(1360px,93%);margin:auto}header,.row,.tools,.cap,footer,.links,.line,.zoombar{display:flex;align-items:center;justify-content:space-between;gap:12px}
+header{padding:22px 0 18px;border-bottom:1px solid var(--hair)}.wordmark{display:flex;align-items:center;gap:16px}
+.seal{display:grid;place-content:center;background:var(--red);width:37px;height:53px;color:#fcf1d7;border:3px double #f8ebd6;font:19px/1.12 var(--song)}
+h1{font-size:clamp(25px,2.4vw,35px);letter-spacing:.09em}.sub{font-size:13px;color:var(--muted);letter-spacing:.09em}
+.byline{text-align:right;font-size:14px}.byline button{color:var(--red);font-size:13px;text-decoration:underline;text-underline-offset:4px}
+nav{display:grid;grid-template-columns:repeat(12,1fr);border-bottom:1px solid var(--hair);padding:9px 0}
+nav button{display:flex;align-items:center;justify-content:center;flex-direction:column;font:700 17px/1.6 var(--song);letter-spacing:.09em;border-right:1px solid #dbd3c3;position:relative;padding:4px 0}
+nav button:last-child{border:0}nav button span{font:13px/1.6 var(--sans);color:var(--muted)}nav button[aria-pressed=true],nav button[aria-pressed=true] span{color:var(--red)}
+nav button[aria-pressed=true]::after{content:"";position:absolute;bottom:-10px;width:70%;border-bottom:3px solid var(--red)}
+.lead{padding:24px 0 16px;align-items:flex-end}.eyebrow{letter-spacing:.11em;font-size:13px;color:var(--red);margin-bottom:4px}h2{font-size:clamp(23px,2.2vw,31px)}
+.tools,.links,.line{justify-content:flex-start;gap:12px;flex-wrap:wrap}.seg{display:flex;border:1px solid #a9ac98;white-space:nowrap}.seg button,select,.toggle{padding:7px 13px;font-size:14px}
+select,.toggle{border:1px solid #a9ac98}select{background:var(--paper);max-width:100%}.seg .on{background:var(--ink);color:white}
+.study{display:grid;grid-template-columns:1fr 1fr;gap:2.2%}.panel{min-width:0}
+.cap{margin:0 0 8px;border-top:1px solid var(--hair);padding-top:10px}.cap b{font:700 20px var(--song);margin-right:12px}.cap i{font-style:normal;font-size:14px;color:var(--muted)}.cap button{font-size:13px;color:var(--red);white-space:nowrap}
+.view{display:flex;gap:5px;height:clamp(260px,24vw,353px);background:#e4dbca}.view button{position:relative;display:block;overflow:hidden;background:#e4dbca}
+.map{flex:none;height:100%}.map img{display:block;height:100%;width:auto}.map i{position:absolute;border:2px solid white;box-shadow:0 0 0 1px var(--red),0 0 0 100vh #20160c38;pointer-events:none}
+.zoom{flex:1;cursor:zoom-in;border:0}.zoom img{position:absolute;max-width:none;max-height:none;display:block}.zoom span,.whole span{position:absolute;bottom:10px;right:10px;font:13px/1.5 var(--sans);color:#fffdf5;background:#19342dd9;padding:3px 10px}
+.whole{position:relative;cursor:zoom-in;width:100%;background:#e7e1d4;display:flex;justify-content:center}.whole img{display:block;height:clamp(440px,61vh,770px);max-width:100%;object-fit:contain}
+.obs{margin:12px 0 0;line-height:1.8;font-size:15px;color:#343b31}.obs b{color:var(--red);margin-right:8px;font-size:14px}
+.note{border-left:3px solid var(--red);background:#ede8d9;padding:15px 20px;margin-top:18px}.note h3{font-size:18px;display:inline;margin-right:12px}.note p{display:inline}.navpair{display:flex;align-items:center;justify-content:space-between;margin:13px 0;gap:10px;flex-wrap:wrap;color:var(--muted);font-size:14px}.navpair button{color:var(--red)}
+.one{display:grid;grid-template-columns:minmax(280px,.95fr) 1fr;gap:3vw}.one .view{height:clamp(290px,28vw,435px)}.one .view .map{display:none}.one .whole img{height:clamp(515px,71vh,860px)}
+.linkline{font-size:13px;color:var(--muted);margin-top:12px;display:flex;gap:14px;flex-wrap:wrap}.pairlink{font-weight:600;color:var(--red)}
+footer{margin-top:26px;border-top:1px solid var(--hair);padding:16px 0 32px;font-size:13px;color:var(--muted);flex-wrap:wrap}footer button{color:var(--red)}
+dialog{border:0;color:var(--ink);background:var(--paper);padding:0;max-width:min(92%,820px);max-height:90dvh}dialog::backdrop{background:#10261ed4}dialog .row{position:sticky;top:0;background:var(--paper);padding:14px 24px;border-bottom:1px solid var(--hair)}dialog h2{font-size:22px}dialog .row button{font-size:16px;color:var(--red)}.srcbody{padding:18px 24px 28px}.srcbody p{margin:6px 0 14px}.srcbody a{font-size:14px}.srcbody .links{gap:8px 18px}.srcbody h3{font-size:18px;margin-top:12px}
+#viewer{width:100%;height:100%;max-width:100%;max-height:100%;margin:0;background:#142921;color:#faf4df}#viewer[open]{display:flex;flex-direction:column}
+.zoombar{background:#142921;flex-wrap:wrap;justify-content:center;gap:7px;padding:9px 16px}.zoombar strong{font-size:17px;font-family:var(--song);margin-right:auto}.zoombar button{border:1px solid #9caa97;padding:5px 12px;font-size:14px}.zoombar button:hover{color:#fbc196}
+#pan{flex:1;overflow:auto;position:relative;touch-action:pan-x pan-y pinch-zoom;cursor:grab;display:flex}#pan img{margin:auto;display:block;flex:none;user-select:none;-webkit-user-drag:none}#pan.grab{cursor:grabbing}
+#hint{font-size:13px;padding:8px;text-align:center;color:#f0e7d7}
+@media(max-width:1050px){.lead{align-items:start;flex-direction:column;gap:10px}.view{height:22vw;min-height:202px}.cap b{font-size:18px}.one{grid-template-columns:40% 1fr}.one .whole img{width:100%;height:auto}.one .whole{align-self:start}}
+@media(max-width:760px){.shell{width:92%}header{padding:12px 0;gap:8px;flex-wrap:wrap}.seal{width:30px;height:46px;font-size:16px}.wordmark{gap:10px}.sub,.byline,.byline button{font-size:12px}.byline{display:flex;gap:12px;flex-wrap:wrap;text-align:left}nav{grid-template-columns:repeat(6,1fr);padding:4px 0;row-gap:6px}nav button{font-size:15px;padding:2px}nav button span{font-size:12px}nav button[aria-pressed=true]::after{bottom:-2px;border-width:2px}nav button:nth-child(6){border:0}.lead{padding:15px 0 13px}h2{font-size:22px}.tools{gap:6px 8px}.seg button,select,.toggle{padding:6px 9px;font-size:13px}.study,.one{grid-template-columns:1fr;gap:17px}.view{height:47vw;min-height:176px}.obs{font-size:14px;margin-top:8px}.note{padding:12px 14px;font-size:14px}.one .whole{grid-row:2}.one .whole img{max-height:74vh;width:auto;max-width:100%}.one .view{height:61vw;min-height:215px}.whole img{height:66vh}.cap{padding-top:8px}.cap b{font-size:18px}.cap i,.cap button{font-size:12px}.navpair{font-size:13px}.zoombar strong{width:100%;font-size:15px}.zoombar button{padding:4px 8px}.zoombar{justify-content:flex-start;padding:7px 10px;gap:5px}.srcbody{padding:10px 18px 18px}footer{margin-top:18px}.srcbody p{font-size:14px}}
+@media(max-width:380px){h1{font-size:22px}.cap b{margin-right:6px;font-size:17px}.seg button{padding:6px}.navpair{gap:5px}.zoom span{font-size:11px}}
+.one .whole{align-self:start;align-items:center}.locator{pointer-events:none;display:block;position:absolute;outline:2px solid #fffefa;box-shadow:0 0 0 3px var(--red)}</style>
+</head><body>
+<div class="shell">
+<header><div class="wordmark"><span class="seal" aria-hidden="true">对<br>读</span><div><h1>雍正十二月行乐图</h1><div class="sub">清代 · 绢本设色　故宫博物院藏　故00006441</div></div></div>
+<div class="byline">清代佚名　郎世宁归属待考<br><button data-act="refs">查看署名依据与图源 ↗</button></div></header>
+<nav id="months" aria-label="按月份读单幅"></nav>
+<main id="main"></main>
+<footer><span>十二轴 · 二十四处局部　｜　图像和导读均可离线查看，馆藏网页需联网。</span><button data-act="refs">来源与阅读说明 ↗</button></footer>
+</div>
+<dialog id="refs" aria-label="来源与阅读说明"><div class="row"><h2>版本与画面依据</h2><button data-act="close">关闭 ×</button></div><div id="sources" class="srcbody"></div></dialog>
+<dialog id="viewer" aria-label="放大查看原图"><div class="zoombar"><strong id="vtitle"></strong>
+<button data-act="minus" aria-label="缩小">−</button><button data-act="plus" aria-label="放大">＋</button><button data-act="fit">全幅</button><button data-act="focus">当前局部</button><button data-act="native">原尺寸</button><button data-act="close">关闭 ×</button></div>
+<div id="pan" tabindex="0"><img id="large" alt="" draggable="false"></div><div id="hint"></div></dialog>
+<!--ORIGINALS-->
+<script>
+'use strict';
+const {months:M,pairs:P,R,catalogue:C}=/*__DATA__*/;
+const $=id=>document.getElementById(id), src=i=>'data:image/jpeg;base64,'+$('pic'+i).textContent;
+const link=(url,label)=>'<a href="'+url+'" target="_blank" rel="noopener noreferrer">'+label+' ↗</a>', ref=k=>link(R[k][1],R[k][0]);
+const btn=(k,text,idx='',cls='')=>'<button data-act="'+k+'" data-no="'+idx+'" class="'+cls+'">'+text+'</button>';
+const group=i=>P.findIndex(p=>p[0]===i+1||p[1]===i+1);
+let mode='pair',at=0,spot=0,full=false;
+$('months').innerHTML=M.map(([m,t],i)=>btn('month',m+'<span>'+t+'</span>',i)).join('');
+$('sources').innerHTML='<h3>这套画怎样署名？</h3><p>按“郎世宁”这一检索线索，选用北京故宫藏《雍正十二月行乐图》轴。书格提出郎世宁可能参与创作，故宫名画记著录为清代佚名，并记无款印。这里保留这条传称，暂不署郎世宁。画中楼阁的样式不能代替署款或档案。</p><div class="links">'+['catalog','author','shuge'].map(ref).join('')+'</div><h3>画中的园林在哪里？</h3><p>圆明园是一种说法，园景也可能经过组合。没有把各幅当作同一地点的写实测绘，亦未将台北故宫藏清画院本混入这套图。</p><div class="links">'+['race','place'].map(ref).join('')+'</div><h3>图源与读法</h3><p>十二张图来自书格公开图版目录，按故宫总目定序。将每张图与馆方十二幅公开预览分别缩成 24 × 42 的灰度图比对，最相似的预览都与本图月份相同。这一步只查错图和顺序。各幅分辨率不同，细物、掌中物和人名须另核。图中两处框选与对读文字是本次导读，未做专家审定。</p><div class="links">'+['jpg','newYear','lnt','lnt2','oct'].map(ref).join('')+'</div><h3>怎么读</h3><p>点月份看单幅。选“并排看”可进入对应的一组，切换第一、第二处对照细节。点击画面可看全幅，也可按原尺寸拖动。馆藏链接需要联网。本页供本地研读，公开出版或再分发请另核图像授权。</p>';
+function settings(){
+ const selectors='<div class="seg">'+[0,1].map(j=>btn('spot',j?'第二处':'第一处',j,!full&&spot===j?'on':'')).join('')+(mode==='pair'?btn('all','两幅全图','',full?'on':''):'')+'</div>';
+ if(mode==='one')return selectors+btn('pair','并排看 · '+M[P[group(at)][0]===at+1?P[group(at)][1]-1:P[group(at)][0]-1][0],group(at),'toggle');
+ return '<select id="compare" aria-label="选择对读组合">'+P.map(([a,b],j)=>'<option value="'+j+'" '+(j===at?'selected':'')+'>'+M[a-1][0]+' × '+M[b-1][0]+'</option>').join('')+'</select>'+selectors;
+}
+function showWhole(i){
+ return '<button class="whole" data-act="fit-view" data-no="'+i+'"><img data-pic="'+i+'" alt="'+C[i].title+'全幅"><span>放大看全图 ＋</span></button>';
+}
+function area(i){
+ const [name,x,y,w,h,desc]=M[i][3+spot];
+ return '<div class="view"><button class="map" aria-label="看'+C[i].title+'全幅" data-act="fit-view" data-no="'+i+'"><img data-pic="'+i+'" alt=""><i style="left:'+x/10+'%;top:'+y/10+'%;width:'+w/10+'%;height:'+h/10+'%"></i></button><button class="zoom" data-act="focus-view" data-no="'+i+'"><img data-pic="'+i+'" alt="'+C[i].title+' · '+name+'"><span>放大 ＋</span></button></div>';
+}
+function line(i){
+ const m=M[i],title=C[i].title;
+ return '<div class="cap"><div><b>'+title+'</b><i>'+(full?'全幅':m[3+spot][0])+'</i></div>'+(mode==='pair'?btn('month','读单幅 →',i):'<i>'+C[i].width+' × '+C[i].height+'</i>')+'</div>';
+}
+function paragraph(i){
+ const m=M[i];return '<p class="obs"><b>'+(full?'找一找':'画中可见')+'</b>'+(full?m[2]:m[3+spot][5])+'</p>'
+}
+function adjust(){ const elem=document.querySelector('.one .whole');
+ if(elem){
+  const pic=elem.querySelector('img'),q=C[at],s=M[at][3+spot],k=Math.min(pic.clientWidth/q.width,pic.clientHeight/q.height);
+  let box=elem.querySelector('i');
+  if(!box){box=document.createElement('i');box.className='locator';elem.appendChild(box)}
+  const w=q.width*k,h=q.height*k;Object.assign(box.style,{width:w*s[3]/1000+'px',height:h*s[4]/1000+'px',left:(elem.clientWidth-w)/2+w*s[1]/1000+'px',top:(elem.clientHeight-h)/2+h*s[2]/1000+'px'});
+ }
+
+ document.querySelectorAll('button.zoom').forEach(e=>{
+ const i=+e.dataset.no,r=C[i],s=M[i][3+spot],img=e.querySelector('img');
+ const ew=e.clientWidth,eh=e.clientHeight,k=Math.min(ew/(r.width*s[3]/1000),eh/(r.height*s[4]/1000));
+ const w=k*r.width,h=k*r.height,x=Math.max(ew-w,Math.min(0,ew/2-(s[1]+s[3]/2)*w/1000)),y=Math.max(eh-h,Math.min(0,eh/2-(s[2]+s[4]/2)*h/1000));
+ Object.assign(img.style,{width:w+'px',height:h+'px',left:x+'px',top:y+'px'});
+ })
+}
+function render(){
+ const pair=mode==='pair',d=pair?P[at]:M[at],ids=pair?[d[0]-1,d[1]-1]:[at];
+ [...$('months').children].forEach((e,i)=>e.setAttribute('aria-pressed',ids.includes(i)));
+ const head='<div class="row lead"><div><p class="eyebrow">'+(pair?'并排对读　'+String(at+1).padStart(2,'0')+' / 06':'单幅细读　'+C[at].title)+'</p><h2 aria-live="polite">'+d[pair?4:2]+'</h2></div><div class="tools">'+settings()+'</div></div>';
+ const center=pair?'<div class="study">'+ids.map(i=>'<section class="panel">'+line(i)+(full?showWhole(i):area(i))+paragraph(i)+'</section>').join('')+'</div><section class="note"><h3>两幅合看</h3><p>'+d[5]+'</p></section>':
+ '<div class="one">'+showWhole(at)+'<section class="panel">'+line(at)+area(at)+paragraph(at)+'<div class="note"><h3>对照读</h3><p>'+d[5]+'</p></div><div class="linkline">'+ref(d[6])+(d[6]==='lnt'?ref('lnt2'):'')+(C[at].publicViewer!==R.catalog[1]?link(C[at].publicViewer,'馆方看图入口'):'')+'</div></section></div>';
+ const n=pair?P.length:M.length,v=(a)=>pair?M[P[a][0]-1][0]+'与'+M[P[a][1]-1][0]:C[a].title;
+ $('main').innerHTML=head+center+'<div class="navpair">'+btn('prev','← '+v((at+n-1)%n))+'<span>'+(pair?'选上方月份可读单幅':'两处局部均可放大')+'</span>'+btn('next',v((at+1)%n)+' →')+'</div>';
+ const obj={};document.querySelectorAll('#main img[data-pic]').forEach(el=>{const i=+el.dataset.pic;el.onload=adjust;el.src=obj[i]||(obj[i]=src(i))});
+ adjust();if(pair)$('compare').onchange=e=>change('pair',+e.target.value);
+}
+function change(type,i,s=0){mode=type;at=i;spot=s;full=false;render()}
+const pan=$('pan'),large=$('large'),viewer=$('viewer');let vi=0,z=1,drag=null;
+function scale(how){
+ const r=C[vi],s=M[vi][3+spot],pw=pan.clientWidth,ph=pan.clientHeight,minimum=Math.min(pw/r.width,ph/r.height);
+ let cx=(pan.scrollLeft+pw/2)/large.width,cy=(pan.scrollTop+ph/2)/large.height;
+ if(large.width<=pw)cx=.5;if(large.height<=ph)cy=.5;
+ if(how==='fit'){z=minimum;cx=cy=.5}
+ else if(how==='focus'){z=Math.min(pw/(r.width*s[3]/1000),ph/(r.height*s[4]/1000))*.97;cx=(s[1]+s[3]/2)/1000;cy=(s[2]+s[4]/2)/1000}
+ else if(how==='native')z=1;
+ else z*=how==='plus'?1.35:how==='minus'?1/1.35:1;
+ z=Math.max(minimum,Math.min(4,z));
+ large.style.width=Math.round(r.width*z)+'px';large.style.height=Math.round(r.height*z)+'px';
+ pan.scrollLeft=cx*large.width-pw/2;pan.scrollTop=cy*large.height-ph/2;
+ $('hint').textContent=Math.round(z*100)+'%　·　拖动画面查看细节　·　按 Esc 返回';
+}
+function openZoom(i,entry){vi=i;large.alt=C[i].title;large.src=src(i);$('vtitle').textContent=C[i].title+'　'+M[i][3+spot][0];viewer.showModal();scale(entry);pan.focus({preventScroll:true})}
+pan.onpointerdown=e=>{if(e.pointerType==='touch')return;pan.setPointerCapture(e.pointerId);drag=[e.clientX,e.clientY,pan.scrollLeft,pan.scrollTop];pan.classList.add('grab')};
+pan.onpointermove=e=>{if(drag){pan.scrollLeft=drag[2]+drag[0]-e.clientX;pan.scrollTop=drag[3]+drag[1]-e.clientY}};
+pan.onpointerup=pan.onlostpointercapture=pan.onpointercancel=()=>{drag=null;pan.classList.remove('grab')};
+document.onclick=e=>{const b=e.target.closest('[data-act]');if(!b)return;const k=b.dataset.act,i=+b.dataset.no;
+ if(k==='month'||k==='pair')change(k==='month'?'one':'pair',i,mode==='pair'&&k==='month'&&P[at].slice(0,2).includes(i+1)||mode==='one'&&k==='pair'?spot:0);
+ else if(k==='spot'){spot=i;full=false;render()}
+ else if(k==='all'){full=true;render()}
+ else if(k==='next'||k==='prev'){const n=mode==='pair'?P.length:M.length;change(mode,(at+(k==='next'?1:-1)+n)%n)}
+ else if(k==='refs')$('refs').showModal();
+ else if(k==='close')b.closest('dialog').close();
+ else if(k==='fit-view'||k==='focus-view')openZoom(i,k.split('-')[0]);
+ else if(viewer.open)scale(k);
+};
+window.onresize=()=>{adjust();if(viewer.open)scale('keep')};
+render();
+</script></body></html>

@@ -92,4 +92,6 @@
 
 ## 开发与资料
 
+[月令图对读与 VULCA 试测工具](tools/monthly-paintings/README.md)可在本机生成十二轴、五轴两套校读项目，检查大图切块覆盖，并比较旁注改变前后的模型回答。仓库只提供脚本、导读标记和图源清单，图版需按清单另备。
+
 原三册 [Codex 开发教学](https://rubyyii.github.io/Florian/使用帮助.html#learn) 与 [初版练习包](https://github.com/RubyYii/Florian/archive/d1cb2d50168d1486d89fa0a9a2dfdfbd70b853ea.zip) 配套。常用入口和当前边界见 [PROJECT_STATE.md](PROJECT_STATE.md)。[依赖与许可](THIRD_PARTY.md) 列出离线组件与字体。不要把项目文件、私人扫描、个人资料、API 密钥或备份提交到公开仓库。

@@ -1,0 +1,18 @@
+# 原件、模型回答、浏览器留证和生成的离线页面仅留本机
+*.jpg
+*.jpeg
+*.png
+*.webp
+*.csv
+*.jsonl
+*.fedit
+*.html
+!guide/制作与核验/导读模板.html
+!pilot/脚本/报告模板.html
+*.json
+!guide/制作与核验/图源记录.json
+!pilot/材料/来源.json
+/guide/图源/
+/pilot/原图/
+/pilot/记录/
+/pilot/核验/
